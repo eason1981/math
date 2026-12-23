@@ -43,7 +43,7 @@ private theorem change_prefix {d k : ℕ} (G : QMat d) (M : ZMat k)
   change change G (GramMatrix.onPrefix (k + m) M) (Fin.castAdd m i) (Fin.castAdd m j) =
     change (G.submatrix (Fin.castAdd m) (Fin.castAdd m)) M i j
   rw [GramMatrix.onPrefix_eq]
-  simp [change, Realization.extend, Realization.pack, mul_apply, Fin.sum_univ_add]
+  simp [change, Realization.extend, Realization.pack, Matrix.mul_apply, Fin.sum_univ_add]
 
 private theorem shortest_le_second {G : QMat (n + 2)} (hg : Valid G) :
     minimumSq G ≤ G 1 1 := by

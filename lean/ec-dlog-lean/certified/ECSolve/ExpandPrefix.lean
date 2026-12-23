@@ -88,7 +88,7 @@ def prefixPoly (K : ℕ) (u : Word B d) : L[X] :=
 theorem prefix_eval (K : ℕ) (u : Word B d) (x : L) :
     (prefixPoly P hs c hv K u).eval x =
       ∑ req, edgeQuery hv (branchSlots P hs c K) K u req x := by
-  simp only [prefixPoly, eval_finset_sum, Factors.eval, Fintype.sum_prod_type,
+  simp only [prefixPoly, eval_finsetSum, Factors.eval, Fintype.sum_prod_type,
     Fintype.sum_sigma]
   rfl
 

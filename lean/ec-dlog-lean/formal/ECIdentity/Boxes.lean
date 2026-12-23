@@ -967,8 +967,8 @@ def weighted (M : ℕ) (t : R) (r s : ℕ) (f : ℤ → R) :=
 lemma move_right {M : ℕ} {t : R} (ht : t^(M+1) = 0) (r s : ℕ) (f : ℤ → R) :
     weighted M t r (s+1) f = weighted M t r s (fun l => f l - t^s * f (l+1)) := by
   have h := shift_span_left (M+1) (fun l => gauss M t r s l * f (l+1))
-    (by dsimp only; rw [gauss_outside ht r s _ (by omega), zero_mul])
-    (by dsimp only; rw [gauss_outside ht r s _ (by omega), zero_mul])
+    (by rw [gauss_outside ht r s _ (by omega), zero_mul])
+    (by rw [gauss_outside ht r s _ (by omega), zero_mul])
   simp only [sub_add_cancel] at h
   simp only [weighted, gauss_succ_right ht, sub_mul, sum_sub_distrib, mul_sub]
   congr 1
@@ -983,8 +983,8 @@ lemma move_right {M : ℕ} {t : R} (ht : t^(M+1) = 0) (r s : ℕ) (f : ℤ → R
 lemma move_left {M : ℕ} {t : R} (ht : t^(M+1) = 0) (r s : ℕ) (f : ℤ → R) :
     weighted M t (r+1) s f = weighted M t r s (fun l => f l - t^(r+1) * f (l-1)) := by
   have h := shift_span (M+1) (fun l => gauss M t r s l * f (l-1))
-    (by dsimp only; rw [gauss_outside ht r s _ (by omega), zero_mul])
-    (by dsimp only; rw [gauss_outside ht r s _ (by omega), zero_mul])
+    (by rw [gauss_outside ht r s _ (by omega), zero_mul])
+    (by rw [gauss_outside ht r s _ (by omega), zero_mul])
   simp only [add_sub_cancel_right] at h
   simp only [weighted, gauss_succ_left ht, sub_mul, sum_sub_distrib, mul_sub]
   congr 1

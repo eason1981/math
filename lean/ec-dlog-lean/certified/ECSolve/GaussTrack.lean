@@ -43,7 +43,7 @@ theorem path_control {path : List (Move d)} {q : ℕ}
     Controlled ((2:ℝ)^q) path.length (action path) := by
   intro p D B he hg hb
   induction path with
-  | nil => simpa only [List.length_nil,pow_zero,mul_one] using And.intro hg hb
+  | nil => simpa only [List.length_nil,pow_zero,mul_one,action,List.foldr_nil] using And.intro hg hb
   | cons m rest ih =>
     obtain ⟨hg',hb'⟩ := ih (fun a ha => h a (List.mem_cons_of_mem _ ha))
     rw [List.length_cons,pow_succ,← mul_assoc]

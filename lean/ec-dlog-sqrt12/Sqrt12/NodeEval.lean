@@ -270,7 +270,7 @@ theorem clog_le_nine_rpow_quarter {n : ℕ} (hn : 4 ≤ n) :
   have hlog_le : Real.log (n : ℝ) ≤ 4 * (n : ℝ) ^ ((1 : ℝ) / 4) := by linarith
   have hclog_pos : 1 ≤ Nat.clog 2 n := Nat.clog_pos (by decide) hn1
   have hpow_lt : (2 : ℝ) ^ (Nat.clog 2 n - 1) < (n : ℝ) := by
-    exact_mod_cast Nat.pow_pred_clog_lt_self (by decide : 1 < 2) (by omega : 1 < n)
+    exact_mod_cast Nat.pow_pred_clog_lt_self 2 (by omega : 1 < n)
   have hlog_pow : ((Nat.clog 2 n - 1 : ℕ) : ℝ) * Real.log 2 ≤ Real.log (n : ℝ) := by
     have h := Real.log_le_log (by positivity) hpow_lt.le
     rwa [Real.log_pow] at h

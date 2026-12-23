@@ -220,7 +220,7 @@ theorem interpolate_then_truncate (K E : ℕ) (box : Finset γ) (bases : Finset 
       rw [Nat.cast_lt]
       exact lt_of_le_of_lt (ordinary_degree K E box bases u p bound) hcard
     · intro x hx
-      simp only [id_eq, hr x hx, eval_finset_sum, eval_prod, eval_pow]
+      simp only [id_eq, hr x hx, eval_finsetSum, eval_prod, eval_pow]
   rw [← he, trunc_ordinary]
 
 end OrdinaryInterpolation

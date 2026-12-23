@@ -61,7 +61,6 @@ theorem P.lookup {I : Type} {X : I → Tree} {A B : I → Type}
   · intro J Y σ hs p z hp hz
     exact ((ha.pull hs).eq hp.fst).ite hp.snd.some hz
   · intro i p z
-    dsimp only
     split
     · rw [width_encode_some, width_encode_prod]
       omega

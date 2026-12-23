@@ -388,7 +388,7 @@ theorem same_coefficients {a : Family R} {n : ℕ} {p q : Five R⟦X⟧}
     (hp : Good a n p) (hq : Good a n q) : Close (n+1) p q := by
   intro k hk
   induction k using Nat.strong_induction_on with
-  | h k ih =>
+  | ind k ih =>
     have lower : Close k p q := fun j hj => ih j hj (by omega)
     have he := (linearized a hp.1 hq.1 lower).2
     rw [hp.2 k (by omega), hq.2 k (by omega), sub_self] at he

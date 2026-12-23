@@ -39,21 +39,21 @@ theorem gram_last_center {R : Mat (n + 1)} (hr : Positive R) (c : V (n + 1)) :
 of the squared Gram–Schmidt length. -/
 theorem gram_last_sq {R : Mat (n + 1)} (hr : Positive R) :
     (((Rᵀ * R)⁻¹) (Fin.last n) (Fin.last n))⁻¹ = R (Fin.last n) (Fin.last n) ^ 2 := by
-  rw [Matrix.mul_inv_rev, ← transpose_nonsing_inv, mul_apply, Fin.sum_univ_castSucc]
+  rw [Matrix.mul_inv_rev, ← transpose_nonsing_inv, Matrix.mul_apply, Fin.sum_univ_castSucc]
   simp [last_inv_zero hr, inv_diag hr, sq]
 
 theorem gram_cut {R : Mat (n + 1)} (hr : Positive R) :
     cut (Rᵀ * R) = (cut R)ᵀ * cut R := by
   ext i j
   change (Rᵀ * R) i.castSucc j.castSucc = _
-  rw [mul_apply, Fin.sum_univ_castSucc]
+  rw [Matrix.mul_apply, Fin.sum_univ_castSucc]
   simp only [transpose_apply, last_zero hr, zero_mul, add_zero]
   rfl
 
 theorem gram_shift {R : Mat (n + 1)} (hr : Positive R) (c : V (n + 1)) (i : ℤ) :
     shifted (Rᵀ * R) (Rᵀ *ᵥ c) i = (cut R)ᵀ *ᵥ shifted R c i := by
   funext j
-  simp only [shifted, mul_apply, mulVec, dotProduct, transpose_apply, cut, submatrix_apply,
+  simp only [shifted, Matrix.mul_apply, mulVec, dotProduct, transpose_apply, cut, submatrix_apply,
     Fin.sum_univ_castSucc, last_zero hr, zero_mul, add_zero, mul_add, Finset.sum_add_distrib,
     Finset.sum_mul, mul_assoc]
 

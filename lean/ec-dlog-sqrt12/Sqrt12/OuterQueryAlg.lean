@@ -1344,7 +1344,7 @@ theorem runQueryBool_agrees (q : QueryInput)
                 rw [show o₁ = o₂ from funext fun μ => funext fun x => ho μ x,
                     show q₁ = q₂ from funext fun ν => funext fun x => hq ν x]
               exact hcast grc.gd.toSpec _ hG_eq ordF_g _ quotF_g _
-                (fun _ _ => rfl) (fun ν x => by dsimp only [quotF_g]; simp only [Fin.val_cast]; split_ifs <;> rfl)
+                (fun _ _ => rfl) (fun ν x => by dsimp only [quotF_g]; simp only [Fin.val_cast]; split_ifs with hν <;> exact dite_congr (by simp only [hν, ↓reduceIte]) (fun _ => rfl) (fun _ => rfl))
             rw [hrec_eq]
             funext m; unfold seriesAdd polyToTrunc; simp [add_assoc]
         obtain ⟨_, hv_σF, hcap_σF, hbw_σF, hcol1_σF, hcol0_σF⟩ := hσ_loop (querySigmaCount D j) le_rfl
@@ -1423,7 +1423,7 @@ theorem runQueryBool_agrees (q : QueryInput)
     have hbw_wt' : memSeriesTrunc ctx K_deg bwWeight st_jF.2.2 = truncSeries K_deg (Project.weight T.y₀ T.Y ε) := hbw_wt
     have hbw_d0' : memSeriesTrunc ctx K_deg bwD0Pow st_jF.2.2 = truncSeries K_deg ((D₀.2 ε) ^ outerE0 n) := hbw_d0
     dsimp only at hcol0_jF
-    rw [cut_liftTrunc_seriesMul, cut_liftTrunc_seriesMul, hbw_ts', hbw_d0', hbw_wt', hcol0_jF]
+    erw [cut_liftTrunc_seriesMul, cut_liftTrunc_seriesMul, hbw_ts', hbw_d0', hbw_wt', hcol0_jF]
     have hcut_tr : ∀ F : PowerSeries K, cut K K_deg (toPowerSeries (truncSeries K_deg F)) = cut K K_deg F := fun F => by
       rw [← truncSeries_eq_iff_cut, truncSeries_toPowerSeries]
     rw [hcut_tr, hcut_tr]
@@ -1456,7 +1456,7 @@ theorem runQueryBool_agrees (q : QueryInput)
               let extS := sphereExtScalar b_col Y d M ⟨idx, hidx⟩ v_ord v_top v_q
               (stepSummand T.frame Y d M ⟨idx, hidx⟩ v_ord v_top v_q (T.vars.C extS)).2 ε)
         else 0)]
-      exact Finset.sum_congr rfl fun j _ => by simp [j.isLt]
+      exact Finset.sum_congr rfl fun j _ => by simp [j.isLt]; rfl
     rw [hsum_fin]; dsimp only [branchJet]; ring
   set rs0 := List.replicate L (mkZeroRow ctx)
   have hv_rs0 : ValidState ctx L B_tot (queryInitCtrl D) rs0 :=
@@ -1502,7 +1502,7 @@ theorem runQueryBool_agrees (q : QueryInput)
   let I_br : Fin s → ECIdentity.Flatten.Jet K K_deg := fun i => cut K K_deg (T.Y i true - T.Y i false)⁻¹
   have hI_br : ∀ i : Fin s, (U_br i true - U_br i false) * I_br i = 1 := fun i => by
     dsimp only [U_br, I_br]
-    rw [← map_sub, ← map_mul, T.valid.cancel, map_one]
+    rw [← map_sub, ← map_mul]; erw [T.valid.cancel, map_one]
   have hwt_eq : ∀ ε : Fin s → Bool, Project.jetWeight K_deg T.y₀ U_br I_br ε = cut K K_deg (Project.weight T.y₀ T.Y ε) :=
     fun ε => T.valid.jetWeight_eq (fun _ _ => rfl) hI_br ε
   let recSum : (Fin s → Bool) → K[X] := fun ε =>

@@ -455,7 +455,7 @@ theorem Fits.recover_sum (hb : Fits K b v w Q J D)
       rw [Nat.cast_lt]
       exact lt_of_le_of_lt (hb.degree t A s u l) hc
     · intro x hx
-      simp only [ordinaryBox, Polynomial.eval_finset_sum, Polynomial.eval_prod,
+      simp only [ordinaryBox, Polynomial.eval_finsetSum, Polynomial.eval_prod,
         Polynomial.eval_pow, id_eq, hr s x hx]
   rw [← hb.cut_sum ht A hl u l, Flatten.reconstructed]
   simp_rw [hi]

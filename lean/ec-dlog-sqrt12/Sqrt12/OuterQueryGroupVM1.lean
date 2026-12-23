@@ -1169,7 +1169,7 @@ lemma lateDivFn_readEntry_valid_p {p e_w dInv src N B : ℕ} {fRem : RingElem} {
       rLateDiv p (p ^ e_w) dInv (readEntry (p ^ (e_w + 1), fRem) rs j src) := by
     unfold readEntry
     rw [List.getD_eq_getElem _ _ hjout, List.getD_eq_getElem _ _ hjr]
-    unfold lateDivFn runScanFn; dsimp only
+    simp only [lateDivFn, runScanFn]
     rw [scanList_getElem _ _ rs hjr]
     simp only [scanStepFn, getSlot_setSlot_same halen, hpre.1.1,
       hpre.2.2 5 (by unfold numIRegs; omega) (by decide),
@@ -1382,7 +1382,7 @@ theorem runGroupFn_agrees
   let LGS : LiftedGroupSpec hdeg_f G.K_deg (H_can.map (reduce hlift)) :=
     sphereGroup_liftedSpec hdeg_f hfLift hlift G hg_pos hA_pos hA_even (by rw [show G.K_deg = grc.K_deg from hK_gd]; exact hok.2.2.2.1)
       hb_pos (by simpa only [show G.K_deg = grc.K_deg from hK_gd] using hb_le)
-      (by simpa only [show G.K_deg = grc.K_deg from hK_gd] using hV_top)
+      (by rw [show G.K_deg = grc.K_deg from hK_gd]; exact hV_top)
       hDw hD' lamFn hlam_inj
       (by simpa only [show G.K_deg = grc.K_deg from hK_gd] using hU)
       (by simpa only [show G.K_deg = grc.K_deg from hK_gd] using hV)
@@ -1798,9 +1798,9 @@ theorem runGroupFn_agrees
       unfold evalElem; rw [reduce_mk]
       congr 1; ext d
       rw [Polynomial.coeff_map, coeff_evalPoly, coeff_evalPoly]
-      simp only [rModP, List.length_map]
+      simp only [rModP, List.length_map, List.getElem_map]
       split_ifs with hd
-      · simp only [List.getElem_map, map_natCast, ZMod.natCast_mod]
+      · simp only [map_natCast, ZMod.natCast_mod]
       · simp
     rw [hrm_eval, hrm_eval, rModP_eq_self hf_lt,
         rModP_eq_self (hv.2.2.1 _ (List.getElem_mem hidx_br)).2] at hred_eq

@@ -1054,7 +1054,7 @@ theorem tsum_exp_neg_multi_le {dim : ℕ} {c : ℝ} (hc : 0 < c) (shift : Fin di
   refine hle1.trans ?_
   calc ∏ i : Fin dim, ∑' n : ℤ, u i n
       ≤ ∏ _i : Fin dim, (3 + 2 / c) :=
-        Finset.prod_le_prod (fun i _ => tsum_nonneg fun _ => Real.exp_nonneg _)
+        Finset.prod_le_prod₀ (fun i _ => tsum_nonneg fun _ => Real.exp_nonneg _)
           (fun i _ => (tsum_exp_neg_sq_shift_le hc (shift i)).2)
     _ = (3 + 2 / c) ^ dim := by rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
 

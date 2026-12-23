@@ -82,7 +82,7 @@ private theorem rep_rounds {l n : Cell K k} {L N : K⟦X⟧}
     simp only [rounds,pair,hl.reg.first]
     exact ⟨Cell.rep_lit _ _,(Cell.rep_lit _ _).charge _⟩
   | succ j ih =>
-    have h₂ : (Cell.lit k (2:K)).Rep 2 := by simpa using Cell.rep_lit k (2:K)
+    have h₂ : (Cell.lit k (2:K)).Rep 2 := by simpa [map_ofNat] using Cell.rep_lit k (2:K)
     have hy := ih.1.reg
     have hg := ih.2.reg
     have hz := hy.sub (hg.mul (((hy.add hl.reg).mul hy).sub hn.reg))

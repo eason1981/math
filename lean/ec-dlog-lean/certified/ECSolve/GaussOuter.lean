@@ -109,7 +109,7 @@ theorem product_bound {t : ℤ} {k : ℕ} {a : ℚ} {zs : List Cq}
     refine ProductBound.single ?_ (EntryBits.mono (unitPhase_size q L a ha) (by unfold J factorBits;omega)) ?_
     · rw [← Complex.ofReal_ratCast,ThetaPoisson.E_real,Duplication.wave_norm]
       exact one_le_pow₀ (by norm_num)
-    · simpa using unitPhase_error q a
+    · simpa [unitPhase] using unitPhase_error q a
   rw [product,Cq.prod_embed,Cq.prod_embed,Cq.prod_embed,Cq.power_embed]
   exact ((ht'.mul (hs.pow k)).mul hu).mul (Cq.roots_bound hz hr)
 

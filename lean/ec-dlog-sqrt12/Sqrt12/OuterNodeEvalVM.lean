@@ -65,7 +65,7 @@ lemma listToPolyZMod_eq_evalPoly (M₀ : ℕ) (cs : List ℕ) :
   ext k
   rw [ArrayScanVM.coeff_evalPoly]
   unfold NodeTypes.listToPolyZMod
-  rw [Polynomial.finset_sum_coeff]
+  rw [Polynomial.finsetSum_coeff]
   by_cases hk : k < cs.length
   · rw [dif_pos hk, Finset.sum_eq_single k]
     · simp [List.getElem?_eq_getElem hk]
@@ -1257,7 +1257,6 @@ lemma nodeMemStep_guSingleLoop : NodeMemStep guSingleLoopFn := by
       (fun ctx _ B _ Wx g _ _ hwg => by
         have hbl := gui_bx_len_le_width g; simp only [pow_one]; omega)
       (fun ctx L B Mlen Wx g st hv hwg j hj => by
-        dsimp only at hj
         obtain ⟨h1, h2⟩ := hiter ctx L B Mlen Wx g st hv hwg j hj
         refine ⟨h2, ?_⟩
         rw [h1]
@@ -1330,7 +1329,6 @@ lemma nodeMemStep_guPairLoop : NodeMemStep guPairLoopFn := by
           _ = (D_unit ctx B + Wx + 2) ^ 2 := (sq _).symm
           _ ≤ 2 * (D_unit ctx B + Wx + 2) ^ 2 := by omega)
       (fun ctx L B Mlen Wx g st hv hwg j hj => by
-        dsimp only at hj
         obtain ⟨h1, h2⟩ := hiter ctx L B Mlen Wx g st hv hwg j hj
         refine ⟨h2, ?_⟩
         rw [h1]
@@ -2219,7 +2217,7 @@ lemma nodeMemStep_binPowCol {α : Type} [Pack α] {eFn : α → ℕ}
         (step := binPowColStepFn (α := α)) 3 (max k_e 1)
         (hx.pair he) ((P.const _ 0).nlt hq'.snd) hstep_rel hq'.fst
         (fun ctx _ B _ Wx x _ _ hwx => by
-          dsimp only; rw [binSteps_eq_size]
+          rw [binSteps_eq_size]
           have h1 : (encode (eFn x)).width ≤ ((encode x).width + 2) ^ k_e := (hk_e x).out
           rw [width_encode_nat] at h1
           have h2 : ((encode x).width + 2) ^ k_e ≤ (D_unit ctx B + Wx + 2) ^ max k_e 1 :=
@@ -2571,7 +2569,6 @@ lemma nodeMemStep_evalBasisProd : NodeMemStep evalBasisProdFn := by
           have h0 : (encode x).width = ((encode x.1.1).width + (encode x.1.2).width + 1) + (encode x.2).width + 1 := rfl
           simp only [pow_one]; omega)
         (fun ctx L B Mlen Wx x st hv hwx j hj => by
-          dsimp only at hj
           obtain ⟨h1, h2⟩ := hiter ctx L B Mlen x st hv j hj
           refine ⟨h2, ?_⟩
           rw [h1]
@@ -2741,7 +2738,6 @@ theorem evalNodeBasesFn_realizes : NodeMemRealizes evalNodeBasesFn := by
     (step := evalSingleBasisFn) 4 2
     ((hx.fst.pair (P.const _ [])).pair (P.const _ 0)) hcond hstep_rel hq.fst
     (fun ctx _ B _ Wx x _ _ hwx => by
-      dsimp only
       have hl := list_len_le_width x.1.cEList
       have hc := nei_cEList_width_le x.1
       have h0 : (encode x).width = (encode x.1).width + (encode x.2).width + 1 := rfl
@@ -2749,7 +2745,6 @@ theorem evalNodeBasesFn_realizes : NodeMemRealizes evalNodeBasesFn := by
       have hX1 : Xb ≤ Xb ^ 2 := Nat.le_self_pow (by decide) Xb
       omega)
     (fun ctx L B Mlen Wx x st hv hwx j hj => by
-      dsimp only at hj
       obtain ⟨hinp_j, hb_j, hlen_j, hpr_j, hv_j⟩ := hiter ctx L B Mlen x.1 st hv j hj
       refine ⟨hv_j, ?_⟩
       rcases heq : evalSingleBasisFn^[j] (((x.1, []), 0), st) with ⟨⟨⟨inp_j, pairs_j⟩, b_j⟩, st_j⟩
@@ -2787,11 +2782,9 @@ theorem evalNodeBasesFn_realizes : NodeMemRealizes evalNodeBasesFn := by
       change ((encode x.1).width + (encode pairs_j).width + 1) + (encode j).width + 1 ≤ 4 * Xbase ^ 2
       omega)
     (fun ctx L B Mlen _ x st hv _ j hj => by
-      dsimp only at hj ⊢
       obtain ⟨hinp_j, hb_j, _, _, _⟩ := hiter ctx L B Mlen x.1 st hv j hj.le
       rw [hinp_j, hb_j]; simp [hj])
     (fun ctx L B Mlen _ x st hv _ => by
-      dsimp only
       obtain ⟨hinp_j, hb_j, _, _, _⟩ := hiter ctx L B Mlen x.1 st hv _ le_rfl
       rw [hinp_j, hb_j]; simp)
   exact NodeMemRealizes.congr hfl fun _ => rfl

@@ -87,12 +87,10 @@ theorem P.traceScan (hq : P X q) (hk : P X k)
         (hs.fst.traceLift hs.snd hj' hv (hsize.pull hτ))
       apply hnew.congr
       intro t
-      dsimp only
       rw [scan_step, if_pos (hyes t)]
     · intro L Z τ hτ hno
       apply (hstate.pull hτ).congr
       intro t
-      dsimp only
       rw [scan_step, if_neg (by simp [hno t])]
 
 theorem P.traceAsks (hq : P X q) (hk : P X k)

@@ -69,7 +69,7 @@ theorem block (H : Anchor V σ F) (he : Escape σ F)
     (l : List A) (h : ∀ v ∈ l, Row V σ F v) (hx : l.Pairwise (Cross V σ F)) (k : ℤ) :
     Cost V σ F (4*l.length+k.natAbs) (l.sum+k • F.e) := by
   induction hn : l.length using Nat.strong_induction_on generalizing l k with
-  | h n ih =>
+  | ind n ih =>
     cases l with
     | nil =>
       simp only [List.length_nil] at hn

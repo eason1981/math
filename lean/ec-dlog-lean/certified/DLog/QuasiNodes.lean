@@ -129,7 +129,7 @@ theorem gram_zero {G : QMat (n + 1)} {R : Mat (n + 1)} (hr : Positive R)
     (hg : castMatrix G = Rᵀ * R) : (G 0 0 : ℝ) = R 0 0 ^ 2 := by
   have hz (i : Fin n) : R i.succ 0 = 0 := hr.upper (Fin.succ_pos i)
   change castMatrix G 0 0 = _
-  rw [hg, mul_apply, Fin.sum_univ_succ]
+  rw [hg, Matrix.mul_apply, Fin.sum_univ_succ]
   simp [hz, sq]
 
 /-- The weak form requires only the contiguous inequalities on the suffix
@@ -175,7 +175,7 @@ theorem pair_bound {R : Mat (n + 2)} (hr : Positive R)
     rw [← Fin.succ_zero_eq_one]
     exact Fin.succ_lt_succ_iff.mpr (Fin.succ_pos i)
   have he : (Rᵀ * R) 1 1 = R 0 1 ^ 2 + R 1 1 ^ 2 := by
-    rw [mul_apply, Fin.sum_univ_succ, Fin.sum_univ_succ]
+    rw [Matrix.mul_apply, Fin.sum_univ_succ, Fin.sum_univ_succ]
     simp [hz, sq]
   rw [he] at hpair
   have h₁ := sq_le_sq' (abs_le.mp hsize).1 (abs_le.mp hsize).2

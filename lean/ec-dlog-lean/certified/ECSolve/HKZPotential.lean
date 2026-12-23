@@ -69,7 +69,7 @@ private theorem leading_le {G : QMat n} (hg : Valid G)
   rw [DLog.RationalLLL.potential_eq_prod_leading hg,
     ← Finset.mul_prod_erase _ _ (Finset.mem_range.mpr i.isLt)]
   exact le_mul_of_one_le_right (DLog.RationalLLL.leading_det_pos hg i.isLt).le
-    (Finset.one_le_prod fun j hj => leading_one hg hi
+    (Finset.one_le_prod₀ fun j hj => leading_one hg hi
       (Finset.mem_range.mp (Finset.mem_of_mem_erase hj)))
 
 theorem orth_bound_of_potential {G : QMat n} (hg : Valid G) (hd : 0 < D)

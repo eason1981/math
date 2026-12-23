@@ -44,7 +44,7 @@ theorem card_choices_le {ι : Type*} [Fintype ι] [DecidableEq ι]
   calc
     ∏ i : ι, (1 + 2 * J i)
       ≤ ∏ _i : ι, (2 * Jmax + 1) :=
-        prod_le_prod (fun _ _ => Nat.zero_le _) (fun i _ => by have := hJ i; omega)
+        prod_le_prod₀ (fun _ _ => Nat.zero_le _) (fun i _ => by have := hJ i; omega)
     _ = (2 * Jmax + 1) ^ Fintype.card ι := by
         rw [prod_const, card_univ]
 
@@ -74,7 +74,7 @@ theorem cutoff_le_linear (T : ℕ) : cutoff T ≤ 4 * (T + 1) := by
   have h3 : 2 ^ Nat.clog 2 (2 * (T + 1)) < 2 * (2 * (T + 1)) := by
     rcases Nat.eq_zero_or_pos (Nat.clog 2 (2 * (T + 1))) with hc | hc
     · rw [hc, pow_zero]; omega
-    · have hlt := Nat.pow_pred_clog_lt_self (by decide : 1 < 2) (show 1 < 2 * (T + 1) by omega)
+    · have hlt := Nat.pow_pred_clog_lt_self 2 (show 1 < 2 * (T + 1) by omega)
       rw [Nat.pred_eq_sub_one] at hlt
       have heq : 2 ^ Nat.clog 2 (2 * (T + 1)) = 2 * 2 ^ (Nat.clog 2 (2 * (T + 1)) - 1) := by
         conv_lhs => rw [show Nat.clog 2 (2 * (T + 1)) = (Nat.clog 2 (2 * (T + 1)) - 1) + 1 by omega, pow_succ']

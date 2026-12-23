@@ -622,7 +622,7 @@ def Admissible (w : Word B d) (m u : ℕ) : Prop :=
   (∃ j < d, m = B^j ∧ u = 0)
 
 def endDigits (w : Word B d) (j : ℕ) : Word B d :=
-  digits B d (endpoint w j) ((cut_le w j).trans_lt (number_lt w))
+  digits B d (endpoint w j) (show endpoint w j < B ^ d from (cut_le w j).trans_lt (number_lt w))
 
 theorem endDigits_expand (w : Word B d) (j : ℕ) :
     expand B (fun i => (endDigits w j i).val) = endpoint w j := by
@@ -1012,7 +1012,6 @@ theorem factor_sizes (hB : Odd B) {w : Word B d} {j : ℕ}
       1 + (range b.2).card ≤ d := by
   obtain ⟨h₀,h₁,h₂,_⟩ := piece_bound hj
   refine ⟨⟨h₀,h₂,h₁⟩, ⟨by omega,hB⟩, ordinary_count w hj, ?_⟩
-  dsimp only
   rw [piece_eq hj, card_range]
   exact quotient_count _ hj
 

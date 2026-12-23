@@ -153,13 +153,11 @@ theorem signs (hℓ : floorBound ι < ℓ) (i : ι) (e : Bool) :
     | false =>
       have h : (1 + (s.seed i:ZMod ℓ)/((s.seed i:ZMod ℓ)-1)) = 0 := hz
       have e := congrArg (· * ((s.seed i : ZMod ℓ)-1)) h
-      dsimp only at e
       rw [add_mul,div_mul_cancel₀ _ hd,one_mul,zero_mul] at e
       linear_combination e
     | true =>
       have h : (1 + ((s.seed i:ZMod ℓ)-1)/(s.seed i:ZMod ℓ)) = 0 := hz
       have e := congrArg (· * (s.seed i : ZMod ℓ)) h
-      dsimp only at e
       rw [add_mul,div_mul_cancel₀ _ h₀,one_mul,zero_mul] at e
       linear_combination e
 

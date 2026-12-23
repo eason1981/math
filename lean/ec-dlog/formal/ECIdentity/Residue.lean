@@ -63,7 +63,7 @@ theorem common_weights {a : W → J → K} (h : Compatible a) :
   obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun K).mp hspan
   refine ⟨c, fun w => ?_⟩
   have hw := congrFun hc w
-  simpa only [sum_apply, Pi.smul_apply, smul_eq_mul, Pi.one_apply, row] using hw
+  simpa only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Pi.one_apply, row] using hw
 
 theorem compatible_iff (a : W → J → K) :
     Compatible a ↔ ∃ c : J → K, ∀ w, ∑ j, c j * a w j = 1 := by
@@ -611,6 +611,7 @@ def quadratic (ε : ℤ) (S : ℕ → Finset ι) (M : ℕ → ℕ) : Schedule ι
   active := S
   allowed := fun j => layer ε (S j) (M j)
 
+open scoped Classical in
 theorem tagged_fiber {ε : ℤ} (he : ε = 0 ∨ ε = 1) (B : ℕ) (u : ℤ)
     (S : ℕ → Finset ι) (M : ℕ → ℕ) (j : ℕ) (w : S j → ZMod B) (e : Fin (M j+1))
     (d : Digit ι) :

@@ -347,18 +347,17 @@ variable {α : Type*} [Fintype α] [DecidableEq α]
 
 omit [Fintype α] in
 lemma constant (hz : GridNorm d B z) (hn : 0 ≤ B) (e : α →₀ ℕ) :
-    GridNorm d B (coeff e (C z)) := by
+    GridNorm d B ((C z).coeff e) := by
   rw [coeff_C]
   split
   · exact hz
   · exact zero _ hn
 
 lemma linear {u : α → ℂ} (hu : ∀ i, GridNorm d B (u i)) (hn : 0 ≤ B) (e : α →₀ ℕ) :
-    GridNorm d ((Fintype.card α:ℝ)*B) (coeff e (Moment.lin u)) := by
+    GridNorm d ((Fintype.card α:ℝ)*B) ((Moment.lin u).coeff e) := by
   rw [Moment.lin,coeff_sum]
   apply sum
   intro i
-  dsimp only
   rw [coeff_mul_X']
   split
   · exact (hu i).constant hn _
@@ -368,19 +367,18 @@ lemma quadratic {Q : Matrix α α ℂ} {u : α → ℂ} {c : ℂ}
     (hq : ∀ i j, GridNorm d B (Q i j)) (hu : ∀ i, GridNorm d B (u i))
     (hc : GridNorm d B c) (hn : 0 ≤ B) (e : α →₀ ℕ) :
     GridNorm d (((Fintype.card α:ℝ)+1)^2*B)
-      (coeff e (Moment.quadratic Q u c)) := by
+      ((Moment.quadratic Q u c).coeff e) := by
   let r := (Fintype.card α:ℝ)
   have hr : 0 ≤ r := Nat.cast_nonneg _
-  have hh : GridNorm d (r*(r*B)) (coeff e (∑ i, X i * Moment.lin (Q i))) := by
+  have hh : GridNorm d (r*(r*B)) ((∑ i, X i * Moment.lin (Q i)).coeff e) := by
     rw [coeff_sum]
     apply sum
     intro i
-    dsimp only
     rw [coeff_X_mul']
     split
     · exact linear (hq i) hn _
     · exact zero _ (mul_nonneg hr hn)
-  rw [Moment.quadratic,coeff_add,coeff_add]
+  rw [Moment.quadratic,MvPolynomial.coeff_add,MvPolynomial.coeff_add]
   apply ((hh.add (linear hu hn _)).add (constant hc hn _)).mono
   change r*(r*B) + r*B + B ≤ (r+1)^2*B
   linarith [mul_nonneg hr hn]
@@ -395,7 +393,7 @@ structure Coefficients (Q : Matrix α α ℂ) (u : α → ℂ) (c : ℂ) (d H : 
   matrix : ∀ i j, ClearedEntry d H (Q i j)
   vector : ∀ i, ClearedEntry d H (u i)
   constant : ClearedEntry d H c
-  polynomial : ∀ e, ClearedEntry d H (coeff e (Moment.quadratic Q u c))
+  polynomial : ∀ e, ClearedEntry d H ((Moment.quadratic Q u c).coeff e)
 
 /-- s is the cube dimension and D bounds the logarithm of a common
 denominator of the input sample values. -/

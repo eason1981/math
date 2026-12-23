@@ -1203,7 +1203,7 @@ theorem BP.shift {x y : I → ℕ} (hx : BP B X x) (hy : BP B X y) (hs : Small B
     exact (Nat.succ_le_succ h).trans (hk i)
   · exact hx.congr fun _ => by simp
   · intro J Y σ _ j _ _ h
-    exact (h.nadd h).congr fun _ => by dsimp only; rw [pow_succ, ← Nat.mul_assoc, Nat.mul_two]
+    exact (h.nadd h).congr fun _ => by rw [pow_succ, ← Nat.mul_assoc, Nat.mul_two]
 
 end BinaryPT
 
@@ -1313,7 +1313,7 @@ theorem BP.testBit {I : Type} {B X : I → Tree} {u v : I → ℕ}
     (hu : BP B X u) (hv : BP B X v) : BP B X (fun i => (u i).testBit (v i)) := by
   have hk := (hv.nle hu.size).ite hv hu.size
   have hs := hu.bitSize.mono (g := fun i => if v i ≤ (u i).size then v i else (u i).size)
-    fun i => by dsimp only; split <;> omega
+    fun i => by split <;> omega
   have h1 := BP.const hu.base (1 : ℕ)
   have hd := h1.shift hk hs
   apply (((hu.ndiv hd).nmod (BP.const hu.base 2)).eq h1).congr

@@ -169,7 +169,7 @@ lemma mapTruncSeries_seriesRev (t : TruncSeries R K) (c1Inv : R) :
     | succ n ih =>
       cases n with
       | zero =>
-        funext j; simp only [seriesRevAux, mapTruncSeries]; split_ifs <;> simp
+        funext j; simp only [Nat.zero_add, seriesRevAux, mapTruncSeries]; split_ifs <;> simp
       | succ n =>
         simp only [seriesRevAux, mapTruncSeries_updateAdd, ih]
         congr 1
@@ -1246,7 +1246,7 @@ theorem thetaTruncFn_agrees {dst tSlot uSlot uInvSlot K B : ℕ}
       hne1 uSlot (by unfold numSlots; omega) hdu.symm, hne0 uSlot (by unfold numSlots; omega) (by omega)]
   have h17_init : evalColSeries fLift ctx 17 K rs5 = seriesOne := by
     have h := evalColSeries_runScan_constNat hv4 (a := 17) (b := 1) (c := 0) (by unfold numSlots; omega) hm
-    rw [hs5] at h; simpa using h
+    rw [hs5] at h; simpa [fLift, seriesOne] using h
   have hsgn_init : evalElem fLift (getSReg c6 2) = 1 := by
     have h2l : 2 < c5.2.2.length := by rw [hv5.1.2.2.2.2.2.2.1]; unfold numSRegs; omega
     dsimp only [c6, oneSRegFn]
@@ -1556,7 +1556,7 @@ theorem seriesRevFn_agrees {ctx : RingCtx} {K B : ℕ} {c : Ctrl} {rs : List Row
         cases n with
         | zero =>
           funext j
-          simp only [↓reduceIte, seriesUpdateAdd, seriesZero, seriesRevAux]
+          simp only [Nat.zero_add, ↓reduceIte, seriesUpdateAdd, seriesZero, seriesRevAux]
           split_ifs <;> simp
         | succ n' =>
           rw [if_neg (Nat.succ_ne_zero n'), if_neg (Nat.succ_ne_zero n')]

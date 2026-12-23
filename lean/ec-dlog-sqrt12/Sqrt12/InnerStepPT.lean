@@ -47,7 +47,7 @@ theorem innerAnyBaseZero_eval_eq_zero {inp : NodeInput} (hV : inp.Valid)
     rw [hb0_zero, Nat.cast_zero] at h1
     exact h1.symm
   unfold nodeTargetPoly
-  rw [Polynomial.map_sum, Polynomial.eval_finset_sum]
+  rw [Polynomial.map_sum, Polynomial.eval_finsetSum]
   refine Finset.sum_eq_zero fun z _ => ?_
   by_cases hq : inp.inQuadRegion z
   · unfold nodeSummandPoly

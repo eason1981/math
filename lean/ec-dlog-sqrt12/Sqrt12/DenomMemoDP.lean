@@ -1289,7 +1289,7 @@ theorem forRegCap_spaceRuns_mult {r : ℕ} (hr : r < numIRegs) (hr4 : r ≠ 4) (
       obtain ⟨hvj, _, hmj, _⟩ := hiter ctx L B Mlen st0 hv0 (by omega) j (by rw [heff0, hr0]; omega)
       set sj := step^[j] st0
       have hnext : step sj = step^[j + 1] st0 := by dsimp only [sj]; rw [Function.iterate_succ_apply']
-      dsimp only; rw [← hnext]
+      rw [← hnext]
       have h1 := hM_b ctx L B Mlen sj s u hvj
       have hvb := hp ctx L B Mlen sj hvj
       have h2 := hM_inc ctx L B Mlen (body sj) s u hvb
@@ -1536,13 +1536,13 @@ lemma fillAxisMem_jet {ctx : RingCtx} {m K B Mlen : ℕ} {st : MemState}
               have h5' := hc 5 (by unfold numIRegs; omega) (by decide) (by decide) (by decide) (by decide) (by decide)
               have h7' := hc 7 (by unfold numIRegs; omega) (by decide) (by decide) (by decide) (by decide) (by decide)
               simp only [h5', h7', and_self])
-            ⟨by dsimp only; rw [hmn, h7n]; exact hbdP.1, by dsimp only; rw [hmn, h7n]; exact hbdP.2,
-             by dsimp only; rw [hmn, h7n]; exact hbdP1.1, by dsimp only; rw [hmn, h7n]; exact hbdP1.2,
-             by dsimp only; rw [hmn, h7n, show n / 2 = ii - 1 by omega]; exact hbdP2.1,
-             by dsimp only; rw [hmn, h7n, show n / 2 = ii - 1 by omega]; exact hbdP2.2,
-             by dsimp only; rw [hmn, h7n]; exact hbdQ.1, by dsimp only; rw [hmn, h7n]; exact hbdQ.2,
-             by dsimp only; rw [hmn, h7n]; exact hbdQ1.1, by dsimp only; rw [hmn, h7n]; exact hbdQ1.2,
-             by dsimp only; rw [hmn, h7n]; exact hbdQ2.1, by dsimp only; rw [hmn, h7n]; exact hbdQ2.2⟩
+            ⟨by rw [hmn, h7n]; exact hbdP.1, by rw [hmn, h7n]; exact hbdP.2,
+             by rw [hmn, h7n]; exact hbdP1.1, by rw [hmn, h7n]; exact hbdP1.2,
+             by rw [hmn, h7n, show n / 2 = ii - 1 by omega]; exact hbdP2.1,
+             by rw [hmn, h7n, show n / 2 = ii - 1 by omega]; exact hbdP2.2,
+             by rw [hmn, h7n]; exact hbdQ.1, by rw [hmn, h7n]; exact hbdQ.2,
+             by rw [hmn, h7n]; exact hbdQ1.1, by rw [hmn, h7n]; exact hbdQ1.2,
+             by rw [hmn, h7n]; exact hbdQ2.1, by rw [hmn, h7n]; exact hbdQ2.2⟩
             (fun st' hv' hm' hir' => by
               have h5' := (hir' 5 (by unfold numIRegs; omega) (by decide) (by decide) (by decide) (by decide) (by decide)).trans hmn
               have h7' := (hir' 7 (by unfold numIRegs; omega) (by decide) (by decide) (by decide) (by decide) (by decide)).trans h7n
@@ -1555,7 +1555,7 @@ lemma fillAxisMem_jet {ctx : RingCtx} {m K B Mlen : ℕ} {st : MemState}
               obtain ⟨hvP, hmP, hirP, hpP, hfrP⟩ := loadPairCtrl_jet (p := pTmp1)
                 (slotFn := fun c => slotAxis (getIReg c 5) ((getIReg c 7 / 2 + 1) - (getIReg c 7 - (getIReg c 7 / 2 + 1))))
                 (by unfold pTmp1 numSlots; omega) (by unfold pTmp1 numSlots; omega) (by decide) hv'
-                (by dsimp only; rw [h5', h7']; exact hbdD.1) (by dsimp only; rw [h5', h7', hcap']; exact hbdD.2)
+                (by rw [h5', h7']; exact hbdD.1) (by rw [h5', h7', hcap']; exact hbdD.2)
               refine ⟨hvP, hmP, hirP, ?_, Prod.ext
                 (hfrP pAcc1.1 (by unfold pAcc1 numSlots; omega) (by decide) (by decide))
                 (hfrP pAcc1.2 (by unfold pAcc1 numSlots; omega) (by decide) (by decide))⟩
@@ -1563,7 +1563,6 @@ lemma fillAxisMem_jet {ctx : RingCtx} {m K B Mlen : ℕ} {st : MemState}
           refine ⟨_, rfl, hstep_core.1, hstep_core.2.1, hstep_core.2.2.1, ?_⟩
           have hp := hstep_core.2.2.2
           rw [if_neg Bool.false_ne_true, if_neg Bool.false_ne_true, if_neg Bool.false_ne_true] at hp
-          dsimp only at hp
           rw [hp, hmn, h7n]
           have h1e : n / 2 + 1 = ii := rfl
           have h2e : n / 2 + 2 = ii + 1 := by omega
@@ -1587,8 +1586,8 @@ lemma fillAxisMem_jet {ctx : RingCtx} {m K B Mlen : ℕ} {st : MemState}
             show getIReg sn.1 4 = K + 1 from hvn.1.1.2.2.2.2.2.1]
       obtain ⟨s2, hs2⟩ := eq_step (storePairCtrl pAcc1 (fun c => slotAxis (getIReg c 5) (getIReg c 7))) s1
       have e2 := storePairCtrl_jet (p := pAcc1) (slotFn := fun c => slotAxis (getIReg c 5) (getIReg c 7))
-        hv1 (by dsimp only; rw [hmn1, h7n1]; exact (hbd_ax n (by omega)).1)
-        (by dsimp only; rw [hmn1, h7n1, hcap1]; exact (hbd_ax n (by omega)).2)
+        hv1 (by rw [hmn1, h7n1]; exact (hbd_ax n (by omega)).1)
+        (by rw [hmn1, h7n1, hcap1]; exact (hbd_ax n (by omega)).2)
       rw [hs2] at e2; obtain ⟨hv2, _, hir2, hst2, hpres2, hnz2⟩ := e2
       have hfill_eq : fillAxisStepFn sn = s2 := by
         dsimp only [fillAxisStepFn, Function.comp_apply]
@@ -1621,18 +1620,18 @@ lemma fillAxisMem_jet {ctx : RingCtx} {m K B Mlen : ℕ} {st : MemState}
         rw [getIReg_set_eq hlen2 (by unfold numIRegs; omega), h7n2, hcap2, Nat.min_eq_left (by omega)]
       · refine memHasRingData_preserved hRDn fun sl hsl => ?_
         have hne : sl ≠ slotAxis m n ∧ sl ≠ slotAxis m n + 1 := by unfold slotAxis; omega
-        rw [← hm1]; dsimp only at hpres2; rw [hmn1, h7n1] at hpres2
+        rw [← hm1]; rw [hmn1, h7n1] at hpres2
         exact hpres2 sl hne.1 hne.2 ((Nat.mul_le_mul_right (K + 1) hsl).trans hOffM)
       · intro k hk
         by_cases hkn : k = n
-        · subst hkn; dsimp only at hst2; rw [hmn1, h7n1] at hst2; rw [hst2, hp1]
-        · dsimp only at hpres2; rw [hmn1, h7n1] at hpres2
+        · subst hkn; rw [hmn1, h7n1] at hst2; rw [hst2, hp1]
+        · rw [hmn1, h7n1] at hpres2
           have hdisj : slotAxis m k + 2 ≤ slotAxis m n ∨ slotAxis m n + 2 ≤ slotAxis m k := by
             unfold slotAxis; omega
           rw [memPairJet_preserved hpres2 hdisj (hbd_ax k (by omega)).1, hm1]
           exact haxn k (by omega)
       · intro idx hidx hge
-        dsimp only at hnz2; rw [hmn1, h7n1] at hnz2
+        rw [hmn1, h7n1] at hnz2
         have hle_ax : (slotAxis m n + 2) * (K + 1) ≤ idx :=
           (Nat.mul_le_mul_right (K + 1) (slotAxis_add_two_le_offRow (by omega))).trans hge
         rw [hnz2 idx hidx hle_ax, hm1]

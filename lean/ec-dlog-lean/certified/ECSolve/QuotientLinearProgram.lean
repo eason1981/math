@@ -373,7 +373,6 @@ theorem cachedNormalize (hK : PField X K) (hcs : P X cs) (hvs : P X vs) :
       (P.none Y (fun j => C (σ j))))).congr ?_
     intro j
     simp only [single_dotProduct, one_mul, id_eq]
-    rfl
   unfold Cached.particular
   apply hcs.saveColumn
   intro J Y σ hs c hc

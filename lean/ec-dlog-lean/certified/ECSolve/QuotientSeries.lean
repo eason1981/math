@@ -52,7 +52,7 @@ theorem regular_free [IsDomain R] {t : R⟦X⟧} (ht : constantCoeff t = 0)
   · subst v
     rw [Division.regular_at_zero _ _ _ hb F.origin]
     simp only [zero_add,zero_sub,F.odd,F.one,mul_neg,mul_one,neg_neg,one_pow,mul_one]
-    simpa only [Int.cast_natCast] using (at_zero b A.g A.U A.x A.y
+    exact (at_zero b A.g A.U A.x A.y
       (fun z => ratio t z b) (by simp only [ratio_at_one ht,Int.cast_natCast])).symm
   have h : ∀ w, w ≠ 0 → F.W w ≠ 0 := hW.symm ▸ free
   apply mul_left_cancel₀ (h v hv)
@@ -73,7 +73,9 @@ theorem regular_of_lift [IsDomain R] [IsDomain S] (f : R →+* S)
     (series_zero ht _ _ _ _) (series_odd ht _ _ _ _) h₁ h₂ h₃
   have hW' : map f ∘ G.W = F.W := by rw [hG,hW]
   have h := congrArg (map f) (regular_free ht A G hG free hb v)
-  rw [Division.map_regular,map_zero,curve_map G F _ hW' he,hW',he,map_quotient] at h
+  rw [Division.map_regular,map_zero] at h
+  simp only [curve_map G F _ hW' he] at h
+  rw [hW',he,map_quotient] at h
   exact h
 
 end ECSolve.Quotient

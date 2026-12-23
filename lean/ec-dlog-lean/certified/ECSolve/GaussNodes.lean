@@ -53,7 +53,7 @@ theorem search_spec {T : Table d} (h : Budget n p (Fintype.card (Ax d)) B m P)
     rw [← hv,search_eq]
     simp [r]
   · rw [search_eq]
-    simpa only [Finset.card_map] using hcard
+    simpa only [Finset.card_map, searchData, V, c, radius] using hcard
   · rw [search_eq]
     exact hcount
   · intro L hL

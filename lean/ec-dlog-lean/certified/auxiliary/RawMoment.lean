@@ -25,7 +25,7 @@ def RawCertificate (f : (α → ℝ) → ℂ) (P : ℕ) (y : ℂ) : Prop :=
     (hs : ∀ i j, Q i j = Q j i),
     let p := quadratic (Q.map embed) (embed ∘ u) (embed c)
     (∀ x, ((piApprox P : ℝ) : ℂ) * f x = atReal p x) ∧
-    ∃ d : ℕ, 0 < d ∧ (∀ e, (d:ℂ) * coeff e p ∈ GaussianInt.toComplex.range) ∧
+    ∃ d : ℕ, 0 < d ∧ (∀ e, (d:ℂ) * p.coeff e ∈ GaussianInt.toComplex.range) ∧
       let N := 2^22*P
       let s := Fintype.card α
       let M := edges Q u c hs N

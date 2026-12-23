@@ -425,12 +425,12 @@ theorem fourierTerm_continuous (D : ℝ) (j : ℤ) :
   continuous_const.mul (wave_continuous _ _)
 
 theorem partial_continuous (D : ℝ) (J : ℕ) : Continuous (partialSeries D J) :=
-  continuous_const.mul (continuous_finset_sum _ fun j _ => fourierTerm_continuous D j)
+  continuous_const.mul (continuous_finsetSum _ fun j _ => fourierTerm_continuous D j)
 
 theorem wave_primitive (D : ℝ) (hz : Odd z) (u : ℝ) :
     HasDerivAt (fun v => wave D z v / angle z) ((1 / (D : ℂ)) * wave D z u) u := by
   have hu : HasDerivAt (fun v : ℝ => (v : ℂ)) 1 u := by
-    simpa only [Complex.ofRealCLM_apply, Complex.ofReal_one] using
+    simpa only [Complex.ofRealCLM_apply, Complex.ofReal_one, show (⇑Complex.ofRealCLM : ℝ → ℂ) = fun v : ℝ => (v : ℂ) from rfl] using
       (Complex.ofRealCLM.hasDerivAt (x := u))
   have hd := (((hu.const_mul (angle z)).div_const (D : ℂ)).cexp.div_const (angle z))
   rw [mul_one, mul_div_assoc, div_right_comm (angle z) (D : ℂ), div_self (angle_nonzero hz),
@@ -461,7 +461,7 @@ theorem window_integral (D : ℝ) (J : ℕ) (x y : ℝ) :
   have hi (j : ℤ) (_ : j ∈ modes J) : IntervalIntegrable
       (fun u => (1 / (D : ℂ)) * fourierTerm D u j) MeasureTheory.volume y x :=
     (continuous_const.mul (fourierTerm_continuous D j)).intervalIntegrable _ _
-  rw [intervalIntegral.integral_finset_sum hi]
+  rw [intervalIntegral.integral_finsetSum hi]
   exact sum_congr rfl fun j _ => integrated_term D x y j
 
 end Integrals
@@ -533,7 +533,7 @@ theorem product_analytic (D : ℝ) (x y : ι → ℝ) (hh : Safe J h) :
 theorem product_bound (D : ℝ) (x y : ι → ℝ) (hh : Safe J h) :
     ‖∏ i, window D J (x i) (y i) h‖ ≤ (4 * (J : ℝ)) ^ Fintype.card ι := by
   rw [norm_prod]
-  apply (prod_le_prod (fun _ _ => norm_nonneg _) (fun i _ => window_bound D (x i) (y i) hh)).trans
+  apply (prod_le_prod₀ (fun _ _ => norm_nonneg _) (fun i _ => window_bound D (x i) (y i) hh)).trans
   rw [prod_const, card_univ]
 
 /-- One Boolean choice records the endpoint and its sign even when
@@ -623,17 +623,17 @@ private theorem modes_split (J : ℕ) (f : ℤ → ℂ) :
   rw [ha, sum_union hb]
   congr 1
   · exact sum_bij' (fun a _ => a.toNat) (fun b _ => (b : ℤ))
-      (by intro a ha; simp only [mem_Ico] at ha; rw [mem_range]; dsimp only; omega)
-      (by intro b hb; simp only [mem_range] at hb; rw [mem_Ico]; dsimp only; omega)
-      (by intro a ha; simp only [mem_Ico] at ha; dsimp only; omega)
-      (by intro b hb; dsimp only; omega)
-      (by intro a ha; simp only [mem_Ico] at ha; congr 1; dsimp only; omega)
+      (by intro a ha; simp only [mem_Ico] at ha; rw [mem_range]; omega)
+      (by intro b hb; simp only [mem_range] at hb; rw [mem_Ico]; omega)
+      (by intro a ha; simp only [mem_Ico] at ha; omega)
+      (by intro b hb; omega)
+      (by intro a ha; simp only [mem_Ico] at ha; congr 1; omega)
   · exact sum_bij' (fun a _ => (-a - 1).toNat) (fun b _ => -((b : ℤ) + 1))
-      (by intro a ha; simp only [mem_Ico] at ha; rw [mem_range]; dsimp only; omega)
-      (by intro b hb; simp only [mem_range] at hb; rw [mem_Ico]; dsimp only; omega)
-      (by intro a ha; simp only [mem_Ico] at ha; dsimp only; omega)
-      (by intro b hb; dsimp only; omega)
-      (by intro a ha; simp only [mem_Ico] at ha; congr 1; dsimp only; omega)
+      (by intro a ha; simp only [mem_Ico] at ha; rw [mem_range]; omega)
+      (by intro b hb; simp only [mem_range] at hb; rw [mem_Ico]; omega)
+      (by intro a ha; simp only [mem_Ico] at ha; omega)
+      (by intro b hb; omega)
+      (by intro a ha; simp only [mem_Ico] at ha; congr 1; omega)
 
 /-- Decomposition into the two tails beginning at J and -J-1. -/
 theorem two_tails {f : ℤ → ℂ} (hf : Summable f) (J : ℕ) :
@@ -883,7 +883,7 @@ theorem product_error {s : Finset ι} {f g : ι → ℂ} {δ : ℝ} (hδ : 0 ≤
       (fun j hj => hg j (mem_insert_of_mem hj)) (fun j hj => he j (mem_insert_of_mem hj))
     have hprod : ‖∏ j ∈ s, g j‖ ≤ (2 : ℝ) ^ s.card := by
       rw [norm_prod]
-      apply (prod_le_prod (fun _ _ => norm_nonneg _)
+      apply (prod_le_prod₀ (fun _ _ => norm_nonneg _)
         (fun j hj => hg j (mem_insert_of_mem hj))).trans
       rw [prod_const]
     rw [prod_insert hi, prod_insert hi, card_insert_of_notMem hi,
@@ -927,7 +927,7 @@ theorem group_term_bound (hε : 0 ≤ ε) (hh : Safe J h) (D : ℝ)
   apply mul_le_mul_of_nonneg_left _ (norm_nonneg _)
   calc
     _ ≤ ∏ _i : ι, 4 * (J : ℝ) := by
-      apply prod_le_prod fun _ _ => norm_nonneg _
+      apply prod_le_prod₀ fun _ _ => norm_nonneg _
       intro i _
       rw [norm_mul]
       exact (mul_le_of_le_one_left (norm_nonneg _) (damping_le_one hε _)).trans
@@ -951,7 +951,7 @@ theorem trueGroup_summable (hw : Summable fun a => ‖w a‖) (hε : 0 ≤ ε)
     Summable fun a => w a * ∏ i, damping ε (X a i) * (trueWindow (X a i) (Y a i) : ℂ) := by
   refine Summable.of_norm_bounded hw fun a => ?_
   rw [norm_mul, norm_prod]
-  exact mul_le_of_le_one_right (norm_nonneg _) (prod_le_one (fun _ _ => norm_nonneg _)
+  exact mul_le_of_le_one_right (norm_nonneg _) (prod_le_one₀ (fun _ _ => norm_nonneg _)
     (fun _ _ => true_term_bound hε _ _))
 
 theorem group_bound (hw : Summable fun a => ‖w a‖) (hb : ∑' a, ‖w a‖ ≤ 2 ^ b)
@@ -1070,7 +1070,7 @@ def interpolate (s : Finset ι) (v : ι → ℂ) (x : ℂ) (r : ι → ℂ) : �
 theorem coeff_sum (hs : s.Nonempty) (hv : Set.InjOn v s) (x : ℂ) :
     ∑ i ∈ s, coeff s v x i = 1 := by
   unfold coeff
-  rw [← eval_finset_sum, Lagrange.sum_basis hv hs, eval_one]
+  rw [← eval_finsetSum, Lagrange.sum_basis hv hs, eval_one]
 
 /-- The Lagrange remainder for the resolvent, expressed as a product
 of distance ratios. -/
@@ -1157,7 +1157,7 @@ theorem remainder_bound {z : ℂ} (hs : s.Nonempty) (hv : Set.InjOn v s)
     simp only [remainderIntegrand, integrand, mul_assoc]
   have hp : ‖∏ i ∈ s, (x - v i) / (z - v i)‖ ≤ τ ^ s.card := by
     rw [norm_prod]
-    exact (prod_le_prod (fun _ _ => norm_nonneg _) hτ).trans_eq (prod_const _)
+    exact (prod_le_prod₀ (fun _ _ => norm_nonneg _) hτ).trans_eq (prod_const _)
   have hden := inv_anti₀ hpos hd
   rw [he, norm_mul, norm_mul, norm_inv]
   exact mul_le_mul (mul_le_mul hden hp (norm_nonneg _) (by positivity)) hf
@@ -1367,7 +1367,7 @@ theorem omega_moment {q : ℕ} (hq : q ≤ l) :
     · intro i _
       rw [eval_pow, eval_X]
   have he := congrArg (eval (0 : ℂ)) hpoly
-  simp only [Lagrange.interpolate_apply, eval_finset_sum, eval_mul, eval_C, eval_pow, eval_X,
+  simp only [Lagrange.interpolate_apply, eval_finsetSum, eval_mul, eval_C, eval_pow, eval_X,
     zero_pow_eq] at he
   simpa only [omegaWeight, coeff, mul_comm] using he.symm
 
@@ -1430,7 +1430,7 @@ theorem endpoint_summable (hw : Summable fun a => ‖w a‖) (hε : 0 ≤ ε)
   refine Summable.of_norm_bounded hw fun a => ?_
   rw [endpointTerm, norm_mul, norm_prod]
   apply mul_le_of_le_one_right (norm_nonneg _)
-  refine prod_le_one (fun _ _ => norm_nonneg _) fun i _ => ?_
+  refine prod_le_one₀ (fun _ _ => norm_nonneg _) fun i _ => ?_
   rw [norm_mul]
   exact (mul_le_of_le_one_left (norm_nonneg _) (damping_le_one hε _)).trans
     (endpointMode_norm _ _ _ _ _ _ _)
@@ -1739,7 +1739,7 @@ theorem outer_term_bound (w : ℂ) {x y : ι → ℝ} (hy : ∀ i, y i = x i - 1
     ‖w * ∏ i, analyticDamping (x i) (y i) e‖ ≤ ‖w‖ * 32 ^ Fintype.card ι := by
   rw [norm_mul, norm_prod]
   apply mul_le_mul_of_nonneg_left _ (norm_nonneg _)
-  exact (prod_le_prod (fun _ _ => norm_nonneg _)
+  exact (prod_le_prod₀ (fun _ _ => norm_nonneg _)
     (fun i _ => analyticDamping_bound (hy i) he)).trans_eq (by rw [prod_const, card_univ])
 
 theorem outer_bound (hw : Summable fun a => ‖w a‖) (hb : ∑' a, ‖w a‖ ≤ 2 ^ b)
@@ -1866,7 +1866,7 @@ theorem outerWeight_bound (hl : 0 < l) (hj : j ≤ l) :
     rw [norm_prod]
     calc
       _ ≤ ∏ _i ∈ (range (l + 1)).erase j, 129 * (l : ℝ) := by
-        refine prod_le_prod (fun _ _ => norm_nonneg _) fun i hi => ?_
+        refine prod_le_prod₀ (fun _ _ => norm_nonneg _) fun i hi => ?_
         have hi' : (i : ℝ) ≤ l := by
           exact_mod_cast Nat.lt_succ_iff.mp (mem_range.mp (mem_erase.mp hi).2)
         rw [norm_neg]
@@ -2247,7 +2247,7 @@ theorem expand_scales (J : ι → ℕ) {w : σ → ℂ} (hw : Summable fun a => 
   refine Summable.of_norm_bounded hw fun a => ?_
   rw [norm_mul, signedWeight_norm, norm_prod]
   apply mul_le_of_le_one_right (norm_nonneg _)
-  refine prod_le_one (fun _ _ => norm_nonneg _) fun i _ => ?_
+  refine prod_le_one₀ (fun _ _ => norm_nonneg _) fun i _ => ?_
   rw [Complex.norm_real, Real.norm_eq_abs]
   exact trueWindow_bound _ _
 
@@ -2269,7 +2269,7 @@ theorem unit_product_error {s : Finset ι} {f g : ι → ℂ} {δ : ℝ}
       (fun j hj => hg j (mem_insert_of_mem hj)) (fun j hj => he j (mem_insert_of_mem hj))
     have hprod : ‖∏ j ∈ s, g j‖ ≤ 1 := by
       rw [norm_prod]
-      exact prod_le_one (fun _ _ => norm_nonneg _) (fun j hj => hg j (mem_insert_of_mem hj))
+      exact prod_le_one₀ (fun _ _ => norm_nonneg _) (fun j hj => hg j (mem_insert_of_mem hj))
     rw [prod_insert hi, prod_insert hi, card_insert_of_notMem hi,
       show f i * (∏ j ∈ s, f j) - g i * (∏ j ∈ s, g j) =
         f i * ((∏ j ∈ s, f j) - ∏ j ∈ s, g j) +
@@ -2302,7 +2302,7 @@ theorem weighted_summable (hw : Summable fun z => ‖w z‖)
     Summable fun z => w z * ∏ i, f z i := by
   refine Summable.of_norm_bounded hw fun z => ?_
   rw [norm_mul, norm_prod]
-  exact mul_le_of_le_one_right (norm_nonneg _) (prod_le_one (fun _ _ => norm_nonneg _)
+  exact mul_le_of_le_one_right (norm_nonneg _) (prod_le_one₀ (fun _ _ => norm_nonneg _)
     (fun i _ => hf z i))
 
 theorem smoothing_error (hw : Summable fun z => ‖w z‖) (hb : ∑' z, ‖w z‖ ≤ 2 ^ b)

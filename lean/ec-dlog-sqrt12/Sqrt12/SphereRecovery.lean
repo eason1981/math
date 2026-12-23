@@ -1244,7 +1244,7 @@ theorem sphereStep_branch_reverted_eq
     change cut K K_deg (PowerSeries.C u.val) = substJet K_deg hS0 (cut K K_deg (PowerSeries.C u.val))
     rw [substJet_cut]
     have hC_sub : (PowerSeries.C u.val).subst S_t = PowerSeries.C u.val := by
-      simpa [substRingHom, PowerSeries.coe_substAlgHom] using
+      simpa [substRingHom, PowerSeries.coe_substAlgHom, K] using
         AlgHom.commutes (PowerSeries.substAlgHom (PowerSeries.HasSubst.of_constantCoeff_zero' hS0)) u.val
     rw [hC_sub]
   -- Define `Jet`-level target bases `A_tJ = mapBases (substJet K_deg hS0) A_S`
@@ -1343,7 +1343,9 @@ theorem sphereStep_branch_reverted_eq
       rw [map_mul, map_sum]
       refine congrArg₂ (· * ·) ?_ ?_
       · change ((redJ (thetaScale _ g_L U_L Ax_L Ay_L * mixed _ bx_L by_L)) : ECIdentity.Flatten.Jet K K_deg) = _
-        rw [map_mul, thetaScale_map_units, mixed_map_units, hg_red,
+        rw [map_mul, thetaScale_map_units]
+        erw [mixed_map_units]
+        rw [hg_red,
           show (fun i => Units.map φ.toMonoidHom (U_L i)) = U_tJ from funext hU_red,
           show (fun i => Units.map φ.toMonoidHom (Ax_L i)) = Ax_tJ from funext hAx_red,
           show (fun i₁ i₂ => Units.map φ.toMonoidHom (Ay_L i₁ i₂)) = Ay_tJ from funext fun i₁ => funext (hAy_red i₁),
@@ -1378,7 +1380,9 @@ theorem sphereStep_branch_reverted_eq
       refine congrArg₂ (· * ·) ?_ ?_
       · change ((redJ (quotientScale _ _ g_L U_L Ax_L Ay_L * mixed _ bx_L by_L ^ _ * lam_L⁻¹)) :
             ECIdentity.Flatten.Jet K K_deg) = _
-        rw [hb_eq, hq_eq, map_mul, map_mul, quotientScale_map_units, map_zpow, mixed_map_units, map_inv,
+        rw [hb_eq, hq_eq, map_mul, map_mul, quotientScale_map_units, map_zpow]
+        erw [mixed_map_units]
+        rw [map_inv,
           hg_red, hlam_red,
           show (fun i => Units.map φ.toMonoidHom (U_L i)) = U_tJ from funext hU_red,
           show (fun i => Units.map φ.toMonoidHom (Ax_L i)) = Ax_tJ from funext hAx_red,
@@ -1524,7 +1528,6 @@ theorem sphereStep_branch_reverted_eq
       dsimp only [ordFactor]
       rw [← Finset.prod_mul_distrib]
       refine Finset.prod_congr rfl fun μ _ => ?_
-      dsimp only
       rw [Units.val_mul, hord_sub]
       ring
     rw [hsplit]
@@ -1574,7 +1577,6 @@ theorem sphereStep_branch_reverted_eq
         (fun r => (mixed (v_q r) bx_tJ by_tJ).val ^ (Y ^ 2 - 1))
       rw [← h1]
       refine Finset.prod_congr rfl fun ν _ => ?_
-      dsimp only
       split_ifs with h0
       · exact hpow_nat _ c_j hc_pos
       · exact hpow_nat _ Y hY_pos
@@ -1583,7 +1585,6 @@ theorem sphereStep_branch_reverted_eq
         (fun r => substJet K_deg hS0 (ECIdentity.Joint.quotient (ECIdentity.Uniqueness.cut_nilpotent t_S ht0 K_deg) A_S Y (v_q r)))
       rw [← h2]
       refine Finset.prod_congr rfl fun ν _ => ?_
-      dsimp only
       split_ifs with h0
       · exact (hquot_sub c_j (v_q h_j)).symm
       · exact (hquot_sub Y (v_q (ν.val - 1))).symm
@@ -1598,16 +1599,16 @@ theorem sphereStep_branch_reverted_eq
       intro c
       rw [substJet_cut]
       have : (PowerSeries.C c).subst S_t = PowerSeries.C c := by
-        simpa [substRingHom, PowerSeries.coe_substAlgHom] using
+        simpa [substRingHom, PowerSeries.coe_substAlgHom, K] using
           AlgHom.commutes (PowerSeries.substAlgHom (PowerSeries.HasSubst.of_constantCoeff_zero' hS0)) c
       rw [this]
     have hJ_eq : ∀ v : Fin (sphereCols a d g) → ℤ,
         cut K K_deg (PowerSeries.C (b_col.J v : K)) = (mixed v bx_tJ by_tJ).val := by
       intro v
-      rw [pullback_J_eq_mixed]
+      erw [pullback_J_eq_mixed]
       change ((cJ (cU (mixed v b_col.x b_col.y))).val) = (mixed v bx_tJ by_tJ).val
       congr 1
-      rw [mixed_map_units, mixed_map_units]
+      erw [mixed_map_units, mixed_map_units]
       rfl
     rw [hC_sub]
     unfold sphereExtScalar

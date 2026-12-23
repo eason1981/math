@@ -283,10 +283,10 @@ theorem stopping_rule_error {s m : ℕ} {μ : ℝ} (hμ : (64 * (s + m + 1 : ℕ
         symm
         exact Finset.prod_univ_sum (t := T) (f := fun i k => Real.exp (-π * (μ / 2) * ((k : ℝ) - a i) ^ 2))
       _ ≤ ∏ i : Fin s, ∑' k : ℤ, Real.exp (-π * (μ / 2) * ((k : ℝ) - a i) ^ 2) :=
-        prod_le_prod (fun _ _ => sum_nonneg fun _ _ => (Real.exp_pos _).le) fun i _ =>
+        prod_le_prod₀ (fun _ _ => sum_nonneg fun _ _ => (Real.exp_pos _).le) fun i _ =>
           (h1d i).1.sum_le_tsum (T i) (fun _ _ => (Real.exp_pos _).le)
       _ ≤ ∏ _i : Fin s, (2 + 1 / √(μ / 2)) :=
-        prod_le_prod (fun _ _ => tsum_nonneg fun _ => (Real.exp_pos _).le) fun i _ => (h1d i).2
+        prod_le_prod₀ (fun _ _ => tsum_nonneg fun _ => (Real.exp_pos _).le) fun i _ => (h1d i).2
       _ = (2 + 1 / √(μ / 2)) ^ s := by rw [prod_const, card_univ, Fintype.card_fin]
   have hmaj_summable : Summable maj :=
     summable_of_sum_le (fun _ => prod_nonneg fun _ _ => (Real.exp_pos _).le) hmaj_fin

@@ -463,7 +463,6 @@ theorem foldl_of_step (hxs : P X xs) (hz : P X z)
   · intro J Y σ hs j hj hp hb
     refine (hstep hs hj hp hb ((hxs.pull hs).getElem hp hj)).congr ?_
     intro t
-    dsimp only
     rw [List.take_succ_eq_append_getElem (hj t), List.foldl_append,
       List.foldl_cons, List.foldl_nil]
   · intro i

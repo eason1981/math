@@ -120,7 +120,7 @@ lemma truncSeries_coe_poly {K : ℕ} (P : R[X]) :
 lemma coeff_toPolyN {N : ℕ} (f : Fin N → R) (n : ℕ) :
     (toPolyN f).coeff n = if h : n < N then f ⟨n, h⟩ else 0 := by
   unfold toPolyN
-  rw [Polynomial.finset_sum_coeff]
+  rw [Polynomial.finsetSum_coeff]
   simp_rw [Polynomial.coeff_monomial]
   by_cases hn : n < N
   · rw [dif_pos hn, Finset.sum_eq_single ⟨n, hn⟩]
@@ -542,7 +542,7 @@ decreasing_by omega
 
 lemma binSteps_eq_clog (e : ℕ) : binSteps e = Nat.clog 2 (e + 1) := by
   induction e using Nat.strong_induction_on with
-  | h e ih =>
+  | ind e ih =>
     cases e with
     | zero => simp [binSteps]
     | succ n =>
@@ -579,7 +579,7 @@ lemma seriesPowLoop_val {K : ℕ} (n : ℕ) (acc base : TruncSeries R K) :
     (seriesPowLoop n acc base).val =
       truncSeries K (toPowerSeries acc * (toPowerSeries base) ^ n) := by
   induction n using Nat.strong_induction_on generalizing acc base with
-  | h n ih =>
+  | ind n ih =>
     cases n with
     | zero =>
       simp [seriesPowLoop, truncSeries_toPowerSeries]
@@ -633,7 +633,7 @@ theorem seriesPow_agrees_poly {K : ℕ} (P : R[X]) (e : ℕ) :
 lemma seriesPowLoop_ops_le {K : ℕ} (n : ℕ) (acc base : TruncSeries R K) :
     (seriesPowLoop n acc base).ops ≤ 2 * binSteps n * (K + 1) ^ 2 := by
   induction n using Nat.strong_induction_on generalizing acc base with
-  | h n ih =>
+  | ind n ih =>
     cases n with
     | zero => simp [seriesPowLoop, binSteps]
     | succ m =>
@@ -675,7 +675,7 @@ theorem seriesPowCosted_ops_le {K : ℕ} (f : TruncSeries R K) (e : ℕ) :
 lemma seriesPowLoop_space {K : ℕ} (n : ℕ) (acc base : TruncSeries R K) :
     (seriesPowLoop n acc base).space = 3 * (K + 1) + 2 := by
   induction n using Nat.strong_induction_on generalizing acc base with
-  | h n ih =>
+  | ind n ih =>
     cases n with
     | zero => simp [seriesPowLoop]
     | succ m =>
@@ -2143,7 +2143,7 @@ theorem hornerEval_eq_poly_eval {K : ℕ} (p : TruncSeries R K) (lam : R) :
   unfold hornerEval hornerEvalCosted
   rw [hornerLoopCosted_val]
   unfold toPoly toPolyN
-  rw [Polynomial.eval_finset_sum]
+  rw [Polynomial.eval_finsetSum]
   simp_rw [Polynomial.eval_monomial]
   have hsum : (∑ x : Fin (K + 1), p x * lam ^ x.val) =
       ∑ x : Fin (K + 1), coeffOrZero p x.val * lam ^ x.val :=

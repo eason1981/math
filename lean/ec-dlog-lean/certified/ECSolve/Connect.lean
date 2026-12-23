@@ -23,7 +23,7 @@ theorem line_at_zero (x y : K) : constantCoeff (line x y) = x := by simp [line]
 
 theorem line_at_one (x y : K) : AtOne (line x y) y := by
   have h := (AtOne.fixed x).add (AtOne.param.mul (AtOne.fixed (y-x)))
-  simpa only [one_mul,add_sub_cancel] using h
+  simpa only [line, one_mul, add_sub_cancel] using h
 
 def solveS (a r x y : K⟦X⟧) :=
   (y^2+(r*x+a)*y-x^3) * (unit x)⁻¹.val^2

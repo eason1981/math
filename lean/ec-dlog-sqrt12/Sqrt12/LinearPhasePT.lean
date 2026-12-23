@@ -652,7 +652,7 @@ noncomputable def voronoiFamily {r : ℕ} {F G : Matrix (Fin r) (Fin r) ℚ}
       · -- `sep`
         intro t ht
         have hcode : code (fun _ => false) t = t + t := by
-          ext i; simp [code, ECIdentity.Doubling.digit, two_mul]
+          ext i; simp [ECIdentity.Doubling.code, ECIdentity.Doubling.digit, two_mul]
         have hpt : ECIdentity.Doubling.point (halfBasis (fun u v => (F u v : ℝ))) (anchor (fun u => (c u : ℝ)) false)
             (fun _ => false) t =
             halfBasis (fun u v => (F u v : ℝ)) t + halfBasis (fun u v => (F u v : ℝ)) t := by
@@ -936,7 +936,7 @@ theorem linearPhaseEval_levels_and_correct {r : ℕ}
         D_approx.coeff i cb a b * (D_approx.m i cb (plusBits a b) * D_approx.m i false b))
     have hrhsZ_cast : toComplex rhsZ = ∑ b : Fin r → Bool,
         (D_approx.coeff i cb a b : ℂ) * (D_approx.z i cb (plusBits a b) * D_approx.z i false b) := by
-      simp only [rhsZ, toComplex_finset_sum, toComplex_cScale, toComplex_cMul]
+      simp only [rhsZ, toComplex_finsetSum, toComplex_cScale, toComplex_cMul]
       exact hsum_bits_complex (fun b =>
         (D_approx.coeff i cb a b : ℂ) * (D_approx.z i cb (plusBits a b) * D_approx.z i false b))
     -- Need `0 ≤ Y`! Prove by showing every mass in `L` is `≥ 0`!
@@ -1040,7 +1040,7 @@ theorem linearPhaseEval_levels_and_correct {r : ℕ}
         field_simp
         norm_num)
     refine hrec.trans_eq' ?_
-    congr 1; congr 1
+    refine congrArg (fun s : ℂ => ‖toComplex (linearPhaseEval F G c ξ t) - s‖) ?_
     unfold linearPhaseSum
     refine tsum_congr fun k => ?_
     have hph : ECIdentity.Doubling.phase ξHom

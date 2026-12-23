@@ -95,7 +95,7 @@ theorem box_card : B.box.card = ∏ i, B.len i := by
 theorem card_le {L : ℕ} (hw : ∀ i, B.len i ≤ L) : B.box.card ≤ L^d := by
   rw [box_card]
   calc
-    _ ≤ ∏ _i : σ, L := prod_le_prod (fun _ _ => Nat.zero_le _) fun i _ => hw i
+    _ ≤ ∏ _i : σ, L := prod_le_prod₀ (fun _ _ => Nat.zero_le _) fun i _ => hw i
     _ = _ := by rw [prod_const, card_univ, Fintype.card_congr B.axis, Fintype.card_fin]
 
 theorem sum_cube {A : Type*} [AddCommMonoid A] (f : (σ → ℤ) → A) :

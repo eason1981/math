@@ -162,13 +162,13 @@ theorem odometerNext_decode {radices : List ℕ} (hpos : ∀ r ∈ radices, 0 < 
     have hdiv : idx / r < rs.prod := Nat.div_lt_of_lt_mul hidx
     simp only [odometerDecode, odometerNextAux, List.headD_cons, List.tail_cons]
     by_cases hinc : idx % r + 1 < r
-    · rw [if_pos hinc]
+    · simp only [hinc, ↓reduceIte]
       have hlt_prod : idx + 1 < r * rs.prod := by
         have hdm := Nat.mod_add_div idx r
         have h1 : idx / r + 1 ≤ rs.prod := by omega
         have h2 : r * (idx / r + 1) ≤ r * rs.prod := Nat.mul_le_mul_left r h1
         linarith
-      rw [if_pos hlt_prod]
+      simp only [hlt_prod, ↓reduceIte]
       have hmod1 : (idx + 1) % r = idx % r + 1 := by
         have hdm := Nat.mod_add_div idx r
         have hrew : idx + 1 = (idx % r + 1) + r * (idx / r) := by omega
@@ -178,7 +178,7 @@ theorem odometerNext_decode {radices : List ℕ} (hpos : ∀ r ∈ radices, 0 < 
         have hrew : idx + 1 = (idx % r + 1) + r * (idx / r) := by omega
         rw [hrew, Nat.add_mul_div_left _ _ hr, Nat.div_eq_of_lt hinc, zero_add]
       simp only [hmod1, hdiv1]
-    · rw [if_neg hinc]
+    · simp only [hinc, ↓reduceIte]
       have hmod_eq : idx % r + 1 = r := by
         have := Nat.mod_lt idx hr; omega
       have hdm := Nat.mod_add_div idx r
@@ -189,7 +189,7 @@ theorem odometerNext_decode {radices : List ℕ} (hpos : ∀ r ∈ radices, 0 < 
       · rw [if_pos hdiv1]
         have hlt_prod : idx + 1 < r * rs.prod := by
           rw [hidx1]; exact Nat.mul_lt_mul_of_pos_left hdiv1 hr
-        rw [if_pos hlt_prod]
+        simp only [hlt_prod, ↓reduceIte]
         have hmod0 : (idx + 1) % r = 0 := by rw [hidx1]; exact Nat.mul_mod_right r _
         have hdiv_eq : (idx + 1) / r = idx / r + 1 := by rw [hidx1]; exact Nat.mul_div_right _ hr
         simp only [hmod0, hdiv_eq]
@@ -199,7 +199,7 @@ theorem odometerNext_decode {radices : List ℕ} (hpos : ∀ r ∈ radices, 0 < 
           have : rs.prod ≤ idx / r + 1 := by omega
           have := Nat.mul_le_mul_left r this
           omega
-        rw [if_neg hge_prod]
+        simp only [hge_prod, ↓reduceIte]
         simp [odometerZero, List.replicate_succ]
 
 /-- Non-recursive list implementation of `odometerNext` for easy `BinaryPT.P` proof via `List.foldr` / `List.foldl`. -/
@@ -269,10 +269,10 @@ private lemma odometerNextIter_eq_aux (radices cur : List ℕ) (hlen : cur.lengt
         simp only [List.getD_cons_zero, Bool.false_eq_true, ↓reduceIte, odometerNextAux,
           List.headD_cons, List.tail_cons]
         by_cases hlt : d + 1 < r
-        · rw [if_pos hlt, if_pos hlt]
+        · simp only [hlt, ↓reduceIte]
           have h := ih ds ((d + 1) :: acc) true hcs
           simpa [List.reverse_cons, List.append_assoc] using h
-        · rw [if_neg hlt, if_neg hlt]
+        · simp only [hlt, ↓reduceIte]
           have h := ih ds (0 :: acc) false hcs
           simpa [List.reverse_cons, List.append_assoc] using h
 

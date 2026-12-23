@@ -69,7 +69,7 @@ theorem toComplex_cSub (a b : ℚ × ℚ) :
 
 theorem toComplex_cMul (a b : ℚ × ℚ) :
     toComplex (cMul a b) = toComplex a * toComplex b := by
-  simpa only [toComplex_eq_embed, cMul] using ECSolve.Integral.times_formula a b
+  simpa only [toComplex_eq_embed, cMul, ECSolve.Integral.times] using ECSolve.Integral.times_formula a b
 
 theorem toComplex_cConj (a : ℚ × ℚ) :
     toComplex (cConj a) = starRingEnd ℂ (toComplex a) := by
@@ -119,7 +119,7 @@ theorem toComplex_list_sum (xs : List (ℚ × ℚ)) :
     change toComplex (cAdd x xs.sum) = _
     exact toComplex_cAdd x xs.sum
 
-theorem toComplex_finset_sum {α : Type*} (s : Finset α) (f : α → ℚ × ℚ) :
+theorem toComplex_finsetSum {α : Type*} (s : Finset α) (f : α → ℚ × ℚ) :
     toComplex (∑ i ∈ s, f i) = ∑ i ∈ s, toComplex (f i) := by
   classical
   induction s using Finset.induction with
@@ -507,6 +507,7 @@ private theorem clamp01_error {x y : ℝ} (hy0 : 0 ≤ y) (hy1 : y ≤ 1) :
         abs_of_nonpos (sub_nonpos.mpr (h0.trans hy0))]
       linarith
 
+set_option maxRecDepth 1024 in
 theorem approxExpNegPi_error {z : ℚ} (hz : 0 ≤ z) (l : ℕ) :
     |((approxExpNegPi z l : ℚ) : ℝ) - Real.exp (-Real.pi * (z : ℝ))| ≤ 1 / (2 : ℝ) ^ l := by
   unfold approxExpNegPi

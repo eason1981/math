@@ -2420,7 +2420,7 @@ theorem colLoopFn_agrees (D : BigInput) (εIdx : ℕ)
           have hfilt : Finset.univ.filter (fun j : Fin b.s => j.val < 1) = {T.o} := by
             ext j; simp only [Finset.mem_filter, Finset.mem_univ, true_and]
             have hmem : j ∈ ({T.o} : Finset (Fin b.s)) ↔ j = T.o := Finset.mem_singleton
-            rw [hmem, Fin.ext_iff]
+            erw [hmem, Fin.ext_iff]
             change j.val < 1 ↔ j.val = 0; omega
           rw [hfilt]; exact (Finset.prod_singleton (fun j : Fin b.s => Project.basis T.y₀ T.Y j (ε j)) T.o).symm
       dsimp only at hp2 ⊢

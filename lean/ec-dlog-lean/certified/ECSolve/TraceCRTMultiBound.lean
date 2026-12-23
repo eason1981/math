@@ -72,7 +72,7 @@ open Filter Real ECIdentity.Rate
 def multiTime (p a k n : ℕ) := 6 * scaledTime p a k n
 
 theorem multiTime_rate (p a k : ℕ) : ScaleRate (multiTime p a k) (max 1 (k : ℝ)) := by
-  simpa only [zero_add] using (ScaleRate.const 6 (by decide)).mul (scaledTime_rate p a k)
+  unfold multiTime; simpa only [zero_add] using (ScaleRate.const 6 (by decide)).mul (scaledTime_rate p a k)
 
 variable {I : Type} {X : I → Tree} {q : I → ℕ}
   {A : I → Type} [∀ i, Pack (A i)] {v : ∀ i, A i}

@@ -636,23 +636,23 @@ private lemma accStep_runs
   have hmem_w : Mlen_br * (2 * elemWidthBound ctx_w + 1) + 1 = memWidthBound ctx_w Mlen_br := rfl
   have hCrd : C_rd * D_unit ctx_w B_nd ^ k_rd ≤ K_big := Nat.mul_le_mul (by unfold Csum58; omega) hp_rd
   have hCad : C_ad * D_unit ctx_p B_tot ^ k_ad ≤ K_big := Nat.mul_le_mul (by unfold Csum58; omega) hp_ad
-  have hs1 := to_S (S_tot - 4) ha1 (by refine space_max hAK4 ?_ ?_ ?_ <;> dsimp only [A_arr] <;> omega)
-  have hs2 := to_S (S_tot - 4) ha2 (by simp only [List.length_append]; refine space_max0 hAK4 ?_ ?_ <;> dsimp only [A_arr] <;> omega)
-  have hs3 := to_S (S_tot - 4) ha3 (by simp only [List.length_append, Tree.bits_length]; refine space_max2 hAK4 ?_ ?_ ?_ <;> dsimp only [A_arr] <;> omega)
-  have hs4 := to_S (S_tot - 4) ha4 (by simp only [List.length_append, Tree.bits_length]; refine space_addmax hAK4 ?_ ?_ <;> dsimp only [A_arr] <;> omega)
-  have hs5 := to_S (S_tot - 4) ha5 (by simp only [List.length_append, Tree.bits_length]; refine space_max2 hAK4 ?_ ?_ ?_ <;> dsimp only [A_arr] <;> omega)
-  have hs6 := to_S (S_tot - 4) ha6 (by simp only [List.length_append]; refine space_max0 hAK4 ?_ ?_ <;> dsimp only [A_arr] <;> omega)
-  have hs7 := to_S (S_tot - 4) ha7 (by simp only [List.length_append]; refine space_max hAK4 ?_ ?_ ?_ <;> dsimp only [A_arr] <;> omega)
-  have hs8 := to_S (S_tot - 4) ha8 (by rw [harr_nd]; refine space_max3 hAK4 ?_ ?_ ?_ <;> dsimp only [A_arr] <;> omega)
-  have hs9 := to_S (S_tot - 4) ha9 (by rw [hmem_w]; refine space_max3 hAK4 ?_ ?_ ?_ <;> dsimp only [A_arr] <;> omega)
-  have hs10 := to_S (S_tot - 4) ha10 (by refine space_max0 hAK4 ?_ ?_ <;> dsimp only [A_arr] <;> omega)
-  have hs11 := to_S (S_tot - 4) ha11 (by simp only [List.length_append, Tree.bits_length]; refine space_max2 hAK4 ?_ ?_ ?_ <;> dsimp only [A_arr] <;> omega)
-  have hs12 := to_S (S_tot - 4) ha12 (by simp only [List.length_append, Tree.bits_length]; refine space_addmax hAK4 ?_ ?_ <;> dsimp only [A_arr] <;> omega)
-  have hs13 := to_S (S_tot - 4) ha13 (by simp only [List.length_append, Tree.bits_length]; refine space_max2 hAK4 ?_ ?_ ?_ <;> dsimp only [A_arr] <;> omega)
-  have hs14 := to_S (S_tot - 4) ha14 (by refine space_max0 hAK4 ?_ ?_ <;> dsimp only [A_arr] <;> omega)
-  have hs15 := to_S (S_tot - 4) ha15 (by refine space_max hAK4 ?_ ?_ ?_ <;> dsimp only [A_arr] <;> omega)
-  have hs16 := to_S (S_tot - 4) ha16 (by rw [hmem_w]; refine space_max3 hAK4 ?_ ?_ ?_ <;> dsimp only [A_arr] <;> omega)
-  have hs17 := to_S (S_tot - 4) ha17 (by simp only [List.length_append]; rw [harr_nd]; refine space_max3 hAK4 ?_ ?_ ?_ <;> dsimp only [A_arr] <;> omega)
+  have hs1 := to_S (S_tot - 4) ha1 (by refine space_max hAK4 ?_ ?_ ?_ <;> (try dsimp only [A_arr]) <;> omega)
+  have hs2 := to_S (S_tot - 4) ha2 (by simp only [List.length_append]; refine space_max0 hAK4 ?_ ?_ <;> (try dsimp only [A_arr]) <;> omega)
+  have hs3 := to_S (S_tot - 4) ha3 (by simp only [List.length_append, Tree.bits_length]; refine space_max2 hAK4 ?_ ?_ ?_ <;> (try dsimp only [A_arr]) <;> omega)
+  have hs4 := to_S (S_tot - 4) ha4 (by simp only [List.length_append, Tree.bits_length]; refine space_addmax hAK4 ?_ ?_ <;> (try dsimp only [A_arr]) <;> omega)
+  have hs5 := to_S (S_tot - 4) ha5 (by simp only [List.length_append, Tree.bits_length]; refine space_max2 hAK4 ?_ ?_ ?_ <;> (try dsimp only [A_arr]) <;> omega)
+  have hs6 := to_S (S_tot - 4) ha6 (by simp only [List.length_append]; refine space_max0 hAK4 ?_ ?_ <;> (try dsimp only [A_arr]) <;> omega)
+  have hs7 := to_S (S_tot - 4) ha7 (by simp only [List.length_append]; refine space_max hAK4 ?_ ?_ ?_ <;> (try dsimp only [A_arr]) <;> omega)
+  have hs8 := to_S (S_tot - 4) ha8 (by rw [harr_nd]; refine space_max3 hAK4 ?_ ?_ ?_ <;> (try dsimp only [A_arr]) <;> omega)
+  have hs9 := to_S (S_tot - 4) ha9 (by rw [hmem_w]; refine space_max3 hAK4 ?_ ?_ ?_ <;> (try dsimp only [A_arr]) <;> omega)
+  have hs10 := to_S (S_tot - 4) ha10 (by refine space_max0 hAK4 ?_ ?_ <;> (try dsimp only [A_arr]) <;> omega)
+  have hs11 := to_S (S_tot - 4) ha11 (by simp only [List.length_append, Tree.bits_length]; refine space_max2 hAK4 ?_ ?_ ?_ <;> (try dsimp only [A_arr]) <;> omega)
+  have hs12 := to_S (S_tot - 4) ha12 (by simp only [List.length_append, Tree.bits_length]; refine space_addmax hAK4 ?_ ?_ <;> (try dsimp only [A_arr]) <;> omega)
+  have hs13 := to_S (S_tot - 4) ha13 (by simp only [List.length_append, Tree.bits_length]; refine space_max2 hAK4 ?_ ?_ ?_ <;> (try dsimp only [A_arr]) <;> omega)
+  have hs14 := to_S (S_tot - 4) ha14 (by refine space_max0 hAK4 ?_ ?_ <;> (try dsimp only [A_arr]) <;> omega)
+  have hs15 := to_S (S_tot - 4) ha15 (by refine space_max hAK4 ?_ ?_ ?_ <;> (try dsimp only [A_arr]) <;> omega)
+  have hs16 := to_S (S_tot - 4) ha16 (by rw [hmem_w]; refine space_max3 hAK4 ?_ ?_ ?_ <;> (try dsimp only [A_arr]) <;> omega)
+  have hs17 := to_S (S_tot - 4) ha17 (by simp only [List.length_append]; rw [harr_nd]; refine space_max3 hAK4 ?_ ?_ ?_ <;> (try dsimp only [A_arr]) <;> omega)
   have hseq := seq_S hs1 (seq_S hs2 (seq_S hs3 (seq_S hs4 (seq_S hs5
     (seq_S hs6 (seq_S hs7 (seq_S hs8 (seq_S hs9 (seq_S hs10
       (seq_S hs11 (seq_S hs12 (seq_S hs13 (seq_S hs14 (seq_S hs15
@@ -753,7 +753,7 @@ private lemma accLoop_runs
     have hpow : ((encode (accHdr k)).width + 2) ^ k_ac ≤ Q_big :=
       pow_le_big58 rfl rfl hWb4 (by omega) (by unfold kMax58 kPT58; omega)
     refine to_S (S_tot - 4) (hraw.mono hpow le_rfl) ?_
-    refine space_max hAK4 ?_ ?_ ?_ <;> dsimp only [A_arr] <;> omega
+    refine space_max hAK4 ?_ ?_ ?_ <;> (try dsimp only [A_arr]) <;> omega
   have hloop := ctrlWhile_space accCondM accStepM
     (fun h : AccLoopHdr => decide (h.1.2 < h.1.1.K_deg + 1)) accHdr accRest u
     L Q_big ((C_rd + C_ad + 50) * (Mlen_br + N + L + 1) * Q_big) (S_tot - 4)
@@ -762,7 +762,7 @@ private lemma accLoop_runs
     (fun k hk => by
       have hceq : decide ((accHdr k).1.2 < (accHdr k).1.1.K_deg + 1) = decide (k < L) := by
         change decide ((accAt k).1 < L) = _; rw [(hacc_inv k hk).1]
-      dsimp only; rw [hceq]; exact hAccCond k hk)
+      rw [hceq]; exact hAccCond k hk)
     (fun k hk => accStep_runs grc hok B_tot Mlen_br W_node c_tot rs_tot mem_b1 s u afterLD k
       hK_Btot hv_ld hld_col2_p hmem_len hmem_v hk hacc_inv)
   refine hloop.mono ?_ (by rw [hSsub4])
@@ -912,15 +912,15 @@ private lemma phase5d_runs
     pow_le_big58 rfl rfl hWb4 (by have := elemWidth_le_dunit ctx_w (max B_tot B_nd); omega) (by unfold kMax58 kVM58; omega)
   have hrw := rowWidth_le_dunit ctx_w (max B_tot B_nd)
   have harr_nd : N * (2 * rowWidthBound ctx_w + 1) + 1 = arrayWidthBound ctx_w N := rfl
-  have q1 := to_S S_tot hp5d1 (by refine space_max hAK ?_ ?_ ?_ <;> dsimp only [A_arr] <;> omega)
-  have q2 := to_S S_tot hp5d2 (by simp only [List.length_append]; refine space_max2 hAK ?_ ?_ ?_ <;> dsimp only [A_arr] <;> omega)
-  have q3 := to_S S_tot hp5d3 (by simp only [List.length_append, Tree.bits_length]; rw [harr_nd]; refine space_max2 hAK ?_ ?_ ?_ <;> dsimp only [A_arr] <;> omega)
-  have q4 := to_S S_tot hp5d4 (by refine space_max2 hAK ?_ ?_ ?_ <;> dsimp only [A_arr] <;> omega)
-  have q5 := to_S S_tot hp5d5 (by refine space_max0 hAK ?_ ?_ <;> dsimp only [A_arr] <;> omega)
-  have q6 := to_S S_tot hp5d6 (by simp only [List.length_append, Tree.bits_length]; refine space_max2 hAK ?_ ?_ ?_ <;> dsimp only [A_arr] <;> omega)
-  have q7 := to_S S_tot hp5d7 (by simp only [List.length_append, Tree.bits_length]; refine space_addmax hAK ?_ ?_ <;> dsimp only [A_arr] <;> omega)
-  have q8 := to_S S_tot hp5d8 (by simp only [List.length_append, Tree.bits_length]; refine space_max2 hAK ?_ ?_ ?_ <;> dsimp only [A_arr] <;> omega)
-  have q9 := to_S S_tot hp5d9 (by simp only [List.length_append]; refine space_max2 hAK ?_ ?_ ?_ <;> dsimp only [A_arr] <;> omega)
+  have q1 := to_S S_tot hp5d1 (by refine space_max hAK ?_ ?_ ?_ <;> (try dsimp only [A_arr]) <;> omega)
+  have q2 := to_S S_tot hp5d2 (by simp only [List.length_append]; refine space_max2 hAK ?_ ?_ ?_ <;> (try dsimp only [A_arr]) <;> omega)
+  have q3 := to_S S_tot hp5d3 (by simp only [List.length_append, Tree.bits_length]; rw [harr_nd]; refine space_max2 hAK ?_ ?_ ?_ <;> (try dsimp only [A_arr]) <;> omega)
+  have q4 := to_S S_tot hp5d4 (by refine space_max2 hAK ?_ ?_ ?_ <;> (try dsimp only [A_arr]) <;> omega)
+  have q5 := to_S S_tot hp5d5 (by refine space_max0 hAK ?_ ?_ <;> (try dsimp only [A_arr]) <;> omega)
+  have q6 := to_S S_tot hp5d6 (by simp only [List.length_append, Tree.bits_length]; refine space_max2 hAK ?_ ?_ ?_ <;> (try dsimp only [A_arr]) <;> omega)
+  have q7 := to_S S_tot hp5d7 (by simp only [List.length_append, Tree.bits_length]; refine space_addmax hAK ?_ ?_ <;> (try dsimp only [A_arr]) <;> omega)
+  have q8 := to_S S_tot hp5d8 (by simp only [List.length_append, Tree.bits_length]; refine space_max2 hAK ?_ ?_ ?_ <;> (try dsimp only [A_arr]) <;> omega)
+  have q9 := to_S S_tot hp5d9 (by simp only [List.length_append]; refine space_max2 hAK ?_ ?_ ?_ <;> (try dsimp only [A_arr]) <;> omega)
   have hseq := seq_S q1 (seq_S q2 (seq_S q3 (seq_S q4 (seq_S q5 (seq_S q6 (seq_S q7 (seq_S q8 q9)))))))
   refine hseq.mono ?_ le_rfl
   have hF5_ge1 : 1 ≤ F5 := by dsimp only [F5]; omega
@@ -1016,13 +1016,13 @@ private lemma phase5b2_runs
       ((Nat.pow_le_pow_left (Nat.le_add_right _ 2) k_ld).trans
         (pow_le_big58 rfl rfl hWb4 (by omega) (by unfold kMax58 kVM58; omega)))
   have hCld : C_ld * D_unit ctx_w B_nd ^ k_ld ≤ K_big := Nat.mul_le_mul (by unfold Csum58; omega) hpow_ld
-  have q1 := to_S S_tot hp1 (by simp only [List.length_append]; refine space_max hAK ?_ ?_ ?_ <;> dsimp only [A_arr] <;> omega)
-  have q2 := to_S S_tot hp2 (by simp only [List.length_append]; refine space_max0 hAK ?_ ?_ <;> dsimp only [A_arr] <;> omega)
-  have q3 := to_S S_tot hp3 (by simp only [List.length_append, Tree.bits_length]; refine space_max2 hAK ?_ ?_ ?_ <;> dsimp only [A_arr] <;> omega)
-  have q4 := to_S S_tot hp4 (by simp only [List.length_append, Tree.bits_length]; refine space_addmax hAK ?_ ?_ <;> dsimp only [A_arr] <;> omega)
-  have q5 := to_S S_tot hp5 (by simp only [List.length_append, Tree.bits_length]; refine space_max2 hAK ?_ ?_ ?_ <;> dsimp only [A_arr] <;> omega)
-  have q6 := to_S S_tot hp6 (by simp only [List.length_append]; refine space_max0 hAK ?_ ?_ <;> dsimp only [A_arr] <;> omega)
-  have q7 := to_S S_tot hp7 (by simp only [List.length_append]; refine space_max hAK ?_ ?_ ?_ <;> dsimp only [A_arr] <;> omega)
+  have q1 := to_S S_tot hp1 (by simp only [List.length_append]; refine space_max hAK ?_ ?_ ?_ <;> (try dsimp only [A_arr]) <;> omega)
+  have q2 := to_S S_tot hp2 (by simp only [List.length_append]; refine space_max0 hAK ?_ ?_ <;> (try dsimp only [A_arr]) <;> omega)
+  have q3 := to_S S_tot hp3 (by simp only [List.length_append, Tree.bits_length]; refine space_max2 hAK ?_ ?_ ?_ <;> (try dsimp only [A_arr]) <;> omega)
+  have q4 := to_S S_tot hp4 (by simp only [List.length_append, Tree.bits_length]; refine space_addmax hAK ?_ ?_ <;> (try dsimp only [A_arr]) <;> omega)
+  have q5 := to_S S_tot hp5 (by simp only [List.length_append, Tree.bits_length]; refine space_max2 hAK ?_ ?_ ?_ <;> (try dsimp only [A_arr]) <;> omega)
+  have q6 := to_S S_tot hp6 (by simp only [List.length_append]; refine space_max0 hAK ?_ ?_ <;> (try dsimp only [A_arr]) <;> omega)
+  have q7 := to_S S_tot hp7 (by simp only [List.length_append]; refine space_max hAK ?_ ?_ ?_ <;> (try dsimp only [A_arr]) <;> omega)
   have hseq := seq_S q1 (seq_S q2 (seq_S q3 (seq_S q4 (seq_S q5 (seq_S q6 (seq_S q7 hTail))))))
   refine hseq.mono ?_ le_rfl
   have hF5_ge1 : 1 ≤ F5 := by dsimp only [F5]; omega
@@ -1110,12 +1110,12 @@ private lemma phase5b1_runs
       ((Nat.pow_le_pow_left (Nat.le_add_right _ 2) k_lg).trans
         (pow_le_big58 rfl rfl hWb4 (by omega) (by unfold kMax58 kVM58; omega)))
   have hClg : C_lg * D_unit ctx_w B_nd ^ k_lg ≤ K_big := Nat.mul_le_mul (by unfold Csum58; omega) hpow_lg
-  have q1 := to_S S_tot hp1 (by simp only [List.length_append]; refine space_max hAK ?_ ?_ ?_ <;> dsimp only [A_arr] <;> omega)
-  have q2 := to_S S_tot hp2 (by simp only [List.length_append]; refine space_max0 hAK ?_ ?_ <;> dsimp only [A_arr] <;> omega)
-  have q3 := to_S S_tot hp3 (by simp only [List.length_append, Tree.bits_length]; refine space_max2 hAK ?_ ?_ ?_ <;> dsimp only [A_arr] <;> omega)
-  have q4 := to_S S_tot hp4 (by simp only [List.length_append, Tree.bits_length]; refine space_addmax hAK ?_ ?_ <;> dsimp only [A_arr] <;> omega)
-  have q5 := to_S S_tot hp5 (by simp only [List.length_append, Tree.bits_length]; refine space_max2 hAK ?_ ?_ ?_ <;> dsimp only [A_arr] <;> omega)
-  have q6 := to_S S_tot hp6 (by simp only [List.length_append]; refine space_max0 hAK ?_ ?_ <;> dsimp only [A_arr] <;> omega)
+  have q1 := to_S S_tot hp1 (by simp only [List.length_append]; refine space_max hAK ?_ ?_ ?_ <;> (try dsimp only [A_arr]) <;> omega)
+  have q2 := to_S S_tot hp2 (by simp only [List.length_append]; refine space_max0 hAK ?_ ?_ <;> (try dsimp only [A_arr]) <;> omega)
+  have q3 := to_S S_tot hp3 (by simp only [List.length_append, Tree.bits_length]; refine space_max2 hAK ?_ ?_ ?_ <;> (try dsimp only [A_arr]) <;> omega)
+  have q4 := to_S S_tot hp4 (by simp only [List.length_append, Tree.bits_length]; refine space_addmax hAK ?_ ?_ <;> (try dsimp only [A_arr]) <;> omega)
+  have q5 := to_S S_tot hp5 (by simp only [List.length_append, Tree.bits_length]; refine space_max2 hAK ?_ ?_ ?_ <;> (try dsimp only [A_arr]) <;> omega)
+  have q6 := to_S S_tot hp6 (by simp only [List.length_append]; refine space_max0 hAK ?_ ?_ <;> (try dsimp only [A_arr]) <;> omega)
   have hseq := seq_S q1 (seq_S q2 (seq_S q3 (seq_S q4 (seq_S q5 (seq_S q6 hTail)))))
   refine hseq.mono ?_ le_rfl
   have hF5_ge1 : 1 ≤ F5 := by dsimp only [F5]; omega
@@ -1197,11 +1197,11 @@ private lemma phase5a_runs
     (8 * W_base) (rowWidthBound ctx_w) hhdrN_w
     (fun t ht => by obtain ⟨rw0, hrw0, rfl⟩ := List.mem_map.mp ht; exact width_encode_row_le (hrs_nd_v rw0 hrw0))
   rw [List.length_map, hrs_nd_len_eq] at hp5
-  have q1 := to_S S_tot hp1 (by simp only [List.length_append]; rw [harr_nd]; refine space_max3 hAK ?_ ?_ ?_ <;> dsimp only [A_arr] <;> omega)
-  have q2 := to_S S_tot hp2 (by simp only [List.length_append]; refine space_max2 hAK ?_ ?_ ?_ <;> dsimp only [A_arr] <;> omega)
-  have q3 := to_S S_tot hp3 (by simp only [List.length_append, Tree.bits_length]; rw [harr_wk]; refine space_max2 hAK ?_ ?_ ?_ <;> dsimp only [A_arr] <;> omega)
-  have q4 := to_S S_tot hp4 (by refine space_max2 hAK ?_ ?_ ?_ <;> dsimp only [A_arr] <;> omega)
-  have q5 := to_S S_tot hp5 (by rw [harr_nd]; refine space_max3 hAK ?_ ?_ ?_ <;> dsimp only [A_arr] <;> omega)
+  have q1 := to_S S_tot hp1 (by simp only [List.length_append]; rw [harr_nd]; refine space_max3 hAK ?_ ?_ ?_ <;> (try dsimp only [A_arr]) <;> omega)
+  have q2 := to_S S_tot hp2 (by simp only [List.length_append]; refine space_max2 hAK ?_ ?_ ?_ <;> (try dsimp only [A_arr]) <;> omega)
+  have q3 := to_S S_tot hp3 (by simp only [List.length_append, Tree.bits_length]; rw [harr_wk]; refine space_max2 hAK ?_ ?_ ?_ <;> (try dsimp only [A_arr]) <;> omega)
+  have q4 := to_S S_tot hp4 (by refine space_max2 hAK ?_ ?_ ?_ <;> (try dsimp only [A_arr]) <;> omega)
+  have q5 := to_S S_tot hp5 (by rw [harr_nd]; refine space_max3 hAK ?_ ?_ ?_ <;> (try dsimp only [A_arr]) <;> omega)
   have hseq := seq_S q1 (seq_S q2 (seq_S q3 (seq_S q4 (seq_S q5 hTail))))
   refine hseq.mono ?_ le_rfl
   have hF5_ge1 : 1 ≤ F5 := by dsimp only [F5]; omega

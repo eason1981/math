@@ -107,7 +107,7 @@ theorem cut_path (test : ℕ → Bool) (path : Bisect H a b xs i) (fuel : xs.len
       have hs : bisectStep test 0 (a,b,ys) = (a,(a+b)/2,ys ++ [(a+b)/2]) := by
         simp only [bisectStep,wide,ite_true,good]
       rw [hs]
-      simpa only [List.append_assoc,List.singleton_append] using rest
+      simpa only [List.append_assoc,List.singleton_append, show (fun k => bisectStep test (k+1)) = bisectStep test from rfl] using rest
   | @upper a b xs i wide miss tail ih =>
     cases n with
     | zero => simp at fuel
@@ -119,7 +119,7 @@ theorem cut_path (test : ℕ → Bool) (path : Bisect H a b xs i) (fuel : xs.len
       have hs : bisectStep test 0 (a,b,ys) = ((a+b)/2,b,ys ++ [(a+b)/2]) := by
         simp only [bisectStep,wide,ite_true,bad,Bool.false_eq_true,ite_false]
       rw [hs]
-      simpa only [List.append_assoc,List.singleton_append] using rest
+      simpa only [List.append_assoc,List.singleton_append, show (fun k => bisectStep test (k+1)) = bisectStep test from rfl] using rest
 
 theorem target_path {A : Type*} [AddCommMonoid A] {w : ℕ → A} {z : Option ℕ}
     (test : ℕ → Bool) (path : TargetStage w r xs z) (fuel : xs.length ≤ n+1)

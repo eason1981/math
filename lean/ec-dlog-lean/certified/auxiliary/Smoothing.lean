@@ -580,7 +580,7 @@ theorem product_finite_bound (f : ι → ℤ → ℝ) (B : ι → ℝ)
       Finset.sum_le_sum_of_subset_of_nonneg hsub
         fun _ _ _ => Finset.prod_nonneg fun _ _ => hp _ _
     _ = ∏ i, ∑ n ∈ axes i, f i n := (Finset.prod_univ_sum axes f).symm
-    _ ≤ _ := Finset.prod_le_prod (fun _ _ => Finset.sum_nonneg fun _ _ => hp _ _)
+    _ ≤ _ := Finset.prod_le_prod₀ (fun _ _ => Finset.sum_nonneg fun _ _ => hp _ _)
       fun i _ => ((hf i).sum_le_tsum _ fun _ _ => hp i _).trans (hb i)
 
 theorem product_mass (f : ι → ℤ → ℝ) (B : ι → ℝ)
@@ -1189,7 +1189,7 @@ theorem plan_count (K : ι → ℕ) : Fintype.card (Plan K) = ∏ i, (1+4*K i) :
 theorem plan_count_le {J : ℕ} (hJ : ∀ i, K i ≤ J) :
     Fintype.card (Plan K) ≤ (1+4*J)^(Fintype.card ι) := by
   rw [plan_count, ← Finset.card_univ, ← Finset.prod_const]
-  exact Finset.prod_le_prod (fun _ _ => Nat.zero_le _) fun i _ => by
+  exact Finset.prod_le_prod₀ (fun _ _ => Nat.zero_le _) fun i _ => by
     have := hJ i
     omega
 
@@ -1233,13 +1233,13 @@ omit [DecidableEq ι] in
 theorem amplitude_mass (c : Plan K) : (∫ p, amplitude c p ∂lawPi c) ≤ 1 := by
   unfold amplitude
   rw [integral_fintype_prod_eq_prod (E := fun _ => Pair) (fun i => amp (c i))]
-  exact Finset.prod_le_one (fun _ _ => integral_nonneg (amp_nonneg _)) (fun _ _ => amp_mass _)
+  exact Finset.prod_le_one₀ (fun _ _ => integral_nonneg (amp_nonneg _)) (fun _ _ => amp_mass _)
 
 omit [DecidableEq ι] in
 theorem tiltProduct_mass (c : Plan K) : (∫ p, tiltProduct c p ∂lawPi c) ≤ 1 := by
   unfold tiltProduct
   rw [integral_fintype_prod_eq_prod (E := fun _ => Pair) (fun i => boost (c i))]
-  exact Finset.prod_le_one (fun _ _ => integral_nonneg (boost_nonneg _)) (fun _ _ => boost_mass _)
+  exact Finset.prod_le_one₀ (fun _ _ => integral_nonneg (boost_nonneg _)) (fun _ _ => boost_mass _)
 
 variable (a b : ι → ℝ) (c : Plan K) (χ : (ι → ℤ) → ℂ)
 
@@ -1323,13 +1323,13 @@ theorem integrated_absolute (h₀ : 0 ≤ B) :
     Mass (fun x => ∫ p, ‖summand a b c χ x p‖ ∂lawPi c) ((B+1)^Fintype.card ι) := by
   have ht (S : Finset (ι → ℤ)) :
       (∑ x ∈ S, ∫ p, ‖summand a b c χ x p‖ ∂lawPi c) ≤ (B+1)^Fintype.card ι := by
-    rw [← integral_finset_sum S (fun x _ => (summand_integrable a b c χ x).norm)]
+    rw [← integral_finsetSum S (fun x _ => (summand_integrable a b c χ x).norm)]
     have he (p : ι → Pair) :
         (∑ x ∈ S, ‖summand a b c χ x p‖) ≤ amplitude c p * (B+1)^Fintype.card ι := by
       have h := summand_absolute a b c χ hb hB hχ p
       exact (h.summable.sum_le_tsum S (fun _ _ => h.nonneg _)).trans h.le
     apply le_trans (integral_mono
-      (integrable_finset_sum S (fun x _ => (summand_integrable a b c χ x).norm))
+      (integrable_finsetSum S (fun x _ => (summand_integrable a b c χ x).norm))
       ((amplitude_integrable c).mul_const _) he)
     rw [integral_mul_const]
     exact mul_le_of_le_one_left (by positivity) (amplitude_mass _)
@@ -1354,7 +1354,7 @@ theorem theta_integrable :
   · apply aestronglyMeasurable_of_tendsto_ae
       (f := fun (S : Finset (ι → ℤ)) p => ∑ x ∈ S, summand a b c χ x p) Filter.atTop
     · intro S
-      exact (integrable_finset_sum S (fun x _ => summand_integrable a b c χ x)).1
+      exact (integrable_finsetSum S (fun x _ => summand_integrable a b c χ x)).1
     · apply ae_of_all
       intro p
       rw [← summand_tsum]
@@ -1709,7 +1709,7 @@ theorem rectangle_count {P : ℕ} (hr : 0 < Fintype.card ι) (hP : Fintype.card 
   have hw : ∑ v ∈ T, w v ≤ 1 := by
     rw [show (∑ v ∈ T, w v) = ∏ j, ∑ n ∈ choices c j, (1/2:ℝ)^n from
       (Finset.prod_univ_sum (choices c) (fun _ n => (1/2:ℝ)^n)).symm]
-    exact Finset.prod_le_one (fun _ _ => Finset.sum_nonneg fun _ _ => by positivity)
+    exact Finset.prod_le_one₀ (fun _ _ => Finset.sum_nonneg fun _ _ => by positivity)
       (fun j _ => choices_sum c j)
   have hb (v : Indices ι) (hv : v ∈ rectangles P c) : 1 ≤ (2:ℝ)^N * w v := by
     have h : ∑ j, v j ≤ N := retained_sum hr hP v (Finset.mem_filter.mp hv).2
@@ -1813,7 +1813,6 @@ theorem cell_ae_rectangle {P : ℕ} (hr : 0 < Fintype.card ι) (hP : Fintype.car
       split
       · exact ht.1
       · exact ht.2
-  apply propext
   change indices Δ c p = v ↔ (∀ i, supported (c i) (p i)) ∧ _
   constructor
   · rintro rfl

@@ -402,7 +402,7 @@ lemma seriesBinPowStepFn_eReg {dst base tmp mulScr eReg : ℕ}
 
 lemma div_two_iter_pos (n j : ℕ) (hj : j < binSteps n) : 0 < n / 2 ^ j := by
   induction n using Nat.strong_induction_on generalizing j with
-  | h n ih =>
+  | ind n ih =>
     cases n with
     | zero => simp [binSteps] at hj
     | succ m =>
@@ -637,7 +637,7 @@ theorem seriesBinPowFn_agrees {dst src base tmp mulScr eReg K B : ℕ}
       (∀ sr < numSRegs, sr ≠ 0 → sr ≠ 1 → getSReg stF.1 sr = getSReg c' sr) := by
     intro e
     induction e using Nat.strong_induction_on with
-    | h e ih =>
+    | ind e ih =>
       intro c' rs' hv' heq
       cases e with
       | zero =>
@@ -2076,7 +2076,6 @@ theorem P_firstNonzeroCode {I : Type} {X : I → Tree} {code : I → ℕ} (hc : 
           ((encode pw).width + (encode cur).width + 1) + 1) + 1) + 1 ≤ _
         rw [width_encode_nat, width_encode_nat, width_encode_nat]
         omega
-      dsimp only; rw [hst]
       exact htot.trans (hk i)
     · intro J Y σ hσ j _ _ hv
       have hfound := hv.fst

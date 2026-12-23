@@ -349,7 +349,6 @@ private lemma half_eval (x : σ → ℤ) (P : MvPolynomial σ ℚ) {a : ℤ}
   unfold evalInt at *
   rw [map_mul, eval_C, map_sub, map_pow, ha]
   have h := congrArg (fun m : ℤ => (m:ℚ)) (twice_chooseTwo a)
-  dsimp only at h
   push_cast at h
   linear_combination - (1/2:ℚ) * h
 

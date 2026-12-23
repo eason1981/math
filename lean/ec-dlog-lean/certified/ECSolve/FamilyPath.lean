@@ -61,7 +61,6 @@ theorem seed (ε : ι → Bool) : Seeds (D.branch ε) D.o where
     · exact D.seeds.neg i
     intro he
     have hh := congrArg (fun t => D.z i * t) he
-    dsimp only at hh
     rw [mul_add,mul_one,mul_inv_cancel₀ (D.seeds.live i),mul_zero,add_comm] at hh
     exact D.seeds.neg i hh
   sep i j hij := by

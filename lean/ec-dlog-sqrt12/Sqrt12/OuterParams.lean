@@ -1077,7 +1077,7 @@ theorem groupTExpQF_toNat_le_groupEMax (G : GroupSpec) (hg : 1 ≤ G.g) (hA_even
             unfold GroupSpec.numCoords GroupSpec.coords; rw [List.length_append, List.length_replicate]; omega
           have hlev : (G.coords[μ.val]'hc).levels = G.g := by
             unfold GroupSpec.coords
-            rw [List.getElem_append_left (by simp [μ.isLt]), List.getElem_replicate]
+            erw [List.getElem_append_left (by simp [μ.isLt]), List.getElem_replicate]
           have hbd := coordAff_abs_le G hc hz
           rw [hlev] at hbd
           have h1 := hdeg_le ((G.coordAff μ.val).evalZ G.dim z)
@@ -1141,7 +1141,7 @@ theorem groupTExpQF_toNat_le_groupEMax (G : GroupSpec) (hg : 1 ≤ G.g) (hA_even
       | front =>
         obtain ⟨hc0, he0⟩ := hget 0 (by simp [hsc, coneCoords])
         simp only [Nat.add_zero] at hc0 he0
-        have he0' : G.coords[c0]'hc0 = ⟨G.g, true⟩ := by simpa [hsc, coneCoords] using he0
+        have he0' : G.coords[c0]'hc0 = ⟨G.g, true⟩ := by have h := he0; simp [hsc, coneCoords] at h; exact h
         have hlev0 : (G.coords[c0]'hc0).levels = G.g := by rw [he0']
         have hfr0 : (G.coords[c0]'hc0).isFrontL = true := by rw [he0']
         have hl := coordAff_abs_le G hc0 hz; rw [hlev0] at hl
@@ -1167,7 +1167,7 @@ theorem groupTExpQF_toNat_le_groupEMax (G : GroupSpec) (hg : 1 ≤ G.g) (hA_even
         obtain ⟨hc1, he1⟩ := hget 1 (by simp [hsc, coneCoords])
         obtain ⟨hc2, he2⟩ := hget 2 (by simp [hsc, coneCoords])
         have hlev0 : (G.coords[c0]'hc0).levels = G.g := by
-          have := congrArg CoordInfo.levels he0; simpa [hsc, coneCoords] using this
+          have := congrArg CoordInfo.levels he0; simp [hsc, coneCoords] at this; exact this
         have hlev1 : (G.coords[c0 + 1]'hc1).levels = j.val := by
           have := congrArg CoordInfo.levels he1; simpa [hsc, coneCoords] using this
         have hlev2 : (G.coords[c0 + 2]'hc2).levels = 2 * G.g - j.val := by
@@ -1211,7 +1211,7 @@ theorem groupTExpQF_toNat_le_groupEMax (G : GroupSpec) (hg : 1 ≤ G.g) (hA_even
         obtain ⟨hc1, he1⟩ := hget 1 (by simp [hsc, coneCoords])
         obtain ⟨hc2, he2⟩ := hget 2 (by simp [hsc, coneCoords])
         have hlev0 : (G.coords[c0]'hc0).levels = G.g := by
-          have := congrArg CoordInfo.levels he0; simpa [hsc, coneCoords] using this
+          have := congrArg CoordInfo.levels he0; simp [hsc, coneCoords] at this; exact this
         have hlev1 : (G.coords[c0 + 1]'hc1).levels = G.g := by
           have := congrArg CoordInfo.levels he1; simpa [hsc, coneCoords] using this
         have hlev2 : (G.coords[c0 + 2]'hc2).levels = G.g := by

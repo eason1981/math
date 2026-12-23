@@ -66,7 +66,7 @@ theorem difference_bound (i j : Fin (D+1)) :
 theorem gap_product_size (i : Fin (D+1)) (s : Finset (Fin (D+1))) :
     |∏ j ∈ s, ((i.val : ℤ) - (j.val : ℤ))| ≤ (2 : ℤ)^((D+1)*s.card) := by
   rw [abs_prod, pow_mul, ← prod_const (s := s)]
-  apply prod_le_prod (fun _ _ => abs_nonneg _)
+  apply prod_le_prod₀ (fun _ _ => abs_nonneg _)
   intro j _
   apply (difference_bound i j).trans
   exact_mod_cast (Nat.lt_two_pow_self (n := D+1)).le

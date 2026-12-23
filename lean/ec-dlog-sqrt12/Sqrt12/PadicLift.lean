@@ -86,8 +86,8 @@ noncomputable def canonicalLift (p e : ℕ) (f : (ZMod p)[X]) : (ZMod (p ^ (e + 
 lemma coeff_canonicalLift (p e : ℕ) (f : (ZMod p)[X]) (n : ℕ) :
     (canonicalLift p e f).coeff n = ((f.coeff n).val : ZMod (p ^ (e + 1))) := by
   unfold canonicalLift
-  rw [Polynomial.finset_sum_coeff]
-  simp_rw [Polynomial.coeff_monomial]
+  rw [Polynomial.finsetSum_coeff]
+  simp_rw [Polynomial.coeff_monomial, Finsupp.single_apply]
   rw [Finset.sum_ite_eq']
   by_cases hn : n ∈ f.support
   · simp [hn]
@@ -294,8 +294,8 @@ theorem reduce_eq_zero_iff_exists_p_mul {p : ℕ} [Fact p.Prime] {e : ℕ}
       ∑ n ∈ g.support, Polynomial.monomial n (d n)
     have hgq : g = Polynomial.C (p : ZMod (p ^ (e + 1))) * q := by
       ext n
-      rw [Polynomial.coeff_C_mul, Polynomial.finset_sum_coeff]
-      simp_rw [Polynomial.coeff_monomial]
+      rw [Polynomial.coeff_C_mul, Polynomial.finsetSum_coeff]
+      simp_rw [Polynomial.coeff_monomial, Finsupp.single_apply]
       rw [Finset.sum_ite_eq']
       by_cases hn : n ∈ g.support
       · simp [hn, hd n]
@@ -657,7 +657,7 @@ theorem lagrangeInterpolate_eval {N : ℕ} {lam : Fin N → R}
     (hunit : ∀ i j : Fin N, i ≠ j → IsUnit (lam i - lam j)) (vals : Fin N → R) (k : Fin N) :
     (lagrangeInterpolate lam vals).eval (lam k) = vals k := by
   unfold lagrangeInterpolate
-  rw [Polynomial.eval_finset_sum]
+  rw [Polynomial.eval_finsetSum]
   rw [Finset.sum_eq_single k]
   · simp [lagrangeBasis_eval_self hunit k]
   · intro i _ hik
@@ -1275,14 +1275,14 @@ lemma mvPolynomial_totalDegree_le_two_repr {s : ℕ} (P : MvPolynomial (Fin s) �
       ∀ x : Fin s → ℚ,
         MvPolynomial.eval x P =
           d₀ + ∑ i : Fin s, l i * x i + ∑ i : Fin s, ∑ j : Fin s, q i j * x i * x j := by
-  let d₀ : ℚ := MvPolynomial.coeff 0 P
-  let l : Fin s → ℚ := fun i => MvPolynomial.coeff (Finsupp.single i 1) P
+  let d₀ : ℚ := P.coeff 0
+  let l : Fin s → ℚ := fun i => P.coeff (Finsupp.single i 1)
   let q : Fin s → Fin s → ℚ := fun i j =>
-    if i = j then MvPolynomial.coeff (Finsupp.single i 2) P
-    else if i < j then MvPolynomial.coeff (Finsupp.single i 1 + Finsupp.single j 1) P
+    if i = j then P.coeff (Finsupp.single i 2)
+    else if i < j then P.coeff (Finsupp.single i 1 + Finsupp.single j 1)
     else 0
   refine ⟨d₀, l, q, fun x => ?_⟩
-  have hsum : P = ∑ d ∈ P.support, MvPolynomial.monomial d (MvPolynomial.coeff d P) :=
+  have hsum : P = ∑ d ∈ P.support, MvPolynomial.monomial d (P.coeff d) :=
     P.as_sum
   conv_lhs => rw [hsum]
   rw [map_sum]
@@ -1409,7 +1409,7 @@ lemma mvPolynomial_totalDegree_le_two_repr {s : ℕ} (P : MvPolynomial (Fin s) �
             refine Finset.mem_biUnion.mpr ⟨j, Finset.mem_univ j, ?_⟩
             exact Finset.mem_image_of_mem _ (Finset.mem_filter.mpr ⟨Finset.mem_univ i, hji'⟩)
   rw [Finset.sum_subset hsub (fun d _ hd => by
-    have hc : MvPolynomial.coeff d P = 0 := MvPolynomial.notMem_support_iff.mp hd
+    have hc : P.coeff d = 0 := MvPolynomial.notMem_support_iff.mp hd
     simp [hc])]
   -- Disjointness of S0, S1, S2d, S2o by degree and max coordinate
   have hdisj_01 : Disjoint S0 S1 := by
@@ -1450,9 +1450,9 @@ lemma mvPolynomial_totalDegree_le_two_repr {s : ℕ} (P : MvPolynomial (Fin s) �
   simp only [S]
   rw [Finset.sum_union hdisj_all_2o, Finset.sum_union hdisj_01_2d, Finset.sum_union hdisj_01]
   -- Evaluate each of the 4 sums
-  have hS0 : (∑ d ∈ S0, MvPolynomial.eval x (MvPolynomial.monomial d (MvPolynomial.coeff d P))) = d₀ := by
+  have hS0 : (∑ d ∈ S0, MvPolynomial.eval x (MvPolynomial.monomial d (P.coeff d))) = d₀ := by
     simp [S0, d₀, MvPolynomial.eval_monomial]
-  have hS1 : (∑ d ∈ S1, MvPolynomial.eval x (MvPolynomial.monomial d (MvPolynomial.coeff d P))) =
+  have hS1 : (∑ d ∈ S1, MvPolynomial.eval x (MvPolynomial.monomial d (P.coeff d))) =
       ∑ i : Fin s, l i * x i := by
     rw [Finset.sum_image (fun i _ j _ hij => by
       by_contra hne
@@ -1460,7 +1460,7 @@ lemma mvPolynomial_totalDegree_le_two_repr {s : ℕ} (P : MvPolynomial (Fin s) �
       simp [Finsupp.single_eq_of_ne hne] at this)]
     refine Finset.sum_congr rfl fun i _ => ?_
     simp [l, MvPolynomial.eval_monomial]
-  have hS2d : (∑ d ∈ S2d, MvPolynomial.eval x (MvPolynomial.monomial d (MvPolynomial.coeff d P))) =
+  have hS2d : (∑ d ∈ S2d, MvPolynomial.eval x (MvPolynomial.monomial d (P.coeff d))) =
       ∑ i : Fin s, q i i * x i * x i := by
     rw [Finset.sum_image (fun i _ j _ hij => by
       by_contra hne
@@ -1469,7 +1469,7 @@ lemma mvPolynomial_totalDegree_le_two_repr {s : ℕ} (P : MvPolynomial (Fin s) �
     refine Finset.sum_congr rfl fun i _ => ?_
     simp [q, MvPolynomial.eval_monomial]
     ring
-  have hS2o : (∑ d ∈ S2o, MvPolynomial.eval x (MvPolynomial.monomial d (MvPolynomial.coeff d P))) =
+  have hS2o : (∑ d ∈ S2o, MvPolynomial.eval x (MvPolynomial.monomial d (P.coeff d))) =
       ∑ i : Fin s, ∑ j ∈ Finset.univ.filter (fun j => i < j),
         (q i j * x i * x j + q j i * x j * x i) := by
     have hdisj_bi : Set.PairwiseDisjoint (↑(Finset.univ : Finset (Fin s)) : Set (Fin s)) (fun i =>

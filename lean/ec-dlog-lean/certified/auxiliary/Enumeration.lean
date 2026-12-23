@@ -98,7 +98,7 @@ position if the prefix contains no such length. -/
 theorem gram_prefix (hg : LengthBounds r g) (n : ℕ) (hn : n ≤ r) :
     (∏ i ∈ range n, max 1 (1 / g i)) ≤ (√(2*(r : ℝ)))^n := by
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     by_cases h : n = 0
     · simp [h]
     let starts := (range n).filter fun i => i = 0 ∨ 1 ≤ g i
@@ -217,7 +217,7 @@ theorem matrix_cube {d : ℕ} (hd : 0 < d) {s : ℝ} (hs : 0 < s)
     intro h
     apply hne
     simp [h]
-  simpa only [sum_apply, Pi.smul_apply, zsmul_eq_mul, hB] using hmin z hz
+  simpa only [Finset.sum_apply, Pi.smul_apply, Pi.mul_apply, Pi.intCast_apply, zsmul_eq_mul, hB] using hmin z hz
 
 /-- In the orthonormal coordinates of Gram-Schmidt, a basis has a lower
 triangular row matrix. Projection away from the first a rows drops the
@@ -568,7 +568,7 @@ theorem factors_bound (hg : LengthBounds r g) (hs : 0 ≤ s) :
     add_nonneg zero_le_one (div_nonneg hs (hg.positive i (mem_range.mp hi)).le)
   calc
     _ ≤ ∏ i ∈ range r, ((1+s) * max 1 (1/g i)) :=
-      prod_le_prod hp (fun i _ => factor_le hs (g i))
+      prod_le_prod₀ hp (fun i _ => factor_le hs (g i))
     _ = (1+s)^r * ∏ i ∈ range r, max 1 (1/g i) := by
       rw [prod_mul_distrib, prod_const, card_range]
     _ ≤ _ := mul_le_mul_of_nonneg_left (gram hg) (by positivity)
@@ -586,7 +586,7 @@ theorem suffix_factors (hg : LengthBounds r g) (hs : 0 ≤ s) (hk : k ≤ r) :
     _ = ∏ i ∈ Ico (r-k) r, (1+s/g i) := by
       rw [prod_Ico_eq_prod_range, show r-(r-k) = k by omega]
       exact Fin.prod_univ_eq_prod_range (fun i => 1+s/g (r-k+i)) k
-    _ ≤ _ := prod_le_prod_of_subset_of_one_le hsub
+    _ ≤ _ := prod_le_prod_of_subset_of_one_le₀ hsub
       (fun i hi => zero_le_one.trans (h1 i (hsub hi))) (fun i hi _ => h1 i hi)
 
 /-- A layer can include all suffixes whose partial squared distance is at
@@ -1459,7 +1459,7 @@ Aᵢⱼ Aⱼⱼ are obtained by the rational LDL recurrence for its Gram matrix.
 theorem RationalGram.column (hg : RationalGram r A) (hA : ReducedRows r A)
     (j : ℕ) (hj : j < r) : ∀ i < r, A i j * A j j ∈ rationals := by
   induction j using Nat.strong_induction_on with
-  | h j ih =>
+  | ind j ih =>
     intro i hi
     let f : ℕ → ℝ := fun n => A i n * A j n
     have hrow : (∑ n ∈ range r, f n) =
@@ -1567,7 +1567,7 @@ theorem ReducedRows.inverse_bound (hA : ReducedRows r A) (j : ℕ) (hj : j < r) 
   calc
     1 / A j j ≤ f j := le_max_right _ _
     _ = ∏ i ∈ ({j} : Finset ℕ), f i := (prod_singleton _ _).symm
-    _ ≤ ∏ i ∈ range r, f i := prod_le_prod_of_subset_of_one_le
+    _ ≤ ∏ i ∈ range r, f i := prod_le_prod_of_subset_of_one_le₀
       (singleton_subset_iff.mpr (mem_range.mpr hj)) (fun _ _ => zero_le_one.trans (le_max_left _ _))
       (fun _ _ _ => le_max_left _ _)
     _ ≤ (√(2*(r:ℝ)))^r := gram_prefix hA.lengths r le_rfl
@@ -1770,7 +1770,7 @@ theorem integer_det_height (hd : d ≤ r) (M : Matrix (Fin d) (Fin d) ℤ)
       rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with h | h <;> simp [h]
     rw [show f σ = _ from rfl, abs_mul, hσ, one_mul, abs_prod]
     simpa only [prod_const, card_univ, Fintype.card_fin] using
-      prod_le_prod (s := univ) (fun i _ => abs_nonneg (M (σ i) i))
+      prod_le_prod₀ (s := univ) (fun i _ => abs_nonneg (M (σ i) i))
         (fun i _ => hM (σ i) i)
   have hfact : (d.factorial:ℤ) ≤ ((2:ℤ)^r)^d := by
     exact_mod_cast (Nat.factorial_le_pow d).trans
@@ -1946,7 +1946,7 @@ theorem ClearedGram.common_height (h : ClearedGram r H A D U)
     (le_abs_self _).trans ((h.leading_bound (he j hj)).trans
       (pow_le_pow_right₀ (by norm_num) (Nat.mul_le_mul_left _ (he j hj))))
   simpa only [prod_const, card_range] using
-    prod_le_prod (fun j hj => (h.leading_pos hA (he j hj)).le) hb
+    prod_le_prod₀ (fun j hj => (h.leading_pos hA (he j hj)).le) hb
 
 theorem ClearedGram.den_ratio (h : ClearedGram r H A D U)
     (hA : ReducedRows r A) (hi : i < r) (hj : j < r) :
@@ -2403,8 +2403,8 @@ private theorem den_height (h : inputBound V c M B) :
   have hb (a : Address r) (_ : a ∈ univ) : ((entry V c M a).den:ℤ) ≤ (2:ℤ)^B :=
     by exact_mod_cast (h a).2
   rw [pow_mul]
-  simpa only [prod_const, card_univ, he] using
-    prod_le_prod (fun a _ => Int.natCast_nonneg (entry V c M a).den) hb
+  simpa only [inputDen, prod_const, card_univ, he] using
+    prod_le_prod₀ (fun a _ => Int.natCast_nonneg (entry V c M a).den) hb
 
 private theorem num_cast (V : Matrix (Fin r) (Fin r) ℚ) (c : Fin r → ℚ)
     (M : ℚ) (a : Address r) :

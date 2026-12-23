@@ -131,23 +131,23 @@ lemma QFn.isForm {f : (α → ℝ) → ℝ} (hf : QFn 2 f) (u : GaussianQ) :
   have hm (i : α) (a : ℚ) : monomial (Finsupp.single i 1) a = C a * X i := by
     simpa only [zero_add,monomial_zero',pow_one] using
       (monomial_add_single (a:=a) (n:=i) (s:=0) (e:=1))
-  have he' (x : α → ℝ) : f x = aeval x (∑ m ∈ p.support, monomial m (coeff m p)) :=
+  have he' (x : α → ℝ) : f x = aeval x (∑ m ∈ p.support, monomial m (p.coeff m)) :=
     (he x).symm.trans (congrArg (aeval x) p.as_sum)
   simp_rw [he',map_sum,Complex.ofReal_sum,Finset.sum_mul]
-  apply IsForm.sum (u:=fun m x => (aeval x (monomial m (coeff m p)) : ℝ) * embed u)
+  apply IsForm.sum (u:=fun m x => (aeval x (monomial m (p.coeff m)) : ℝ) * embed u)
   intro m hm'
   have h : m.degree ≤ 2 := (le_totalDegree hm').trans hp
   rcases degree_cases m h with rfl | ⟨i,rfl⟩ | ⟨i,j,rfl⟩
   · simp only [monomial_zero',aeval_C,← hc]
     exact IsForm.const _
   · simp only [hm,map_mul,aeval_C,aeval_X,Complex.ofReal_mul]
-    convert IsForm.linear ((↑(coeff (Finsupp.single i 1) p : ℚ):GaussianQ)*u) i using 1
+    convert IsForm.linear ((↑(p.coeff (Finsupp.single i 1) : ℚ):GaussianQ)*u) i using 1
     funext x
     rw [hc]
     ring
   · simp only [monomial_add_single,hm,pow_one,map_mul,aeval_C,aeval_X,Complex.ofReal_mul]
     convert IsForm.product
-      ((↑(coeff (Finsupp.single i 1 + Finsupp.single j 1) p : ℚ):GaussianQ)*u) i j using 1
+      ((↑(p.coeff (Finsupp.single i 1 + Finsupp.single j 1) : ℚ):GaussianQ)*u) i j using 1
     funext x
     rw [hc]
     ring
@@ -215,7 +215,7 @@ def Certificate (f : (α → ℝ) → ℂ) (r : ℚ) (P N : ℕ) (δ : ℝ) (y :
     (hs : ∀ i j, Q i j = Q j i),
     let p := quadratic (Q.map embed) (embed ∘ u) (embed c)
     (∀ x, ((r:ℝ):ℂ) * f x = atReal p x) ∧
-    ∃ d : ℕ, 0 < d ∧ (∀ e, (d:ℂ) * coeff e p ∈ GaussianInt.toComplex.range) ∧
+    ∃ d : ℕ, 0 < d ∧ (∀ e, (d:ℂ) * p.coeff e ∈ GaussianInt.toComplex.range) ∧
       let s := Fintype.card α
       let M := edges Q u c hs N
       let V := vertexVector Q u c N

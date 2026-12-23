@@ -77,7 +77,7 @@ variable {L : Type*} [Field L] [Algebra K L] [DecidableEq L] {P : Sample S L}
 theorem Reps.advance (ha : Reps P true A Q) (ho : addOrderOf Q = ℓ)
     (i : ℕ) (hi : i+1 < ℓ) : Reps P true (A.advance i).val ((i+1) • Q) := by
   induction i with
-  | zero => simpa only [XY.advance, one_smul] using ha
+  | zero => simpa only [XY.advance, zero_add, one_smul] using ha
   | succ i ih =>
     cases i with
     | zero =>

@@ -155,7 +155,7 @@ theorem oneCoordCount_eq_card (A H b j : ℕ) (hb : b < A ^ 2 + 1) (hj : j ≤ H
     ?_ ?_ ?_
   · intro p hp
     simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_range] at hp
-    rw [mem_shellSet]
+    erw [mem_shellSet]
     refine ⟨fun _ => ?_, ?_⟩
     · have hmod := (int_emod_eq_iff_zmod hBpos ((p.1 : ℤ) - (R : ℤ) + (A : ℤ) * ((p.2 : ℤ) - (R : ℤ))) b hb).mp hp.2.1
       exact hmod
@@ -167,7 +167,7 @@ theorem oneCoordCount_eq_card (A H b j : ℕ) (hb : b < A ^ 2 + 1) (hj : j ≤ H
       congrFun (congrArg Prod.snd hEq) 0
     exact Prod.ext (by omega) (by omega)
   · intro vw hvw
-    rw [mem_shellSet] at hvw
+    erw [mem_shellSet] at hvw
     obtain ⟨hres, hsq⟩ := hvw
     simp only [Fin.sum_univ_one] at hsq
     have hv_le : (vw.1 0).natAbs ≤ R := by
@@ -311,7 +311,7 @@ theorem truncMul_getD (H : ℕ) (u v : List ℤ) (k : ℕ) (hk : k ≤ H) :
 theorem polyOfList_coeff (H : ℕ) (v : List ℤ) (j : ℕ) (hj : j ≤ H) :
     (polyOfList H v).coeff j = (v.getD j 0 : ℚ) := by
   unfold polyOfList
-  rw [Polynomial.finset_sum_coeff]
+  rw [Polynomial.finsetSum_coeff]
   rw [Finset.sum_eq_single ⟨j, Nat.lt_succ_of_le hj⟩]
   · rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, if_pos rfl, mul_one]
   · intro k _ hne
@@ -322,7 +322,7 @@ theorem polyOfList_coeff (H : ℕ) (v : List ℤ) (j : ℕ) (hj : j ≤ H) :
 theorem polyOfList_coeff_gt (H : ℕ) (v : List ℤ) (j : ℕ) (hj : H < j) :
     (polyOfList H v).coeff j = 0 := by
   unfold polyOfList
-  rw [Polynomial.finset_sum_coeff]
+  rw [Polynomial.finsetSum_coeff]
   refine Finset.sum_eq_zero fun k _ => ?_
   rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, if_neg (by omega), mul_zero]
 
@@ -447,7 +447,7 @@ private lemma shellCountNat_succ (A m : ℕ) (z : Fin (m + 1) → ZMod (A ^ 2 + 
            (fun i : Fin m => vw.1 i.succ, fun i : Fin m => vw.2 i.succ))⟩)
     ?_ ?_ ?_
   · intro vw hvw
-    rw [mem_shellSet] at hvw
+    erw [mem_shellSet] at hvw
     obtain ⟨hres, hsum⟩ := hvw
     rw [Fin.sum_univ_succ] at hsum
     have h0_nn : 0 ≤ vw.1 0 ^ 2 + vw.2 0 ^ 2 := add_nonneg (sq_nonneg _) (sq_nonneg _)
@@ -458,11 +458,11 @@ private lemma shellCountNat_succ (A m : ℕ) (z : Fin (m + 1) → ZMod (A ^ 2 + 
     have hk_le : k ≤ j := by omega
     simp only [Finset.mem_sigma, Finset.mem_range, Finset.mem_product]
     refine ⟨Nat.lt_succ_of_le hk_le, ?_, ?_⟩
-    · rw [mem_shellSet]
+    · erw [mem_shellSet]
       refine ⟨fun _ => hres 0, ?_⟩
       simp only [Fin.sum_univ_one]
       exact hk_cast.symm
-    · rw [mem_shellSet]
+    · erw [mem_shellSet]
       refine ⟨fun i => hres i.succ, ?_⟩
       dsimp only
       omega
@@ -483,14 +483,14 @@ private lemma shellCountNat_succ (A m : ℕ) (z : Fin (m + 1) → ZMod (A ^ 2 + 
   · intro x hx
     simp only [Finset.mem_sigma, Finset.mem_range, Finset.mem_product] at hx
     obtain ⟨hk_lt, h1, h2⟩ := hx
-    rw [mem_shellSet] at h1 h2
+    erw [mem_shellSet] at h1 h2
     obtain ⟨hres1, hsum1⟩ := h1
     obtain ⟨hres2, hsum2⟩ := h2
     simp only [Fin.sum_univ_one] at hsum1
     let vw : (Fin (m + 1) → ℤ) × (Fin (m + 1) → ℤ) :=
       (Fin.cons (x.2.1.1 0) x.2.2.1, Fin.cons (x.2.1.2 0) x.2.2.2)
     refine ⟨vw, ?_, ?_⟩
-    · rw [mem_shellSet]
+    · erw [mem_shellSet]
       refine ⟨fun i => Fin.cases (by simpa [vw] using hres1 0) (fun r => by simpa [vw] using hres2 r) i, ?_⟩
       rw [Fin.sum_univ_succ]
       simp only [vw, Fin.cons_zero, Fin.cons_succ]
@@ -517,7 +517,7 @@ theorem prod_oneCoord_coeff (A H m : ℕ) (z : Fin m → ZMod (A ^ 2 + 1)) (j : 
       have hcard : (shellSet A 0 z 0).card = 1 := by
         have huniq : shellSet A 0 z 0 = {(Fin.elim0, Fin.elim0)} := by
           ext vw
-          rw [mem_shellSet, Finset.mem_singleton]
+          erw [mem_shellSet, Finset.mem_singleton]
           constructor
           · intro _; apply Prod.ext <;> funext i <;> exact Fin.elim0 i
           · rintro rfl; exact ⟨fun i => Fin.elim0 i, by simp⟩
@@ -525,7 +525,8 @@ theorem prod_oneCoord_coeff (A H m : ℕ) (z : Fin m → ZMod (A ^ 2 + 1)) (j : 
       simp [hcard]
     · have hempty : shellSet A 0 z j = ∅ := by
         ext vw
-        simp only [mem_shellSet, Finset.notMem_empty, iff_false]
+        erw [mem_shellSet]
+        simp only [Finset.notMem_empty, iff_false]
         rintro ⟨_, hsum⟩
         simp at hsum
         exact hj0 (by omega)
@@ -560,7 +561,7 @@ theorem prod_oneCoordTrunc_eq_shellCount (A h : ℕ) (z : Fin h → ZMod (A ^ 2 
     rfl
   rw [hprod, truncQuot_eq_iff]
   intro j hj
-  rw [prod_oneCoord_coeff A H h z j hj, Polynomial.finset_sum_coeff]
+  rw [prod_oneCoord_coeff A H h z j hj, Polynomial.finsetSum_coeff]
   rw [Finset.sum_eq_single ⟨j, Nat.lt_succ_of_le hj⟩]
   · rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, if_pos rfl, mul_one]
     rfl
@@ -1042,7 +1043,6 @@ theorem compress_cols_lt_of_consistent (H : ℕ) (cands : List (List ℤ))
               have hl1 : l₁ = List.range (H + 1) := by
                 have hlen_l1 : l₁.length = H + 1 := by
                   have hidx := congrArg (fun l : List ℕ => l[l₁.length]?) heq
-                  dsimp only at hidx
                   have hlt1 : l₁.length < (List.range (H + 2)).length := by
                     rw [heq]; simp
                   rw [List.getElem?_eq_getElem hlt1, List.getElem_range] at hidx
@@ -1151,7 +1151,7 @@ noncomputable def rowToTruncPair (H : ℕ) : (Fin (H + 2) → ℚ) ≃ₗ[ℚ] T
     · simp only [Fin.lastCases_castSucc]
       change (∑ k : Fin (H + 1), Polynomial.C (x k.castSucc) * Polynomial.X ^ k.val).coeff j'.val =
         x j'.castSucc
-      rw [Polynomial.finset_sum_coeff, Finset.sum_eq_single j']
+      rw [Polynomial.finsetSum_coeff, Finset.sum_eq_single j']
       · rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, if_pos rfl, mul_one]
       · intro k _ hne
         rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow,
@@ -1164,7 +1164,7 @@ noncomputable def rowToTruncPair (H : ℕ) : (Fin (H + 2) → ℚ) ≃ₗ[ℚ] T
     · change Ideal.Quotient.mk (truncIdeal H) _ = Ideal.Quotient.mk (truncIdeal H) f
       rw [truncQuot_eq_iff]
       intro j hj
-      rw [Polynomial.finset_sum_coeff, Finset.sum_eq_single ⟨j, Nat.lt_succ_of_le hj⟩]
+      rw [Polynomial.finsetSum_coeff, Finset.sum_eq_single ⟨j, Nat.lt_succ_of_le hj⟩]
       · rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, if_pos rfl, mul_one]
         change Fin.lastCases c (fun j' => truncCoeff H j' (Ideal.Quotient.mk (truncIdeal H) f))
             (Fin.castSucc ⟨j, Nat.lt_succ_of_le hj⟩) = f.coeff j
@@ -1189,7 +1189,7 @@ private lemma rowOfPoly_getD_last {H : ℕ} {v : List ℤ} (hv : v.length = H + 
   have hlt : H + 1 < (rowOfPoly v).length := by simp [rowOfPoly, hv]
   rw [List.getD_eq_getElem _ _ hlt]
   change (v ++ [1])[H + 1]'hlt = 1
-  rw [List.getElem_append_right (by omega)]
+  erw [List.getElem_append_right (by omega)]
   simp [hv]
 
 private lemma rowToTruncPair_vecOfRow_rowOfPoly (H : ℕ) {v : List ℤ} (hv : v.length = H + 1) :
@@ -1216,12 +1216,12 @@ private lemma row_eq_rowOfPoly_polyPart (H : ℕ) {r : List ℤ}
   refine List.ext_getElem (by simp [rowOfPoly, hlen_p, hlen]) fun i hi _ => ?_
   by_cases hi' : i < H + 1
   · change r[i]'hi = (polyPart H r ++ [1])[i]'_
-    rw [List.getElem_append_left (by rw [hlen_p]; exact hi')]
+    erw [List.getElem_append_left (by rw [hlen_p]; exact hi')]
     simp [polyPart]
   · have hi_eq : i = H + 1 := by omega
     subst hi_eq
     change r[H + 1]'hi = (polyPart H r ++ [1])[H + 1]'_
-    rw [List.getElem_append_right (by rw [hlen_p])]
+    erw [List.getElem_append_right (by rw [hlen_p])]
     rw [List.getD_eq_getElem _ _ hi] at hlast
     simp [hlen_p, hlast]
 
@@ -1505,7 +1505,7 @@ theorem final_cols_lt (A h : ℕ) :
       rw [rowOfPoly_getD_lt hlen_m j.isLt]
       have hq := (truncQuot_eq_iff H _ _).mp htrunc_eq j.val (Nat.lt_succ_iff.mp j.isLt)
       rw [polyOfList_coeff H _ j.val (Nat.lt_succ_iff.mp j.isLt)] at hq
-      rw [hq, Polynomial.finset_sum_coeff, Finset.sum_eq_single j]
+      rw [hq, Polynomial.finsetSum_coeff, Finset.sum_eq_single j]
       · rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, if_pos rfl, mul_one]
       · intro k _ hne
         rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow,
@@ -1611,7 +1611,7 @@ theorem computeShellWeights_correct (A h : ℕ) (z : Fin h → ZMod (A ^ 2 + 1))
       congr 1
       change (∑ k : Fin (H + 1), Polynomial.C ((st.1[i_nat]'hi_lt).getD k.val 0 : ℚ) *
         Polynomial.X ^ k.val).coeff j.val = _
-      rw [Polynomial.finset_sum_coeff, Finset.sum_eq_single j]
+      rw [Polynomial.finsetSum_coeff, Finset.sum_eq_single j]
       · rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, if_pos rfl, mul_one]
       · intro k _ hne
         rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow,
@@ -1700,7 +1700,7 @@ theorem computeShellWeights_correct (A h : ℕ) (z : Fin h → ZMod (A ^ 2 + 1))
     congr 1
     change (∑ k : Fin (H + 1), Polynomial.C (ModularShell.shellCount A h z k) *
       Polynomial.X ^ k.val).coeff j.val = _
-    rw [Polynomial.finset_sum_coeff, Finset.sum_eq_single j]
+    rw [Polynomial.finsetSum_coeff, Finset.sum_eq_single j]
     · rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, if_pos rfl, mul_one]
     · intro k _ hne
       rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow,

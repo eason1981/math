@@ -440,12 +440,10 @@ theorem forRegCap_spaceRuns {r : ℕ} (hr : r < numIRegs) (hr4 : r ≠ 4) (hr5 :
   obtain ⟨M_w, C_w, k_w, hM_w⟩ := ctrlWhile_mem_bound hcondP hstepR hstepP
     (fun st => effLim st.1 - getIReg st.1 r)
     (fun ctx L B Mlen st hv j hj => by
-      dsimp only at hj
       have hle : getIReg st.1 r ≤ effLim st.1 := by omega
       obtain ⟨_, heffj, hrj⟩ := hiter ctx L B Mlen st hv hle j (by omega)
       dsimp only [cond]; rw [heffj, hrj]; exact decide_eq_true (by omega))
     (fun ctx L B Mlen st hv => by
-      dsimp only
       by_cases hle : getIReg st.1 r ≤ effLim st.1
       · obtain ⟨_, heffj, hrj⟩ := hiter ctx L B Mlen st hv hle (effLim st.1 - getIReg st.1 r) le_rfl
         dsimp only [cond]; rw [heffj, hrj]; exact decide_eq_false (by omega)
@@ -767,7 +765,7 @@ lemma bpAxisSmallMemFn_jet {ctx : RingCtx} {m K B Mlen : ℕ} {st : MemState}
         rw [hs1, hs2]
         exact ⟨hv2, hm2.trans hm1,
           fun k hk a b c d e => (hir2 k hk a b).trans (hir1 k hk a b c d e),
-          by dsimp only at hc1; rw [hp2, hc1, hRD.1]⟩
+          by rw [hp2, hc1, hRD.1]⟩
       · simp only [h2, decide_false, Bool.false_eq_true, ↓reduceIte]
         by_cases h3 : getIReg st.1 7 = 3
         · simp only [h3, decide_true, ↓reduceIte, Function.comp_apply]
@@ -778,7 +776,7 @@ lemma bpAxisSmallMemFn_jet {ctx : RingCtx} {m K B Mlen : ℕ} {st : MemState}
           have hcap1 := hcap_ir s1 hv1 hir1
           obtain ⟨s2, hs2⟩ := eq_step (loadSeriesCtrl colS1 (fun _ => slotS)) s1
           have h2' := loadSeriesCtrl_jet (col := colS1) (slotFn := fun _ => slotS)
-            hv1 (by unfold colS1 numSlots; omega) hS_b.1 (by dsimp only; rw [hcap1]; exact hS_b.2)
+            hv1 (by unfold colS1 numSlots; omega) hS_b.1 (by rw [hcap1]; exact hS_b.2)
           rw [hs2] at h2'; obtain ⟨hv2, hm2, hir2, hc2, hfr2⟩ := h2'
           obtain ⟨s3, hs3⟩ := eq_step (liftAoS (seriesMulFn colS2 colS0 colS0 colMul)) s2
           have h3' := colJet_seriesMul (dst := colS2) (a := colS0) (b := colS0) (scr := colMul)
@@ -800,7 +798,6 @@ lemma bpAxisSmallMemFn_jet {ctx : RingCtx} {m K B Mlen : ℕ} {st : MemState}
           refine ⟨hv5, hm5.trans (hm4.trans (hm3.trans (hm2.trans hm1))),
             fun k hk a b c d e => (hir5 k hk a b).trans ((hir4 k hk a b).trans ((hir3 k hk a b).trans
               ((hir2 k hk a b c d e).trans (hir1 k hk a b c d e)))), ?_⟩
-          dsimp only at hc1 hc2
           rw [hp5, hc4, hfr3 colS1 (by unfold colS1 numSlots; omega) (by decide) (by decide),
               hc2, hm1, hRD.2.2.1, hc3, hfr2 colS0 (by unfold colS0 numSlots; omega) (by decide),
               hc1, hRD.1, sq]
@@ -826,14 +823,14 @@ lemma bpAxisSmallMemFn_jet {ctx : RingCtx} {m K B Mlen : ℕ} {st : MemState}
           have hcap3 := hcap_ir s3 hv3 hir13
           obtain ⟨s4, hs4⟩ := eq_step (loadSeriesCtrl colS2 (fun _ => slotR)) s3
           have h4' := loadSeriesCtrl_jet (col := colS2) (slotFn := fun _ => slotR)
-            hv3 (by unfold colS2 numSlots; omega) hR_b.1 (by dsimp only; rw [hcap3]; exact hR_b.2)
+            hv3 (by unfold colS2 numSlots; omega) hR_b.1 (by rw [hcap3]; exact hR_b.2)
           rw [hs4] at h4'; obtain ⟨hv4, hm4, hir4, hc4, hfr4⟩ := h4'
           have hir14 : ∀ k < numIRegs, k ≠ 0 → k ≠ 1 → k ≠ 2 → k ≠ 3 → k ≠ 6 → getIReg s4.1 k = getIReg st.1 k :=
             fun k hk a b c d e => (hir4 k hk a b c d e).trans (hir13 k hk a b c d e)
           have hcap4 := hcap_ir s4 hv4 hir14
           obtain ⟨s5, hs5⟩ := eq_step (loadSeriesCtrl pTmp1.2 (fun _ => slotS)) s4
           have h5' := loadSeriesCtrl_jet (col := pTmp1.2) (slotFn := fun _ => slotS)
-            hv4 (by unfold pTmp1 numSlots; omega) hS_b.1 (by dsimp only; rw [hcap4]; exact hS_b.2)
+            hv4 (by unfold pTmp1 numSlots; omega) hS_b.1 (by rw [hcap4]; exact hS_b.2)
           rw [hs5] at h5'; obtain ⟨hv5, hm5, hir5, hc5, hfr5⟩ := h5'
           obtain ⟨s6, hs6⟩ := eq_step (liftAoS (seriesMulFn colS0 colS2 pTmp1.2 colMul)) s5
           have h6' := colJet_seriesMul (dst := colS0) (a := colS2) (b := pTmp1.2) (scr := colMul)
@@ -1173,7 +1170,7 @@ lemma bpAxisRowBaseMemFn_jet {idxFn shiftFn : Ctrl → ℕ}
     have hcap1 := hcap_ir s1 hv1 hir1
     obtain ⟨s2, hs2⟩ := eq_step (loadSeriesCtrl colS1 (fun _ => slotR)) s1
     have e2 := loadSeriesCtrl_jet (col := colS1) (slotFn := fun _ => slotR)
-      hv1 (by unfold colS1 numSlots; omega) hR_b.1 (by dsimp only; rw [hcap1]; exact hR_b.2)
+      hv1 (by unfold colS1 numSlots; omega) hR_b.1 (by rw [hcap1]; exact hR_b.2)
     rw [hs2] at e2; obtain ⟨hv2, hm2, hir2, hc2, hfr2⟩ := e2
     have hir12 : ∀ k < numIRegs, k ≠ 0 → k ≠ 1 → k ≠ 2 → k ≠ 3 → k ≠ 6 → getIReg s2.1 k = getIReg st.1 k :=
       fun k hk a b c d e => (hir2 k hk a b c d e).trans (hir1 k hk a b c d e)
@@ -1181,8 +1178,8 @@ lemma bpAxisRowBaseMemFn_jet {idxFn shiftFn : Ctrl → ℕ}
     have hidx2 := hidx_keep s2.1 hir12
     obtain ⟨s3, hs3⟩ := eq_step (loadSeriesCtrl colS2 (fun c => slotX (idxFn c))) s2
     have e3 := loadSeriesCtrl_jet (col := colS2) (slotFn := fun c => slotX (idxFn c))
-      hv2 (by unfold colS2 numSlots; omega) (by dsimp only; rw [hidx2]; exact hX_b.1)
-      (by dsimp only; rw [hidx2, hcap2]; exact hX_b.2)
+      hv2 (by unfold colS2 numSlots; omega) (by rw [hidx2]; exact hX_b.1)
+      (by rw [hidx2, hcap2]; exact hX_b.2)
     rw [hs3] at e3; obtain ⟨hv3, hm3, hir3, hc3, hfr3⟩ := e3
     obtain ⟨s4, hs4⟩ := eq_step (liftAoS (seriesMulFn pTmp1.1 colS1 colS2 colMul)) s3
     have e4 := colJet_seriesMul (dst := pTmp1.1) (a := colS1) (b := colS2) (scr := colMul)
@@ -1199,7 +1196,7 @@ lemma bpAxisRowBaseMemFn_jet {idxFn shiftFn : Ctrl → ℕ}
     obtain ⟨s5, hs5⟩ := eq_step (loadSeriesCtrl colS1 (fun c => slotY (getIReg c 5) (idxFn c))) s4
     have e5 := loadSeriesCtrl_jet (col := colS1)
       (slotFn := fun c => slotY (getIReg c 5) (idxFn c)) hv4 (by unfold colS1 numSlots; omega)
-      (by dsimp only; rw [hm4_5, hidx4]; exact hY_b.1) (by dsimp only; rw [hm4_5, hidx4, hcap4]; exact hY_b.2)
+      (by rw [hm4_5, hidx4]; exact hY_b.1) (by rw [hm4_5, hidx4, hcap4]; exact hY_b.2)
     rw [hs5] at e5; obtain ⟨hv5, hm5, hir5, hc5, hfr5⟩ := e5
     obtain ⟨s6, hs6⟩ := eq_step (liftAoS (runScanFn 0 colS2 0 0)) s5
     have e6 := colJet_zero (dst := colS2) hv5 (by unfold colS2 numSlots; omega)
@@ -1230,8 +1227,7 @@ lemma bpAxisRowBaseMemFn_jet {idxFn shiftFn : Ctrl → ℕ}
         ((hir8 k hk a).trans ((hir7 k hk a).trans ((hir6 k hk a).trans
           ((hir5 k hk a b c d e).trans (hir14 k hk a b c d e))))))),
       ?_, fun s hs hs1' hs2' hsS0 hsS1 hsS2 hsM => ?_⟩
-    · dsimp only at hc1 hc2 hc3 hc5
-      have ha_8 : colJet ctx K colS0 s8.2.1 = rd.a := by
+    · have ha_8 : colJet ctx K colS0 s8.2.1 = rd.a := by
         rw [hfr8 colS0 (by unfold colS0 numSlots; omega) (by decide),
             hfr7 colS0 (by unfold colS0 numSlots; omega) (by decide),
             hfr6 colS0 (by unfold colS0 numSlots; omega) (by decide),
@@ -1275,8 +1271,7 @@ lemma bpAxisRowBaseMemFn_jet {idxFn shiftFn : Ctrl → ℕ}
       refine ⟨hv4, hm4.trans (hm3.trans (hm2.trans hm1)),
         fun k hk a b c d e => (hir4 k hk a b).trans ((hir3 k hk a).trans ((hir2 k hk a).trans (hir1 k hk a b c d e))),
         ?_, fun s hs hs1' hs2' hsS0 hsS1 _ _ => ?_⟩
-      · dsimp only at hc1
-        rw [if_neg (by decide), hp4, hc3, hc2, zero_sub, hfr2 colS1 (by unfold colS1 numSlots; omega) (by decide), hc1, hRD.2.2.2.1 iFin]
+      · rw [if_neg (by decide), hp4, hc3, hc2, zero_sub, hfr2 colS1 (by unfold colS1 numSlots; omega) (by decide), hc1, hRD.2.2.2.1 iFin]
       · rw [hfr4 s hs hs1' hs2', hfr3 s hs hsS0, hfr2 s hs hsS0, hfr1 s hs hsS1]
     · simp only [h1, decide_false, Bool.false_eq_true, ↓reduceIte]
       by_cases h2 : shiftFn st.1 = 2
@@ -1308,7 +1303,7 @@ lemma bpAxisRowBaseMemFn_jet {idxFn shiftFn : Ctrl → ℕ}
           have hcap2 := hcap_ir s2 hv2 hir12
           obtain ⟨s3, hs3⟩ := eq_step (loadSeriesCtrl colS0 (fun _ => slotA)) s2
           have e3 := loadSeriesCtrl_jet (col := colS0) (slotFn := fun _ => slotA)
-            hv2 (by unfold colS0 numSlots; omega) hA_b.1 (by dsimp only; rw [hcap2]; exact hA_b.2)
+            hv2 (by unfold colS0 numSlots; omega) hA_b.1 (by rw [hcap2]; exact hA_b.2)
           rw [hs3] at e3; obtain ⟨hv3, hm3, hir3, hc3, hfr3⟩ := e3
           have hir13 : ∀ k < numIRegs, k ≠ 0 → k ≠ 1 → k ≠ 2 → k ≠ 3 → k ≠ 6 → getIReg s3.1 k = getIReg st.1 k :=
             fun k hk a b c d e => (hir3 k hk a b c d e).trans (hir12 k hk a b c d e)
@@ -1319,7 +1314,7 @@ lemma bpAxisRowBaseMemFn_jet {idxFn shiftFn : Ctrl → ℕ}
           obtain ⟨s4, hs4⟩ := eq_step (loadSeriesCtrl colS1 (fun c => slotY (getIReg c 5) (idxFn c))) s3
           have e4 := loadSeriesCtrl_jet (col := colS1)
             (slotFn := fun c => slotY (getIReg c 5) (idxFn c)) hv3 (by unfold colS1 numSlots; omega)
-            (by dsimp only; rw [hm3_5, hidx3]; exact hY_b.1) (by dsimp only; rw [hm3_5, hidx3, hcap3]; exact hY_b.2)
+            (by rw [hm3_5, hidx3]; exact hY_b.1) (by rw [hm3_5, hidx3, hcap3]; exact hY_b.2)
           rw [hs4] at e4; obtain ⟨hv4, hm4, hir4, hc4, hfr4⟩ := e4
           obtain ⟨s5, hs5⟩ := eq_step (liftAoS (seriesMulFn pTmp1.2 colS0 colS1 colMul)) s4
           have e5 := colJet_seriesMul (dst := pTmp1.2) (a := colS0) (b := colS1) (scr := colMul)
@@ -1332,8 +1327,7 @@ lemma bpAxisRowBaseMemFn_jet {idxFn shiftFn : Ctrl → ℕ}
           refine ⟨hv5, hm5.trans (hm4.trans hmem3),
             fun k hk a b c d e => (hir5 k hk a b).trans ((hir4 k hk a b c d e).trans (hir13 k hk a b c d e)),
             ?_, fun s hs hs1' hs2' hsS0 hsS1 _ hsM => ?_⟩
-          · dsimp only at hc1 hc3 hc4
-            rw [if_neg (by decide), if_neg (by decide), if_neg (by decide), if_neg (by decide)]
+          · rw [if_neg (by decide), if_neg (by decide), if_neg (by decide), if_neg (by decide)]
             unfold pairJet
             refine Prod.ext ?_ ?_
             · rw [hfr5 pTmp1.1 (by unfold pTmp1 numSlots; omega) (by decide) (by decide),
@@ -1371,7 +1365,7 @@ lemma bpSignedRowBaseMemFn_jet {idxFn : Ctrl → ℕ} {posFn : Ctrl → Bool} {s
     simp only [hpf, Bool.false_eq_true, ↓reduceIte, Function.comp_apply]
     obtain ⟨s1, hs1⟩ := eq_step (bpAxisRowBaseMemFn idxFn (fun c => 4 - shiftFn c)) st
     have e1 := bpAxisRowBaseMemFn_jet (idxFn := idxFn)
-      (shiftFn := fun c => 4 - shiftFn c) hv hdeg hm hRD hidx_le (by dsimp only; omega) hidx_keep hM hC
+      (shiftFn := fun c => 4 - shiftFn c) hv hdeg hm hRD hidx_le (by omega) hidx_keep hM hC
     rw [hs1] at e1; obtain ⟨hv1, hm1, hir1, hp1, hfr1⟩ := e1
     obtain ⟨s2, hs2⟩ := eq_step (bpNegAoSFn pTmp1) s1
     have e2 := bpNegAoSFn_jet (p := pTmp1) (by decide) (by decide) (by decide) hv1
@@ -1429,8 +1423,8 @@ lemma bpCrossMemFn_jet {idx1Fn idx2Fn : Ctrl → ℕ} {p1Fn p2Fn : Ctrl → Bool
     have hi2_1 := hi2_keep s1.1 hir1
     obtain ⟨s2, hs2⟩ := eq_step (loadSeriesCtrl colS1 (fun c => slotX (idx2Fn c))) s1
     have e2 := loadSeriesCtrl_jet (col := colS1) (slotFn := fun c => slotX (idx2Fn c))
-      hv1 (by unfold colS1 numSlots; omega) (by dsimp only; rw [hi2_1]; exact hX2_M)
-      (by dsimp only; rw [hi2_1, hcap1]; exact hX2_C)
+      hv1 (by unfold colS1 numSlots; omega) (by rw [hi2_1]; exact hX2_M)
+      (by rw [hi2_1, hcap1]; exact hX2_C)
     rw [hs2] at e2; obtain ⟨hv2, hm2, hir2, hc2, hfr2⟩ := e2
     obtain ⟨s3, hs3⟩ := eq_step (liftAoS (runScanFn 4 colS2 colS0 colS1)) s2
     have e3 := colJet_sub (dst := colS2) (a := colS0) (b := colS1) hv2 (by unfold colS2 numSlots; omega)
@@ -1444,7 +1438,6 @@ lemma bpCrossMemFn_jet {idx1Fn idx2Fn : Ctrl → ℕ} {p1Fn p2Fn : Ctrl → Bool
       fun k hk a b c d e => (hir4 k hk a b).trans ((hir3 k hk a).trans ((hir2 k hk a b c d e).trans (hir1 k hk a b c d e))),
       ?_, fun s hs hs1' hs2' hsS0 hsS1 hsS2 _ =>
         (hfr4 s hs hs1' hs2').trans ((hfr3 s hs hsS2).trans ((hfr2 s hs hsS1).trans (hfr1 s hs hsS0)))⟩
-    dsimp only at hc1 hc2
     rw [hp4, hc3, hfr2 colS0 (by unfold colS0 numSlots; omega) (by decide),
         hc1, hRD.2.2.2.1 f1, hc2, hi2_1, hm1, hRD.2.2.2.1 f2]
   · obtain ⟨s1, hs1⟩ := eq_step (bpOneAoSFn pTmp1) st
@@ -1474,8 +1467,8 @@ lemma bpCrossMemFn_jet {idx1Fn idx2Fn : Ctrl → ℕ} {p1Fn p2Fn : Ctrl → Bool
     have hi2_1 := hi2_keep s1.1 hir1
     obtain ⟨s2, hs2⟩ := eq_step (loadSeriesCtrl colS1 (fun c => slotX (idx2Fn c))) s1
     have e2 := loadSeriesCtrl_jet (col := colS1) (slotFn := fun c => slotX (idx2Fn c))
-      hv1 (by unfold colS1 numSlots; omega) (by dsimp only; rw [hi2_1]; exact hX2_M)
-      (by dsimp only; rw [hi2_1, hcap1]; exact hX2_C)
+      hv1 (by unfold colS1 numSlots; omega) (by rw [hi2_1]; exact hX2_M)
+      (by rw [hi2_1, hcap1]; exact hX2_C)
     rw [hs2] at e2; obtain ⟨hv2, hm2, hir2, hc2, hfr2⟩ := e2
     obtain ⟨s3, hs3⟩ := eq_step (liftAoS (runScanFn 4 colS2 colS1 colS0)) s2
     have e3 := colJet_sub (dst := colS2) (a := colS1) (b := colS0) hv2 (by unfold colS2 numSlots; omega)
@@ -1489,7 +1482,6 @@ lemma bpCrossMemFn_jet {idx1Fn idx2Fn : Ctrl → ℕ} {p1Fn p2Fn : Ctrl → Bool
       fun k hk a b c d e => (hir4 k hk a b).trans ((hir3 k hk a).trans ((hir2 k hk a b c d e).trans (hir1 k hk a b c d e))),
       ?_, fun s hs hs1' hs2' hsS0 hsS1 hsS2 _ =>
         (hfr4 s hs hs1' hs2').trans ((hfr3 s hs hsS2).trans ((hfr2 s hs hsS1).trans (hfr1 s hs hsS0)))⟩
-    dsimp only at hc1 hc2
     rw [hp4, hc3, hc2, hi2_1, hm1, hRD.2.2.2.1 f2,
         hfr2 colS0 (by unfold colS0 numSlots; omega) (by decide), hc1, hRD.2.2.2.1 f1]
 

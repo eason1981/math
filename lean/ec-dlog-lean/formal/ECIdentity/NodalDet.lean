@@ -596,7 +596,7 @@ theorem top_prime_dvd (c : ι → ℕ) (hc : ∀ j, Nat.Prime (c j))
     (hd : Function.Injective c) (z : ι → ℤ) (i : ι)
     (htop : ∀ j, z j ≠ 0 → c j ≤ c i) :
     c i ∣ ∏ j, primeNumerator (c j) (z j) ↔ z i < 0 := by
-  rw [(hc i).prime.dvd_finset_prod_iff]
+  rw [Prime.dvd_finsetProd_iff (hc i).prime _]
   constructor
   · rintro ⟨j, _, h⟩
     have hz : z j ≠ 0 := by

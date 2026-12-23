@@ -693,7 +693,7 @@ theorem scaleLoop_run {inp : NodeInput} (hV : inp.Valid) {W_L : ℕ} (hWL : Widt
       (by rw [odometerDecode_length, innerFreqRadices_length])
       (fun j => by
         have hlt := odometerDecode_lt (innerFreqRadices_pos hV) fIdx ⟨j.val, by rw [innerFreqRadices_length]; exact j.isLt⟩
-        simpa only [innerFreqRadices, List.getElem_map] using hlt)
+        simpa only [innerFreqRadices, List.getElem_map, fDigits] using hlt)
       (by rw [odometerDecode_length, jwScaleRadices_length])
       (fun q => by
         have hlt := odometerDecode_lt (jwScaleRadices_pos inp) k ⟨q.val, by rw [jwScaleRadices_length]; exact q.isLt⟩
@@ -1426,8 +1426,8 @@ theorem cLoop_run {inp : NodeInput} (hV : inp.Valid) {W_L : ℕ} (hWL : WidthBou
                 have hmul := mul_le_mul (hW_norm c hclt) hferr (norm_nonneg _) (pow_nonneg (by norm_num) _)
                 have hsimp : (2 : ℝ) ^ inp.outerP0 * (1 / (2 : ℝ) ^ (inp.outerP0 + 10)) = 1 / (2 : ℝ) ^ 10 := by
                   rw [pow_add]
-                  have hp0 : (0 : ℝ) < (2 : ℝ) ^ inp.outerP0 := pow_pos (by norm_num) _
-                  field_simp [hp0.ne']
+                  have hp0 : (2 : ℝ) ^ inp.outerP0 ≠ 0 := by positivity
+                  field_simp [hp0]
                 linarith only [hmul, hsimp]
           _ = ((ℓ - 1 : ℕ) : ℝ) / (2 : ℝ) ^ 10 := by
                 rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul, mul_one_div]
@@ -2269,8 +2269,8 @@ theorem innerMachine_runs {inp : NodeInput} (hV : inp.Valid) :
       (W_loop + 4) := by
     have h := ArrayScanVM.ctrlWhile_space condM stepM (fun st : InnerState => !st.done)
       (innerRun inp) (fun _ => []) [] N ((W_cap + 2) ^ kCond) ((W_cap + 2) ^ kStep) W_loop
-      (fun j hj => by dsimp only; rw [hnot_done j hj]; rfl)
-      (by dsimp only; rw [hdone]; rfl)
+      (fun j hj => by rw [hnot_done j hj]; rfl)
+      (by rw [hdone]; rfl)
       (fun j hj => by
         obtain ⟨hVj, hwj⟩ := hok j hj
         have hwj' : (encode (innerRun inp j)).width ≤ W_cap := hwj.trans hcap

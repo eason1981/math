@@ -981,12 +981,12 @@ lemma weilSubgroup_Gamma1_common_scalar (A h : ℕ) {M : SL(2, ℤ)}
     | zero =>
       ext δ γ; simp [Matrix.diagonal_apply, Matrix.one_apply]
     | succ k ih =>
-      rw [zpow_add_one, Units.val_mul, ih]
+      rw [_root_.zpow_add_one, Units.val_mul, ih]
       change Matrix.diagonal (fun δ => e (Q A h δ) ^ (k : ℤ)) * U_T A h = _
       rw [U_T, Matrix.diagonal_mul_diagonal]
       congr 1
     | pred k ih =>
-      rw [zpow_sub_one, Units.val_mul, ih]
+      rw [_root_.zpow_sub_one, Units.val_mul, ih]
       change Matrix.diagonal (fun δ => e (Q A h δ) ^ (-(k : ℤ))) * U_T_inv A h = _
       rw [U_T_inv, Matrix.diagonal_mul_diagonal]
       congr 1; funext δ
@@ -994,7 +994,7 @@ lemma weilSubgroup_Gamma1_common_scalar (A h : ℕ) {M : SL(2, ℤ)}
       exact (zpow_sub_one₀ (e_ne_zero _) (-(k : ℤ))).symm
   refine ⟨c, hc0, fun z γ => ?_⟩
   rw [hUeq, hUTzpow b]
-  simp only [Matrix.smul_apply, Matrix.diagonal_apply, smul_eq_mul, e_Q_deltaZ, one_zpow]
+  simp only [Matrix.smul_apply, Matrix.diagonal_apply, smul_eq_mul, e_Q_deltaZ, _root_.one_zpow, Matrix.one_zpow]
   by_cases hEq : γ = deltaZ A h z
   · subst hEq; simp
   · simp [hEq, Ne.symm hEq]

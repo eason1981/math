@@ -330,7 +330,7 @@ theorem nodeCount_eq_visits (branch : List ℤ → Finset ℤ) (s : List ℝ) (z
     nodeCount branch s.length z = visits branch s z := by
   induction s generalizing z with
   | nil => rfl
-  | cons h t ih => simp only [nodeCount, visits, ih]
+  | cons h t ih => simp only [nodeCount, visits, List.length_cons, ih]
 
 def rationalVisits (c : List ℤ → ℚ) (sq : List ℚ) (B : ℚ) : ℕ :=
   nodeCount (rationalChoices c sq B) sq.length []

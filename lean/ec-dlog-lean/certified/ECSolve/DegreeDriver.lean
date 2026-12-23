@@ -69,7 +69,7 @@ theorem payload_y (H : D.Realizes p) {z : Col d → K} (hz : Chart.Seeds z (firs
   by_cases hi : i = first hd
   · subst i
     simp only [H.anchor_y, Family.Data.y₀, family, if_true]
-  simp only [Family.Data.y₀, family, if_neg hi]
+  simp only [Family.Data.y₀, family, hi]
   exact H.y_eq i
 
 omit [DecidableEq K] in

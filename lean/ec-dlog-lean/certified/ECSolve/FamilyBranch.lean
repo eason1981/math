@@ -52,7 +52,7 @@ theorem opposite_plus {x z : K} (hx : Seed x) (hz : z ≠ 0) (hu : 1-z ≠ 0)
   intro he
   have hs : nodalPlus x z * ((1-x)^2 * (z-x)^2) = x * (z-1) * (z-x^2) := by
     rw [he]
-    convert congrArg (fun t => t * z^2) hq using 1 <;> dsimp only <;> field_simp
+    convert congrArg (fun t => t * z^2) hq using 1 <;> field_simp
   have h : x * (1-z) * z * (1-x)^3 * (x+1) * (1+z) = 0 := by
     linear_combination -(z-x)^2 * hp + (1-z*x)^2 * hs
   exact mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero hx.live hu) hz)

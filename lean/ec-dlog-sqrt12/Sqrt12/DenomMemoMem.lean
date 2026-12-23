@@ -1080,7 +1080,7 @@ theorem memReadToSRegFn_spec {ctx : RingCtx} {K B Mlen : ℕ} {st : MemState}
     change getIReg (zeroIReg01Fn (scanList memReadStep c0 st.2.2).1) k = getIReg st.1 k
     have hlen_f : (scanList memReadStep c0 st.2.2).1.2.1.length = numIRegs := by
       have := hv_res.1.1.2.2.2.1
-      simpa [memReadToSRegFn, zeroIReg01Fn, setIReg] using this
+      simpa [memReadToSRegFn, zeroIReg01Fn, setIReg, c0] using this
     unfold zeroIReg01Fn
     rw [getIReg_set_ne (by simp [setIReg, hlen_f]) hk h1, getIReg_set_ne hlen_f hk h0]
     exact (hir k hk h0 h1).trans (hc0_ir k hk h0 h1)
@@ -1202,7 +1202,7 @@ theorem memWriteFromSRegFn_spec {ctx : RingCtx} {K B Mlen : ℕ} {st : MemState}
     change getIReg (zeroIReg01Fn (scanList memWriteStep c0 st.2.2).1) k = getIReg st.1 k
     have hlen_f : (scanList memWriteStep c0 st.2.2).1.2.1.length = numIRegs := by
       have := hv_res.1.1.2.2.2.1
-      simpa [memWriteFromSRegFn, zeroIReg01Fn, setIReg] using this
+      simpa [memWriteFromSRegFn, zeroIReg01Fn, setIReg, c0] using this
     unfold zeroIReg01Fn
     rw [getIReg_set_ne (by simp [setIReg, hlen_f]) hk h1, getIReg_set_ne hlen_f hk h0]
     exact (hir k hk h0 h1).trans (hc0_ir k hk h0 h1)
@@ -1463,14 +1463,12 @@ lemma memRealizes_loadSeriesAt (col off : ℕ) : MemRealizes (loadSeriesAtFn col
   obtain ⟨M_w, C_w, k_w, hM_w⟩ := ctrlWhile_mem_bound hcond (memRealizes_loadSeriesStep col off)
     (memValidPres_loadSeriesStep col off) (fun st => getIReg st.1 4 - getIReg st.1 2)
     (fun ctx L B Mlen st hv j hj => by
-      dsimp only at hj
       have h4 : getIReg st.1 4 = L := hv.1.1.2.2.2.2.2.1
       have hle : getIReg st.1 2 ≤ L := by omega
       obtain ⟨hvj, hrj⟩ := hiter_reg2 ctx L B Mlen st hv hle j (by omega)
       have h4j : getIReg ((loadSeriesStepFn col off)^[j] st).1 4 = L := hvj.1.1.2.2.2.2.2.1
       dsimp only [cond]; rw [h4j, hrj]; exact decide_eq_true (by omega))
     (fun ctx L B Mlen st hv => by
-      dsimp only
       have h4 : getIReg st.1 4 = L := hv.1.1.2.2.2.2.2.1
       by_cases hle : getIReg st.1 2 ≤ L
       · obtain ⟨hvj, hrj⟩ := hiter_reg2 ctx L B Mlen st hv hle (L - getIReg st.1 2) le_rfl
@@ -1536,14 +1534,12 @@ lemma memRealizes_storeSeriesAt (col off : ℕ) : MemRealizes (storeSeriesAtFn c
   obtain ⟨M_w, C_w, k_w, hM_w⟩ := ctrlWhile_mem_bound hcond (memRealizes_storeSeriesStep col off)
     (memValidPres_storeSeriesStep col off) (fun st => getIReg st.1 4 - getIReg st.1 2)
     (fun ctx L B Mlen st hv j hj => by
-      dsimp only at hj
       have h4 : getIReg st.1 4 = L := hv.1.1.2.2.2.2.2.1
       have hle : getIReg st.1 2 ≤ L := by omega
       obtain ⟨hvj, hrj⟩ := hiter_reg2 ctx L B Mlen st hv hle j (by omega)
       have h4j : getIReg ((storeSeriesStepFn col off)^[j] st).1 4 = L := hvj.1.1.2.2.2.2.2.1
       dsimp only [cond]; rw [h4j, hrj]; exact decide_eq_true (by omega))
     (fun ctx L B Mlen st hv => by
-      dsimp only
       have h4 : getIReg st.1 4 = L := hv.1.1.2.2.2.2.2.1
       by_cases hle : getIReg st.1 2 ≤ L
       · obtain ⟨hvj, hrj⟩ := hiter_reg2 ctx L B Mlen st hv hle (L - getIReg st.1 2) le_rfl

@@ -61,7 +61,7 @@ lemma split_indices_bits (a b : Bits ι) (m n : Grid ι) :
   ext i
   apply Bool.eq_iff_iff.mpr
   simp only [indices, splitBits, decide_eq_true_eq]
-  cases ha : a i <;> cases hb : b i <;> simp [digit] <;> omega
+  rcases Bool.eq_false_or_eq_true (a i) with ha | ha <;> rcases Bool.eq_false_or_eq_true (b i) with hb | hb <;> simp [digit, ha, hb] <;> omega
 
 theorem split_indices (a b : Bits ι) (m n : Grid ι) :
     splitIndices a (indices a b m n).1 (indices a b m n).2 = (b, m, n) := by

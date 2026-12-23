@@ -1,8 +1,9 @@
 import Mathlib.Algebra.BigOperators.NatAntidiagonal
+import Mathlib.Algebra.MvPolynomial.CommRing
 import Mathlib.Algebra.MvPolynomial.Degrees
 import Mathlib.Algebra.MvPolynomial.Eval
 import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Basic
-import Mathlib.Combinatorics.Enumerative.Catalan
+import Mathlib.Combinatorics.Enumerative.Catalan.Basic
 import Mathlib.Data.Finsupp.Weight
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.RingTheory.Ideal.Quotient.Operations
@@ -190,7 +191,7 @@ theorem unique_solution {W : WeierstrassCurve R} {x y : R}
   rw [equation_iff_coeff, hθ] at hθe
   ext n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     cases n with
     | zero => rw [hθ, h0]
     | succ k =>
@@ -236,7 +237,7 @@ theorem scaled_U (f : R →+* S) (W : WeierstrassCurve R) (x y : R) (η : S⟦X�
   have hz : (f (Z W x y))^2 = f (E W x) := by
     rw [map_Z, map_E, square_Z he.1]
   induction h using Nat.strong_induction_on with
-  | h h ih =>
+  | ind h ih =>
     cases h with
     | zero => simp [U_zero, h0]
     | succ k =>
@@ -669,6 +670,7 @@ theorem natural (m : ℕ) : Bound (m : Ground ι) 0 m := by
   | succ m ih => simpa using ih.add one
 
 theorem atom (v : Var ι) : Bound (MvPolynomial.X v) (degreeWeight v) (8^(4*yCount v)) := by
+  classical
   constructor
   · rw [MvPolynomial.support_X]
     simp [degWeight, Finsupp.weight_single]
@@ -840,7 +842,7 @@ variable {W : WeierstrassCurve (Ground ι)} {x y : Ground ι}
 theorem Inputs.catalan_bound (h : Inputs W x y) (r : ℕ) (hr : 0 < r) :
     Bound (U W x y r) (12*r-2) (catalan (r-1)*8^(20*r-6)) := by
   induction r using Nat.strong_induction_on with
-  | h r ih =>
+  | ind r ih =>
     match r with
     | 0 => omega
     | 1 =>
@@ -1232,7 +1234,7 @@ theorem reduce_monomial (v : Exps ι) (a : ℤ) :
   classical
   generalize hk : yWeight v = k
   induction k using Nat.strong_induction_on generalizing v a with
-  | h k ih =>
+  | ind k ih =>
     by_cases h : ∀ i, v (.y i) ≤ 1
     · refine ⟨MvPolynomial.monomial v a, ?_, Bound.monomial v a, rfl⟩
       intro u hu

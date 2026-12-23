@@ -26,7 +26,7 @@ theorem shift_minus (t a : A) (k : ℤ) : t+k • a-a = t+(k-1) • a := by
 theorem by_row (H : Anchor V σ F) (h : Row V σ F u) (k : ℤ) :
     Cost V σ F (k.natAbs+1) (u+k • F.e) := by
   induction hn : k.natAbs using Nat.strong_induction_on generalizing k with
-  | h n ih =>
+  | ind n ih =>
     by_cases h₀ : k.natAbs ≤ 2
     · exact (h.low k h₀).mono cap_zero
     let i := if k < 0 then (k+1)/2 else k/2

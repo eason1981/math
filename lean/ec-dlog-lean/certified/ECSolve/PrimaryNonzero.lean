@@ -70,7 +70,6 @@ theorem nonconstant_of_norm (hp : p.Prime) (hΔ : W.Δ ≠ 0) (hc : c ≠ 0)
       (isUnit_iff_ne_zero.mpr hΔ))).1
   have hfac := Cubic.eq_prod_three_roots ha hroots
   have hmap := congrArg (fun D : K[X] => D.map j) (four_cubic W)
-  dsimp only at hmap
   rw [Cubic.map_toPoly,← hmap,Polynomial.map_mul,Polynomial.map_ofNat] at hfac
   have h4' : (4:L) ≠ 0 := by simpa only [map_ofNat,map_zero] using j.injective.ne h4
   have he (t : L) (ht : t = u ∨ t = v) :

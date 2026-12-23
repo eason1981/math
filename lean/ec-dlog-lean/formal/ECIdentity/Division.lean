@@ -49,8 +49,9 @@ theorem eval_psi_odd {E : WeierstrassCurve R} {x y : R}
     (E.ψ b).evalEval x y = (E.preΨ' b).eval x := by
   have h := WeierstrassCurve.Affine.CoordinateRing.mk_ψ E b
   rw [E.Ψ_ofNat, if_neg (Nat.not_even_iff_odd.mpr hb), mul_one] at h
+  have heq0 : (E.toAffine.polynomial).evalEval x y = 0 := heq
   have he := congrArg (AdjoinRoot.evalEval (p := E.toAffine.polynomial)
-    (x := x) (y := y) heq) h
+    (x := x) (y := y) heq0) h
   simpa only [WeierstrassCurve.Affine.CoordinateRing.mk, AdjoinRoot.evalEval_mk,
     Polynomial.evalEval_C] using he
 
@@ -192,7 +193,7 @@ theorem Generic.extended_spec (g : Generic E W e x ι)
     {u : R} (hu : W (e+e) * u = 1) (b : ℕ) :
     (∀ v, W (b • v) = W v * extended E W e x u b v) ∧ extended E W e x u b 0 = b := by
   induction b using Nat.strong_induction_on with
-  | h b ih =>
+  | ind b ih =>
     by_cases hb : b = 0
     · subst b
       constructor

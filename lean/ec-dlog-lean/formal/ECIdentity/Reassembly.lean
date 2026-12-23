@@ -99,7 +99,7 @@ theorem prod_growth {C d : ℕ} (hC : 1 ≤ C) (s : Finset γ) (p : γ → ℕ)
     size (∏ i ∈ s, (u i)^(p i)) ≤ C^d := by
   apply (size_prod _ _).trans
   calc
-    _ ≤ ∏ i ∈ s, C^(p i) := prod_le_prod (fun _ _ => Nat.zero_le _) fun i hi =>
+    _ ≤ ∏ i ∈ s, C^(p i) := prod_le_prod₀ (fun _ _ => Nat.zero_le _) fun i hi =>
       (size_pow _ _).trans (Nat.pow_le_pow_left (hu i hi) _)
     _ = C^(∑ i ∈ s, p i) := prod_pow_eq_pow_sum _ _ _
     _ ≤ C^d := Nat.pow_le_pow_right hC hs
@@ -341,7 +341,7 @@ open ShortCRT
 theorem modulus_lower {S : Finset ℕ} (h : ∀ i ∈ S, i.Prime) :
     2 ^ S.card ≤ modulus S := by
   rw [← prod_const]
-  exact prod_le_prod (fun _ _ => Nat.zero_le _) (fun i hi => (h i hi).two_le)
+  exact prod_le_prod₀ (fun _ _ => Nat.zero_le _) (fun i hi => (h i hi).two_le)
 
 theorem prime_budget {S : Finset ℕ} (h : ∀ i ∈ S, i.Prime)
     {A : ℕ} (hc : A+4 ≤ S.card) {p : ℤ[X]} (hs : size p ≤ 2^A) (j : ℕ) :
@@ -495,7 +495,7 @@ structure Encoding (k : Type*) [Field k] where
   represents : ∀ x, (∑ i : Fin m, (digits x i : k) * α^(i.val)) = x
 
 theorem size_X : size X = 1 := by
-  simpa using (size_monomial 1 1)
+  simpa [Polynomial.monomial_one_one_eq_X] using (size_monomial 1 1)
 
 namespace Encoding
 

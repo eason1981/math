@@ -41,7 +41,7 @@ theorem central_upper {m : ℕ} (hm : 0 < m) :
     exact hp (by rw [Nat.factorization_eq_zero_of_not_prime m.centralBinom hnp, pow_zero])
   conv_lhs => rw [← h]
   rw [← prod_const]
-  refine prod_le_prod (fun _ _ => Nat.zero_le _) fun p _ => ?_
+  refine prod_le_prod fun p _ => ?_
   rw [Nat.centralBinom_eq_two_mul_choose]
   exact Nat.pow_factorization_choose_le (by omega)
 

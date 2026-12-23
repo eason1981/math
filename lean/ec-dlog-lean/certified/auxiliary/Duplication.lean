@@ -10,6 +10,8 @@ import Mathlib.Tactic.Ring
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Linarith
 
+set_option maxRecDepth 8000
+
 /-!
 # Complete theta sums, duplication, and half characteristics
 
@@ -738,16 +740,16 @@ theorem euclidean_positive (v : Vec d) (hv : v ≠ 0) : 0 < euclidean v := by
 
 theorem continuous_sqdist (τ : Period d) : Continuous (sqdist τ) := by
   unfold sqdist
-  apply continuous_finset_sum
+  apply continuous_finsetSum
   intro i _
-  apply continuous_finset_sum
+  apply continuous_finsetSum
   intro j _
   exact (continuous_const.mul (continuous_apply i)).mul (continuous_apply j)
 
 theorem compact_sphere (d : ℕ) : IsCompact {v : Vec d | euclidean v = 1} := by
   have hc : Continuous (euclidean (d:=d)) := by
     unfold euclidean
-    apply continuous_finset_sum
+    apply continuous_finsetSum
     intro i _
     exact (continuous_apply i).pow 2
   apply (isCompact_Icc (a := fun _ : Fin d => (-1:ℝ)) (b := fun _ => (1:ℝ))).of_isClosed_subset
@@ -895,7 +897,7 @@ theorem wt_zero (τ : Period d) : wt τ 0 = 1 := by
 
 theorem PositiveImag.summable_wt {τ : Period d} (hτ : PositiveImag τ) :
     Summable (wt τ) := by
-  simpa only [Absolute,sub_zero] using hτ.absolute 0
+  unfold wt; simpa only [Absolute,sub_zero] using hτ.absolute 0
 
 theorem mass_nonneg (τ : Period d) : 0 ≤ mass τ := tsum_nonneg (wt_nonneg _)
 
@@ -2076,7 +2078,7 @@ theorem amplification_ge (d : ℕ) : 1 ≤ amplification d := by
 
 theorem allowance_ge (d s j : ℕ) : productError d s ≤ allowance d s j := by
   have h : 1 ≤ amplification d ^ j := one_le_pow₀ (amplification_ge d)
-  simpa only [one_mul] using mul_le_mul_of_nonneg_right h (productError_pos d s).le
+  simpa only [one_mul, allowance] using mul_le_mul_of_nonneg_right h (productError_pos d s).le
 
 theorem allowance_pos (d s j : ℕ) : 0 < allowance d s j :=
   (productError_pos d s).trans_le (allowance_ge d s j)

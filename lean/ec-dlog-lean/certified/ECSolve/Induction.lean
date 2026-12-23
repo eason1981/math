@@ -29,7 +29,7 @@ include g
 
 theorem positive (k : ℤ) (hk : 0 ≤ k) : P (k • e) := by
   induction hn : k.toNat using Nat.strong_induction_on generalizing k with
-  | h n ih =>
+  | ind n ih =>
     by_cases hs : k ≤ 4
     · exact g.base _ hk hs
     let i := k/2+1
@@ -59,7 +59,7 @@ theorem axis (k : ℤ) : P (k • e) := by
 
 theorem adjacent (k : ℤ) : P (d+k • e) := by
   induction hn : k.natAbs using Nat.strong_induction_on generalizing k with
-  | h n ih =>
+  | ind n ih =>
     by_cases h : -2 ≤ k ∧ k ≤ 2
     · exact g.row k h.1 h.2
     let i := if k < 0 then (k+1)/2 else k/2
@@ -90,7 +90,7 @@ theorem adjacent (k : ℤ) : P (d+k • e) := by
 
 theorem half (m : ℤ) (hm : 0 ≤ m) (k : ℤ) : P (m • d+k • e) := by
   induction hn : m.toNat using Nat.strong_induction_on generalizing m k with
-  | h n ih =>
+  | ind n ih =>
     by_cases h : m < 2
     · rcases (show m = 0 ∨ m = 1 by omega) with rfl|rfl
       · rw [zero_zsmul,zero_add];exact g.axis k

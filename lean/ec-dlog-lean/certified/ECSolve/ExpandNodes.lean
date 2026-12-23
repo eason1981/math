@@ -60,7 +60,7 @@ def polySum (box : Finset (σ → ℤ)) (u : β → L[X]) (p : β → (σ → �
 
 theorem polySum_eval (box : Finset (σ → ℤ)) (u : β → L[X]) (p : β → (σ → ℤ) → ℤ)
     (x : L) : (polySum box u p).eval x = Node box (scalar u x) p := by
-  simp only [polySum, eval_finset_sum, eval_prod, eval_pow, Node, scalar]
+  simp only [polySum, eval_finsetSum, eval_prod, eval_pow, Node, scalar]
 
 theorem polySum_degree {box : Finset (σ → ℤ)} {u : β → L[X]} {p : β → (σ → ℤ) → ℤ}
     (hu : ∀ i, (u i).natDegree ≤ K+1)
@@ -118,7 +118,7 @@ theorem nodes_card {pool : List L} {u : β → L[X]} (hn : pool.Nodup)
   let good := pool.filter fun x => decide ((∏ i, scalar u x i) ≠ 0)
   have ng : good.Nodup := hn.filter _
   have hg : good.toFinset = pool.toFinset.filter fun x => ¬ P.eval x = 0 := by
-    simp only [good, P, eval_prod, scalar, List.toFinset_filter, decide_eq_true_eq, Ne]
+    ext x; simp [good, P, eval_prod, scalar]; exact fun _ => decide_eq_true_iff
   have he : bad.card + good.length = pool.length := by
     rw [← List.toFinset_card_of_nodup ng, hg, ← List.toFinset_card_of_nodup hn]
     exact card_filter_add_card_filter_not _

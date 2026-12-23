@@ -707,7 +707,7 @@ lemma tateSharedFn_spec {ctx : RingCtx} {K B : ℕ} {c : Ctrl} {rs : List Row}
       rwa [hs4] at h
   have h12_s1 : evalColSeries fLift ctx 12 K rs1 = seriesScale (2 : AdjoinRoot fLift) (evalColSeries fLift ctx 6 K rs) := by
     have h := evalColSeries_runScan_scaleNat hv (a := 12) (b := 2) (c := 6) (by unfold numSlots; omega)
-    simpa only [hs1] using h
+    simpa only [hs1, fLift, Nat.cast_ofNat] using h
   have h13_s2 : evalColSeries fLift ctx 13 K rs2 =
       seriesMul (evalColSeries fLift ctx 7 K rs) (evalColSeries fLift ctx 7 K rs) := by
     have h := (seriesMulFn_agrees (dst := 13) (a := 7) (b := 7) (scratch := 21) hv1

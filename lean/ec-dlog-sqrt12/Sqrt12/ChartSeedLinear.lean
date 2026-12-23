@@ -1157,16 +1157,16 @@ theorem thetaTrunc_eq {K : ℕ} {T : R⟦X⟧} (hT : PowerSeries.constantCoeff T
   rw [hpart, Finset.sum_union hdisj]
   congr 1
   · refine Finset.sum_bij (fun (l : ℕ) _ => (l : ℤ))
-      (fun l hl => Finset.mem_Icc.mpr ⟨by dsimp only; omega, by have := Finset.mem_range.mp hl; dsimp only; omega⟩)
+      (fun l hl => Finset.mem_Icc.mpr ⟨by omega, by have := Finset.mem_range.mp hl; omega⟩)
       (fun _ _ _ _ h => Int.ofNat.inj h)
       (fun l hl => ⟨l.toNat, Finset.mem_range.mpr (by have := Finset.mem_Icc.mp hl; omega),
-        by have := Finset.mem_Icc.mp hl; dsimp only; omega⟩)
+        by have := Finset.mem_Icc.mp hl; omega⟩)
       (fun _ _ => rfl)
   · refine Finset.sum_bij (fun (j' : ℕ) _ => -((j' + 1 : ℕ) : ℤ))
-      (fun j' hj' => Finset.mem_Icc.mpr ⟨by have := Finset.mem_range.mp hj'; dsimp only; omega, by dsimp only; omega⟩)
-      (fun _ _ _ _ h => by dsimp only at h; omega)
+      (fun j' hj' => Finset.mem_Icc.mpr ⟨by have := Finset.mem_range.mp hj'; omega, by omega⟩)
+      (fun _ _ _ _ h => by omega)
       (fun l hl => ⟨(-l - 1).toNat, Finset.mem_range.mpr (by have := Finset.mem_Icc.mp hl; omega),
-        by have := Finset.mem_Icc.mp hl; dsimp only; omega⟩)
+        by have := Finset.mem_Icc.mp hl; omega⟩)
       (fun _ _ => rfl)
 
 /-- Quadratic Hensel lift for `Y² + L * Y = N` modulo `X^(K+1)`, matching `ECIdentity.SplitFibre.rootCoeff`. -/
@@ -1240,19 +1240,19 @@ theorem quadHensel_eq {K : ℕ} {L N Y : R⟦X⟧} {r0 u0 : R}
             have hsplit1 : (∑ a ∈ Finset.range n, PowerSeries.coeff (a + 1) Y * PowerSeries.coeff (n + 1 - (a + 1)) Y) =
                 ∑ a ∈ Finset.Ico 1 (n + 1), PowerSeries.coeff a Y * PowerSeries.coeff (n + 1 - a) Y := by
               refine Finset.sum_bij (fun a _ => a + 1)
-                (fun a ha => Finset.mem_Ico.mpr ⟨by dsimp only; omega, by have := Finset.mem_range.mp ha; dsimp only; omega⟩)
-                (fun _ _ _ _ h => by dsimp only at h; omega)
+                (fun a ha => Finset.mem_Ico.mpr ⟨by omega, by have := Finset.mem_range.mp ha; omega⟩)
+                (fun _ _ _ _ h => by omega)
                 (fun a ha => ⟨a - 1, Finset.mem_range.mpr (by have := Finset.mem_Ico.mp ha; omega),
-                  by have := Finset.mem_Ico.mp ha; dsimp only; omega⟩)
+                  by have := Finset.mem_Ico.mp ha; omega⟩)
                 (fun _ _ => rfl)
             rw [Finset.sum_range_succ']
             have hsplit2 : (∑ a ∈ Finset.range (n + 1), PowerSeries.coeff (a + 1) L * PowerSeries.coeff (n + 1 - (a + 1)) Y) =
                 ∑ a ∈ Finset.Ico 1 (n + 2), PowerSeries.coeff a L * PowerSeries.coeff (n + 1 - a) Y := by
               refine Finset.sum_bij (fun a _ => a + 1)
-                (fun a ha => Finset.mem_Ico.mpr ⟨by dsimp only; omega, by have := Finset.mem_range.mp ha; dsimp only; omega⟩)
-                (fun _ _ _ _ h => by dsimp only at h; omega)
+                (fun a ha => Finset.mem_Ico.mpr ⟨by omega, by have := Finset.mem_range.mp ha; omega⟩)
+                (fun _ _ _ _ h => by omega)
                 (fun a ha => ⟨a - 1, Finset.mem_range.mpr (by have := Finset.mem_Ico.mp ha; omega),
-                  by have := Finset.mem_Ico.mp ha; dsimp only; omega⟩)
+                  by have := Finset.mem_Ico.mp ha; omega⟩)
                 (fun _ _ => rfl)
             rw [hsplit1, hsplit2, Nat.sub_self, Nat.sub_zero, hL0, hY0']
             ring
@@ -1266,10 +1266,10 @@ theorem quadHensel_eq {K : ℕ} {L N Y : R⟦X⟧} {r0 u0 : R}
               simp only [Nat.sub_self, Nat.sub_zero]
               rw [coeffOrZero_of_lt _ hlt, h0p, mul_zero, zero_mul, add_zero, add_zero]
               refine Finset.sum_bij (fun a _ => a + 1)
-                (fun a ha => Finset.mem_Ico.mpr ⟨by dsimp only; omega, by have := Finset.mem_range.mp ha; dsimp only; omega⟩)
-                (fun _ _ _ _ h => by dsimp only at h; omega)
+                (fun a ha => Finset.mem_Ico.mpr ⟨by omega, by have := Finset.mem_range.mp ha; omega⟩)
+                (fun _ _ _ _ h => by omega)
                 (fun a ha => ⟨a - 1, Finset.mem_range.mpr (by have := Finset.mem_Ico.mp ha; omega),
-                  by have := Finset.mem_Ico.mp ha; dsimp only; omega⟩)
+                  by have := Finset.mem_Ico.mp ha; omega⟩)
                 (fun a ha => by
                   have ha' := Finset.mem_range.mp ha
                   rw [coeffOrZero_of_lt _ (by omega), coeffOrZero_of_lt _ (by omega),
@@ -1281,10 +1281,10 @@ theorem quadHensel_eq {K : ℕ} {L N Y : R⟦X⟧} {r0 u0 : R}
               simp only [Nat.sub_zero]
               rw [coeffOrZero_of_lt _ hlt, h0p, mul_zero, add_zero]
               refine Finset.sum_bij (fun a _ => a + 1)
-                (fun a ha => Finset.mem_Ico.mpr ⟨by dsimp only; omega, by have := Finset.mem_range.mp ha; dsimp only; omega⟩)
-                (fun _ _ _ _ h => by dsimp only at h; omega)
+                (fun a ha => Finset.mem_Ico.mpr ⟨by omega, by have := Finset.mem_range.mp ha; omega⟩)
+                (fun _ _ _ _ h => by omega)
                 (fun a ha => ⟨a - 1, Finset.mem_range.mpr (by have := Finset.mem_Ico.mp ha; omega),
-                  by have := Finset.mem_Ico.mp ha; dsimp only; omega⟩)
+                  by have := Finset.mem_Ico.mp ha; omega⟩)
                 (fun a ha => by
                   have ha' := Finset.mem_range.mp ha
                   rw [coeffOrZero_of_lt _ (by omega), coeffOrZero_of_lt _ (by omega),

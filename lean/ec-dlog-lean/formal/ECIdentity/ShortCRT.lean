@@ -342,7 +342,7 @@ theorem scale_bounds (s : Finset ℕ) :
   unfold scale
   refine ⟨by positivity, Nat.le_pow_clog (by decide : 1 < 2) _, ?_⟩
   by_cases h : 1 < 8 * s.card
-  · have h₁ := Nat.pow_pred_clog_lt_self (by decide : 1 < 2) h
+  · have h₁ := Nat.pow_pred_clog_lt_self 2 h
     cases hv : Nat.clog 2 (8 * s.card) with
     | zero => simp
     | succ a =>

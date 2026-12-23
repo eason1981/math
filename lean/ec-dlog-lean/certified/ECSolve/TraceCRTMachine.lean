@@ -932,7 +932,6 @@ theorem scan_loop (x : Tree) (s a : Word) :
     exact scan_atom _ _ (Scan.pending_before x s [] hj)
   have he : scanning (observe (scanStore (qs x.width) a)) = false := by rw [hlast]; rfl
   have hr := loop_series (fun j => scanStore (qs j) a) x.width hg hb he
-  dsimp only at hr
   rw [hlast] at hr
   exact hr
 
@@ -1366,7 +1365,6 @@ theorem extract_runs (first : Bool) (x : Tree) (s a w : Word) :
     exact scan_step _ _ _ _ (Scan.pending_before x s [] hj)
   have he : scanning (observe (layout first (qs x.width) a w)) = false := by rw [hlast]; rfl
   have hr := loop_series (fun j => layout first (qs j) a w) x.width hg hb he
-  dsimp only at hr
   rw [hlast] at hr
   exact hstart.seq hr
 

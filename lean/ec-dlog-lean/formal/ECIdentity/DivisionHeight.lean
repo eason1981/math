@@ -466,7 +466,7 @@ theorem one (u : ℕ) : Homogeneous u (1 : Poly ι) 0 := by
   intro j v hv
   cases j with
   | zero =>
-    rw [coeff_one_zero] at hv
+    rw [Polynomial.coeff_one_zero] at hv
     have hv' := MvPolynomial.mem_support_iff.mpr hv
     rw [MvPolynomial.support_one, mem_singleton] at hv'
     simp [hv']

@@ -344,7 +344,7 @@ theorem assemble_bound_of_repDomain {ι : Type*} [Fintype ι] [DecidableEq ι]
         rw [Fin.val_succ, Schedule.factor_succ, mul_assoc, show j0 + (t.val + 1) = j0 + 1 + t.val by omega]
       rw [hshift, Schedule.factor_succ]
       have hih := ih (j0 + 1) (fun t => q t.succ) (fun t => by
-        simpa only [show j0 + 1 + t.val = j0 + (t.val + 1) by omega] using hq t.succ)
+        simpa only [show j0 + 1 + t.val = j0 + (t.val + 1) by omega, Fin.val_succ] using hq t.succ)
       set D0 : ℤ := (1 + (A : ℤ)) * (Nat.sqrt (2 * H_max) : ℤ)
       have hD0 : 0 ≤ D0 := by positivity
       have hfac_ge1 : 1 ≤ L.factor B (j0 + 1) k i := by
@@ -781,9 +781,7 @@ theorem front_sector_shell_weighted_eq {R : Type*} [CommRing R]
     · intro pz hpz _
       have hodd : Odd (asm pz 0) := (Finset.mem_filter.mp hpz).2.1
       intro heq
-      dsimp only at heq
       have h0 := congrArg (fun q => asm q 0) heq
-      dsimp only at h0
       rw [hasm_inv] at h0
       simp only [ECIdentity.Residue.reflect, Finset.mem_singleton, ↓reduceIte] at h0
       obtain ⟨r, hr⟩ := hodd
@@ -948,7 +946,6 @@ theorem off_face_sector_shell_weighted_eq {R : Type*} [CommRing R]
     (fun y => sectorTerm K ((A ^ 2 + 1 : ℕ) : ℤ) g s t z b (y 0) (y 1) (y 2))
     ?_ hcov
   intro y hnot
-  dsimp only
   unfold sectorTerm
   by_cases hind : sectorIndicator (K : ℤ) ((A ^ 2 + 1 : ℕ) : ℤ) g s (y 1) (y 2) = 0
   · rw [hind, Int.cast_zero, zero_mul, zero_mul, zero_mul]
@@ -1031,7 +1028,6 @@ theorem lemma_6_2_multi_factor_cleared {ι R : Type*} [Fintype ι] [DecidableEq 
     obtain ⟨hmem, hne⟩ := Finset.mem_filter.mp hpz
     have hc := (hcancel pz hmem).resolve_left hne
     intro heq
-    dsimp only at heq
     exact hc.2.2.1 (by rw [← hasm_inv, heq])
   · intro pz hpz
     obtain ⟨hmem, hne⟩ := Finset.mem_filter.mp hpz
@@ -1354,7 +1350,7 @@ theorem shiftedGroupPoly_eval {R : Type*} [CommRing R] {α : Type*} (dom : Finse
         ∏ r : Fin r₀,
           ((U r).eval lam) ^ (P z r + (J₀ : ℤ)).toNat * ((U' r).eval lam) ^ J₀ := by
   unfold shiftedGroupPoly shiftedPower
-  rw [Polynomial.eval_finset_sum]
+  rw [Polynomial.eval_finsetSum]
   refine Finset.sum_congr rfl fun z _ => ?_
   simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X,
     Polynomial.eval_prod]
@@ -1466,8 +1462,8 @@ theorem coeff_recoveredGroupPoly {p : ℕ} [Fact p.Prime] {e m K N : ℕ}
     (recoveredGroupPoly hfLift hlift hdeg (K := K) D' lam vals).coeff d =
       lateDivElem hfLift hlift hdeg D' ((lagrangeInterpolate lam vals).coeff d) := by
   unfold recoveredGroupPoly
-  rw [Polynomial.finset_sum_coeff]
-  simp_rw [Polynomial.coeff_monomial]
+  rw [Polynomial.finsetSum_coeff]
+  simp_rw [Polynomial.coeff_monomial_apply]
   rw [Finset.sum_ite_eq']
   simp [Finset.mem_range, Nat.lt_succ_of_le hd]
 
@@ -1478,9 +1474,9 @@ theorem natDegree_recoveredGroupPoly_le {p : ℕ} [Fact p.Prime] {e m K N : ℕ}
     (recoveredGroupPoly hfLift hlift hdeg (K := K) D' lam vals).natDegree ≤ K := by
   refine Polynomial.natDegree_le_iff_coeff_eq_zero.mpr fun n hn => ?_
   unfold recoveredGroupPoly
-  rw [Polynomial.finset_sum_coeff]
+  rw [Polynomial.finsetSum_coeff]
   refine Finset.sum_eq_zero fun d hd => ?_
-  rw [Polynomial.coeff_monomial, if_neg (by rw [Finset.mem_range] at hd; omega)]
+  rw [Polynomial.coeff_monomial_apply, if_neg (by rw [Finset.mem_range] at hd; omega)]
 
 /-- **Single-group Section 6 + Section 7 recovery theorem**:
 Given a group with cleared denominator `D_w = p^e * D'` (`¬ p ∣ D'`), shifted positive-exponent

@@ -299,7 +299,7 @@ theorem termVecNext_spec (m_x D : ℕ) (u : List ℕ)
         · by_cases hall0 : ∀ i : Fin m_x, k < i.val → v i = 0
           · left
             funext i
-            dsimp only; rw [hu'_get i]
+            rw [hu'_get i]
             by_cases h1 : i.val < k
             · rw [if_pos h1]; exact heq0 i h1
             · by_cases h2 : i.val = k
@@ -390,7 +390,7 @@ theorem termVecIter_from_spec (m_x D : ℕ) :
           classical
           rw [termPointsAfter, Finset.mem_filter]
           refine ⟨mem_terminal_of_valid m_x D hu'_sq, ?_⟩
-          simpa [listToFinZ] using hlex
+          exact hlex
         rw [hempty] at hmem
         exact Finset.notMem_empty _ hmem
     refine ⟨fun t ht => by omega, hfalse, ?_, ?_, ?_⟩
@@ -444,7 +444,7 @@ theorem termVecIter_from_spec (m_x D : ℕ) :
           rw [hi', Int.toNat_of_nonneg (hv_nn i)]
         · right; exact ⟨hv_mem, hlt⟩
       · rintro (rfl | ⟨hv_mem, hv_lex⟩)
-        · exact ⟨mem_terminal_of_valid m_x D hu'_sq, by simpa [listToFinZ] using hlex_uu'⟩
+        · exact ⟨mem_terminal_of_valid m_x D hu'_sq, hlex_uu'⟩
         · exact ⟨hv_mem, lexLt_trans hlex_uu' hv_lex⟩
     have hnotmem : listToFinZ m_x u' ∉ termPointsAfter m_x D u' := by
       classical
@@ -1479,7 +1479,6 @@ theorem shell_lift_identity_int (m_x A : ℕ) (y : Fin m_x → ℤ) :
       push_cast [z_y]
       rw [show ((A : ZMod (A ^ 2 + 1)) ^ 2 + 1) = (((A ^ 2 + 1 : ℕ) : ℤ) : ZMod (A ^ 2 + 1)) by push_cast; ring, h0, zero_mul, sub_zero]
     · intro vw₁ _ vw₂ _ hEq
-      dsimp only at hEq
       have hw_eq : vw₁.2 = vw₂.2 := (Prod.mk.inj hEq).2
       have hr_eq : (fun q => y q - B * vw₁.1 q - (A : ℤ) * vw₁.2 q) =
           (fun q => y q - B * vw₂.1 q - (A : ℤ) * vw₂.2 q) := (Prod.mk.inj hEq).1
@@ -2009,7 +2008,6 @@ theorem shortBox_pointwise_identity {spec : ShortBoxSpec} (hv : spec.Valid)
         ext q
         have h1 := bit_sum_pow_two J₁ q
         have h2 := bit_sum_pow_two J₂ q
-        dsimp only at hEq
         rw [hEq] at h1
         by_cases hq1 : q ∈ J₁ <;> by_cases hq2 : q ∈ J₂ <;> simp only [hq1, hq2, ite_true, ite_false] at h1 h2 ⊢ <;> omega
       · intro e0 he0
@@ -2057,7 +2055,6 @@ theorem shortBox_pointwise_identity {spec : ShortBoxSpec} (hv : spec.Valid)
           simp only [Finset.mem_image, J, Finset.mem_filter, Finset.mem_univ, true_and,
             Finset.mem_range]
           exact ⟨fun ⟨q, hq, hqa⟩ => ⟨hqa ▸ q.isLt, hqa ▸ hq⟩, fun ⟨ha, hbit⟩ => ⟨⟨a, ha⟩, hbit, rfl⟩⟩
-        dsimp only
         rw [hJ_eq]
         exact hsum_bits spec.m_x e0 he0_lt
       · intro J _
@@ -2096,7 +2093,7 @@ theorem shortBox_pointwise_identity {spec : ShortBoxSpec} (hv : spec.Valid)
           have hrad := initial_radius (S := Finset.univ) (X := x)
             (e := fun q => if (e0 / 2 ^ q.val) % 2 = 1 then spec.hi q else spec.lo q)
             (B := (spec.B₀ : ℤ)) (by rw [hcard_u]; exact_mod_cast hx_ball)
-            (fun q _ => by dsimp only; split_ifs; exact hv.hi_bound q; exact hv.lo_bound q)
+            (fun q _ => by split_ifs; exact hv.hi_bound q; exact hv.lo_bound q)
           simpa using hrad
         rw [hlayer_val spec.depth le_rfl _ hy0_rad, Nat.sub_self, hsgn, hsel_eq]
         ring
@@ -2300,7 +2297,6 @@ theorem shortBox_pointwise_identity {spec : ShortBoxSpec} (hv : spec.Valid)
             have hIeq : p₁.1.1 = p₂.1.1 := by
               ext q
               have hq := congrArg (fun l => l.getD q.val 0) hhead
-              dsimp only at hq
               rw [hencIJ_get, hencIJ_get] at hq
               by_cases hq1 : q ∈ p₁.1.1 <;> by_cases hq2 : q ∈ p₂.1.1
               · exact ⟨fun _ => hq2, fun _ => hq1⟩
@@ -2318,7 +2314,6 @@ theorem shortBox_pointwise_identity {spec : ShortBoxSpec} (hv : spec.Valid)
             have hJeq : p₁.1.2 = p₂.1.2 := by
               ext q
               have hq := congrArg (fun l => l.getD q.val 0) hhead
-              dsimp only at hq
               rw [hencIJ_get, hencIJ_get] at hq
               by_cases hj1 : q ∈ p₁.1.2 <;> by_cases hj2 : q ∈ p₂.1.2
               · exact ⟨fun _ => hj2, fun _ => hj1⟩
@@ -2873,7 +2868,7 @@ theorem shortBox_pointwise_identity {spec : ShortBoxSpec} (hv : spec.Valid)
       · rw [if_neg h1, if_pos h2, if_neg (by omega)]; norm_num
       · rw [if_neg h1, if_neg h2, if_pos (by omega)]; norm_num
     rw [← mul_assoc, hsgn_mul]
-    congr 1
+    refine congrArg (HMul.hMul _) ?_
     refine tsum_congr fun vw => ?_
     simp only [Nat.sub_self, List.nil_append, Nat.not_lt_zero, dite_false, Nat.sub_zero, Fin.eta]
     -- Show `sbExactProdZ` splits into `j = 0` (`= 1`), `2*r + 1` & `2*r + 2` for `r < depth`, and `2*depth + 1`!
@@ -3969,7 +3964,7 @@ theorem sbQuadMat_posDef {spec : ShortBoxSpec} (hv : spec.Valid) {Pf : ℕ} (hPf
     have hX0 : ∀ k (hk : k < spec.totalDim), X ⟨k, hk⟩ = 0 := by
       intro k
       induction k using Nat.strong_induction_on with
-      | h k ih =>
+      | ind k ih =>
         intro hk
         by_cases h1 : k < spec.s
         · exact hz0 ⟨k, h1⟩
@@ -4819,7 +4814,7 @@ theorem sbMass_le {spec : ShortBoxSpec} (hv : spec.Valid)
           simp [add_comm]
       exact h1 spec.sched
     rw [hsum_eq, Finset.mul_sum, ← Finset.prod_pow_eq_pow_sum]
-    refine Finset.prod_le_prod (fun _ _ => by positivity) fun r _ => ?_
+    refine Finset.prod_le_prod₀ (fun _ _ => by positivity) fun r _ => ?_
     rw [mul_comm (2 * spec.m_x), pow_mul (2 : ℝ)]
     exact pow_le_pow_left₀ (Nat.cast_nonneg _)
       (by exact_mod_cast (Nat.lt_size_self _).le) (2 * spec.m_x)

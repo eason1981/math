@@ -53,7 +53,7 @@ theorem two_pow_bits_sub_four_lt_q {q : ℕ} (hq : 2 ≤ q) :
   have hpos : 1 ≤ Nat.clog 2 q := Nat.clog_pos (by decide : 1 < 2) (by omega)
   have hsub : 3 + Nat.clog 2 q - 4 = Nat.clog 2 q - 1 := by omega
   rw [hsub]
-  exact Nat.pow_pred_clog_lt_self (by decide : 1 < 2) (by omega : 1 < q)
+  exact Nat.pow_pred_clog_lt_self 2 (by omega : 1 < q)
 
 theorem B_ge_two_rpow_half_sqrt {n : ℕ} (hn : 4 ≤ n) :
     (2 : ℝ) ^ (√(n : ℝ) / 2) ≤ (B n : ℝ) := by
@@ -341,7 +341,6 @@ theorem finiteOddSolveAux_correct {Q₀ : ℕ} {V : CurveInput} {m : ℕ}
     have heq : (j % addOrderOf V.P) • V.P = V.Q := by
       have hdiv := Nat.div_add_mod j (addOrderOf V.P)
       have := congrArg (· • V.P) hdiv
-      dsimp only at this
       rw [add_nsmul, mul_comm, mul_nsmul', addOrderOf_nsmul_eq_zero, smul_zero, zero_add] at this
       exact this.trans hj
     exact hmod (by rw [zero_add]; exact heq)
@@ -558,8 +557,9 @@ theorem buildSphereFamily_positions {B_pres : Presentation}
     have hadd : Pullback.matrix t_col (v + axis o) =
         Pullback.matrix t_col v + Pullback.matrix t_col (axis o) :=
       (Pullback.matrix t_col).map_add _ _
-    rw [hadd, map_add, hz1, zero_add, Columns.matrix_axis, hr, C.first_axis hz₂,
-      C.first_eq hz₂ h hl] at hz2
+    rw [hadd, map_add, hz1, zero_add] at hz2
+    erw [Columns.matrix_axis] at hz2
+    rw [hr, C.first_axis hz₂, C.first_eq hz₂ h hl] at hz2
     exact hl 1 (by decide) (by decide) (by simpa using hz2)
   · intro v
     by_contra hboth
@@ -572,10 +572,11 @@ theorem buildSphereFamily_positions {B_pres : Presentation}
     have hadd : Pullback.matrix t_col (v + 2 • axis o) =
         Pullback.matrix t_col v + 2 • Pullback.matrix t_col (axis o) := by
       have h1 := (Pullback.matrix t_col).map_add v (2 • axis o)
-      have h2 := (Pullback.matrix t_col).map_nsmul (axis o) 2
+      have h2 := (Pullback.matrix t_col).map_nsmul 2 (axis o)
       exact h1.trans (congrArg _ h2)
-    rw [hadd, map_add, map_nsmul, hz1, zero_add, Columns.matrix_axis, hr,
-      C.first_axis hz₂, C.first_eq hz₂ h hl] at hz2
+    rw [hadd, map_add, map_nsmul, hz1, zero_add] at hz2
+    erw [Columns.matrix_axis] at hz2
+    rw [hr, C.first_axis hz₂, C.first_eq hz₂ h hl] at hz2
     exact hl 2 (by decide) (by decide) hz2
 
 end Sqrt12.CurveSetupPT

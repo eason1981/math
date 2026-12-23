@@ -536,11 +536,11 @@ def scalars (ι : Type*) : Subring (Ground ι) where
 def yExp (I : Finset ι) : Exps ι := ∑ i ∈ I, Finsupp.single (.y i) 1
 
 theorem yExp_y (I : Finset ι) (j : ι) : yExp I (.y j) = if j ∈ I then 1 else 0 := by
-  simp [yExp, Finsupp.finset_sum_apply, Finsupp.single_apply]
+  simp [yExp, Finsupp.finsetSum_apply, Finsupp.single_apply]
 
 theorem yExp_other (I : Finset ι) {v : Var ι} (hv : ∀ j : ι, v ≠ .y j) :
     yExp I v = 0 := by
-  simp only [yExp, Finsupp.finset_sum_apply]
+  simp only [yExp, Finsupp.finsetSum_apply]
   exact sum_eq_zero fun j _ => Finsupp.single_eq_of_ne (hv j)
 
 def yMon (I : Finset ι) : Ground ι := MvPolynomial.monomial (yExp I) 1
@@ -585,7 +585,7 @@ theorem unique_shift (a b : scalars ι) (I J : Finset ι) {v : Exps ι}
 
 theorem yMon_ne_zero (I : Finset ι) : yMon I ≠ 0 := by
   intro h
-  have hi := congrArg (MvPolynomial.coeff (yExp I)) h
+  have hi := congrArg (fun p : Ground ι => p.coeff (yExp I)) h
   simp [yMon, MvPolynomial.coeff_monomial] at hi
 
 variable [Fintype ι]
@@ -622,7 +622,7 @@ theorem coefficient_vanish (c : Finset ι → scalars ι)
   by_contra hn
   have hc : (c I : Ground ι) ≠ 0 := fun he => hn (Subtype.ext he)
   obtain ⟨v, hv⟩ := MvPolynomial.ne_zero_iff.mp (mul_ne_zero hc (yMon_ne_zero I))
-  have ht := congrArg (MvPolynomial.coeff v) h
+  have ht := congrArg (fun p : Ground ι => p.coeff v) h
   rw [MvPolynomial.coeff_sum, MvPolynomial.coeff_zero, sum_eq_single_of_mem I (mem_univ _)] at ht
   · exact hv ht
   · intro J _ hJ

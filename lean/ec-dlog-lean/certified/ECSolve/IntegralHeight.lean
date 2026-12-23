@@ -94,7 +94,7 @@ theorem prod {ι : Type*} (s : Finset ι) {f : ι → ℂ}
   · rw [Nat.cast_pow, ← prod_const (s := s), ← prod_mul_distrib]
     exact GaussianInt.toComplex.range.prod_mem fun i hi => (hf i hi).cleared
   · rw [norm_prod, pow_mul, ← prod_const (s := s)]
-    exact prod_le_prod (fun _ _ => norm_nonneg _) fun i hi => (hf i hi).size
+    exact prod_le_prod₀ (fun _ _ => norm_nonneg _) fun i hi => (hf i hi).size
 
 theorem sum {ι : Type*} (s : Finset ι) {f : ι → ℂ}
     (hs : s.card ≤ 2^C) (hf : ∀ i ∈ s, Height d B (f i)) :

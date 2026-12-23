@@ -262,12 +262,12 @@ theorem Bounded.summable {Q : Energy n} (h : Bounded Q) (x : VectorR n) :
 theorem Bounded.sum_primal {Q : Energy n} (h : Bounded Q) (x f : VectorR n) :
     Summable (primal Q x f) := by
   apply Summable.of_norm
-  simpa only [primal, norm_wave, weight] using h.summable x
+  have hs := h.summable x; unfold weight at hs; simpa only [primal, norm_wave] using hs
 
 theorem Bounded.sum_dual {D : Energy n} (h : Bounded D) (x f : VectorR n) :
     Summable (dual D x f) := by
   apply Summable.of_norm
-  simpa only [dual, norm_wave, weight, sub_eq_add_neg] using h.summable (-f)
+  have hs := h.summable (-f); unfold weight at hs; simpa only [dual, norm_wave, sub_eq_add_neg] using hs
 
 /-- Energy split at one Gram-Schmidt coordinate. -/
 def extend (s : ℝ) (ρ : VectorR n) (Q : Energy n) : Energy (n+1) :=
@@ -520,7 +520,6 @@ theorem Reciprocal.dual_head (h : Reciprocal v w) :
     change ⟪v 0, v i.succ⟫ / ‖v 0‖^2 = (‖v 0‖^2)⁻¹ * ⟪v i.succ, v 0⟫
     rw [div_eq_inv_mul, real_inner_comm]
   have expansion := congrArg (fun u : E => (‖v 0‖^2)⁻¹ • u) (h.expansion 0)
-  dsimp only at expansion
   rw [combine_head, smul_add, smul_smul,
     show evals v (v 0) 0 = ‖v 0‖^2 from real_inner_self_eq_norm_sq _, inv_mul_cancel₀ hne,
     one_smul, ← combine_smul, ← hρ] at expansion
@@ -686,7 +685,7 @@ theorem poisson_one {R : VectorR n} (hR : ∀ i, 0 < R i) (a b : VectorR n)
   let x := fun _ : VectorZ n => -b
   have h := diagonal_pair hR
   have hq : Summable (fun u => mass (q u)) := by
-    simpa only [weight, q, sub_eq_add_neg] using h.input.summable (-a)
+    have hs := h.input.summable (-a); unfold weight at hs; simpa only [q, sub_eq_add_neg] using hs
   obtain ⟨hl, hr, he⟩ := h.families hq r x t
   have el : lhs (shortAxis R) q r x t = bilinear R a b A f g c := by
     funext p
@@ -1551,7 +1550,7 @@ theorem split_factor (hu : LinearIndependent ℝ (Sum.elim v u))
   rw [split_size] at hb
   apply hb.trans
   apply mul_le_mul_of_nonneg_left _ (by positivity)
-  simpa only [List.length_append, lengths_size] using hc
+  simpa only [afterSplit, List.length_append, lengths_size] using hc
 
 end Truncation
 
@@ -1856,7 +1855,7 @@ theorem amplification {R : VectorR n} {A : Fin n → Fin n → ℝ} {D W : ℝ}
   have hdet : (∏ i, R i) ≤ W^n := by
     calc
       _ ≤ ∏ _i : Fin n, W :=
-        Finset.prod_le_prod (fun i _ => (hR i).le) (fun i _ => (hr i).trans hmax)
+        Finset.prod_le_prod₀ (fun i _ => (hR i).le) (fun i _ => (hr i).trans hmax)
       _ = _ := by simp
   have hvol : 1 ≤ W^k * volume v := by
     refine grid_volume hR A hv (prefix_in_grid same) hpos.le ?_

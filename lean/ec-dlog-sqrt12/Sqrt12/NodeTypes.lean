@@ -372,8 +372,8 @@ theorem BaseTermData.natDegree_toPolyZ_le (b : BaseTermData) :
 theorem BaseTermData.coeff_toPolyZ (b : BaseTermData) (k : ℕ) :
     b.toPolyZ.coeff k = if k < b.poly.length then ((b.poly.getD k 0 : ℕ) : ℤ) else 0 := by
   unfold BaseTermData.toPolyZ
-  rw [Polynomial.finset_sum_coeff]
-  simp_rw [Polynomial.coeff_monomial]
+  rw [Polynomial.finsetSum_coeff]
+  simp_rw [Polynomial.coeff_monomial_apply]
   rw [Finset.sum_ite_eq']
   simp [Finset.mem_range]
 
@@ -636,6 +636,7 @@ private theorem shortBoxW_five_steps_of_le_44_5 {W : ℕ} (hW : W ≤ 44 ^ 5) :
   have step_bound : ∀ (w B q : ℕ), w ≤ B → B ≤ q ^ 5 → shortBoxW w 1 ≤ max (40 * q ^ 3) shortBoxThresh := by
     intro w B q hw hB
     simp only [shortBoxW]
+    show (if shortBoxThresh < w then shortBoxNextW w else w) ≤ max (40 * q ^ 3) shortBoxThresh
     split_ifs with hgt
     · apply le_max_of_le_left
       unfold shortBoxNextW
@@ -1227,7 +1228,7 @@ private lemma abs_list_prod_weights {inp : NodeInput} (hV : inp.Valid)
 theorem nodeTargetPoly_coeff_bound {inp : NodeInput} (hV : inp.Valid) (k : ℕ) :
     |(nodeTargetPoly inp).coeff k| ≤ (inp.coeffBound : ℤ) := by
   unfold nodeTargetPoly
-  rw [Polynomial.finset_sum_coeff]
+  rw [Polynomial.finsetSum_coeff]
   refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
   have hterm : ∀ z ∈ targetBox inp.dim inp.boundC,
       |(nodeSummandPoly inp z).coeff k| ≤
@@ -1317,8 +1318,8 @@ theorem polyRedMod_mem_lt {M₀ : ℕ} (hM : 0 < M₀) (fRem : List ℕ) (coeffs
 private lemma listToPolyZMod_coeff (M₀ : ℕ) (cs : List ℕ) (k : ℕ) :
     (listToPolyZMod M₀ cs).coeff k = if k < cs.length then ((cs.getD k 0 : ℕ) : ZMod M₀) else 0 := by
   unfold listToPolyZMod
-  rw [Polynomial.finset_sum_coeff]
-  simp_rw [Polynomial.coeff_monomial]
+  rw [Polynomial.finsetSum_coeff]
+  simp_rw [Polynomial.coeff_monomial_apply]
   rw [Finset.sum_ite_eq']
   simp [Finset.mem_range]
 
@@ -1454,10 +1455,10 @@ theorem polyRedMod_spec {M₀ : ℕ} (hM : 0 < M₀) {fRem : List ℕ} (hm : 1 �
       rw [Polynomial.coeff_add, Polynomial.coeff_C]
       cases k with
       | zero =>
-        simp [Polynomial.finset_sum_coeff, Polynomial.coeff_monomial, Finset.sum_ite_eq']
+        simp [Polynomial.finsetSum_coeff, Finsupp.single_apply, Finset.sum_ite_eq']
       | succ k' =>
-        rw [Polynomial.coeff_X_mul, Polynomial.finset_sum_coeff, Polynomial.finset_sum_coeff]
-        simp only [Polynomial.coeff_monomial, Finset.sum_ite_eq', Finset.mem_range,
+        rw [Polynomial.coeff_X_mul, Polynomial.finsetSum_coeff, Polynomial.finsetSum_coeff]
+        simp only [Polynomial.coeff_monomial_apply, Finset.sum_ite_eq', Finset.mem_range,
           List.length_cons, Nat.add_lt_add_iff_right, Nat.succ_ne_zero, ↓reduceIte,
           add_zero, List.getD_cons_succ]
   have h := (hfold coeffs.reverse).2
@@ -1492,8 +1493,8 @@ theorem nodeTargetRem_spec {inp : NodeInput} (hV : inp.Valid) :
       nodeTargetPoly inp := by
     ext k
     unfold listToPolyZ
-    rw [Polynomial.finset_sum_coeff]
-    simp only [Polynomial.coeff_monomial, Finset.sum_ite_eq', Finset.mem_range, List.length_ofFn]
+    rw [Polynomial.finsetSum_coeff]
+    simp only [Polynomial.coeff_monomial_apply, Finset.sum_ite_eq', Finset.mem_range, List.length_ofFn]
     by_cases hk : k < inp.degBound + 1
     · rw [if_pos hk, List.getD_eq_getElem _ _ (by simp [hk]), List.getElem_ofFn]
     · rw [if_neg hk]

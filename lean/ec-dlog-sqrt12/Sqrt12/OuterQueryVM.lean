@@ -1379,7 +1379,7 @@ private lemma sigmaBody_runs (q : QueryInput) (εIdx j k : ℕ)
     have hp_po' : (((encode (((X_query q, εIdx), (j, k + 1)), c1)).width : ℝ) + 2) ^ k_po ≤ overhead qCpoly n := by
       simpa [Nat.cast_pow, Nat.cast_add, Nat.cast_ofNat] using hp_po
     apply qS_sub_le
-    repeat' apply hmax_r
+    repeat' (with_reducible apply hmax_r)
     all_goals
       repeat' rw [List.length_append]
       repeat' rw [Tree.bits_length]
@@ -2313,7 +2313,7 @@ theorem queryProg_spec :
         have h3' : (L : ℝ) * (2 * ((encode (mkZeroRow ctx)).width : ℝ) + 1) + 1 ≤ overhead (qCpoly + 1430) n * scan n := by
           simpa [Nat.cast_add, Nat.cast_mul, Nat.cast_one, Nat.cast_ofNat] using h3
         apply hS0
-        repeat' apply hmax_r
+        repeat' (with_reducible apply hmax_r)
         all_goals
           try dsimp only [brRest]
           repeat' rw [List.length_append]

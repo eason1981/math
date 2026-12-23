@@ -368,7 +368,7 @@ lemma bpAxisSmall_map (rd : RingData ι R) (k : ℕ) :
 lemma bpAxisNat_map (rd : RingData ι R) (k : ℕ) :
     (bpAxisNat rd k).map φ = bpAxisNat (rd.map φ) k := by
   induction k using Nat.strong_induction_on with
-  | h k ih =>
+  | ind k ih =>
     unfold bpAxisNat
     split_ifs with h4
     · exact bpAxisSmall_map φ rd k
@@ -398,7 +398,7 @@ lemma bpSignedRowBase_map (rd : RingData ι R) (i : ι) (pos : Bool) (k : ℤ) :
 lemma bpRow_map (rd : RingData ι R) (i : ι) (pos : Bool) (k : ℤ) :
     (bpRow rd i pos k).map φ = bpRow (rd.map φ) i pos k := by
   induction hn : k.natAbs using Nat.strong_induction_on generalizing k with
-  | h n ih =>
+  | ind n ih =>
     unfold bpRow
     by_cases h2 : k.natAbs ≤ 2
     · rw [dif_pos h2, dif_pos h2]; exact bpSignedRowBase_map φ rd i pos k
@@ -422,7 +422,7 @@ lemma bpBlock_map [DecidableEq ι] (rd : RingData ι R) (o : ι) (nz : (ι → �
     (l : List (ι × Bool)) (k : ℤ) :
     (bpBlock rd o nz l k).map φ = bpBlock (rd.map φ) o nz l k := by
   induction hn : l.length using Nat.strong_induction_on generalizing l k with
-  | h n ih =>
+  | ind n ih =>
     match l with
     | [] => simp [bpBlock, bpAxis_map]
     | [(i, p)] => simp [bpBlock, bpRow_map]
@@ -570,7 +570,7 @@ private lemma bpAxisNat_valid (k : ℕ) :
     ValidPair T.vars (Family.Data.dst ι K) (cap k) (T.frame.W ((k : ℤ) • T.frame.e))
       (bpAxisNat (familyRingData T) k) := by
   induction k using Nat.strong_induction_on with
-  | h k ih =>
+  | ind k ih =>
     unfold bpAxisNat
     split_ifs with h4
     · exact (bpAxisSmall_valid h4).mono cap_zero
@@ -688,7 +688,7 @@ private lemma bpRow_valid {i : ι} (hi : i ≠ T.o) (pos : Bool) (k : ℤ) :
       (T.frame.W ((if pos then (1 : ℤ) else -1) • axis i + k • T.frame.e))
       (bpRow (familyRingData T) i pos k) := by
   induction hn : k.natAbs using Nat.strong_induction_on generalizing k with
-  | h n ih =>
+  | ind n ih =>
     unfold bpRow
     by_cases h2 : k.natAbs ≤ 2
     · rw [dif_pos h2]
@@ -807,7 +807,7 @@ private lemma bpBlock_valid (nz : (ι → ℤ) → Bool)
       (T.frame.W (signedVec T.o l k))
       (bpBlock (familyRingData T) T.o nz l k) := by
   induction hn : l.length using Nat.strong_induction_on generalizing l k with
-  | h n ih =>
+  | ind n ih =>
     match l with
     | [] =>
       rw [← hn]

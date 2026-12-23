@@ -257,7 +257,6 @@ theorem adjacent (hA : HKZRows r A) (hs : SizeReduced r A) (hi : i+1 < r) :
     intro j hj hn
     rw [Finset.mem_Ico] at hj
     simp only [Finset.mem_insert,Finset.mem_singleton] at hn
-    dsimp only
     rw [hA.lower (i+1) j (by omega) hj.2]
     norm_num)
   rw [← hsum,Finset.sum_pair (by omega : i ≠ i+1)] at hl
@@ -314,7 +313,7 @@ lemma diagonal_upper (hA : HKZRows r A) (hs : SizeReduced r A) (hB : 1 ≤ B)
   calc
     _ ≤ f ⟨i,hi⟩ := le_mul_of_one_le_left (sq_nonneg _) hi'
     _ = ∏ j ∈ ({⟨i,hi⟩}:Finset (Fin r)), f j := (Finset.prod_singleton _ _).symm
-    _ ≤ ∏ j, f j := Finset.prod_le_prod_of_subset_of_one_le (Finset.subset_univ _)
+    _ ≤ ∏ j, f j := Finset.prod_le_prod_of_subset_of_one_le₀ (Finset.subset_univ _)
       (fun j _ => zero_le_one.trans (hm j)) (fun j _ _ => hm j)
     _ = (rows A r * (rows A r)ᵀ).det * spread r B ^ r := by
       rw [gram_prod hA]

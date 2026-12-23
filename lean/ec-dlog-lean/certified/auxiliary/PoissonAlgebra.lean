@@ -143,7 +143,7 @@ theorem after_mul_upper {z : ℂ} (hz : z ≠ 0) (t : ι → ℂ) (W : Matrix ι
   rw [after, period, upper, reflected, fromBlocks_multiply, fromBlocks_inj]
   simp only [Matrix.mul_zero, Matrix.mul_one, add_zero]
   refine ⟨?_, ?_, ?_, ?_⟩ <;> ext i j <;>
-    simp [mul_apply, schur] <;> field_simp <;> ring
+    simp [Matrix.mul_apply, schur] <;> field_simp <;> ring
 
 
 /-- Select the first row of M and all other rows of N. -/
@@ -154,14 +154,14 @@ lemma upper_mul (z : ℂ) (t : ι → ℂ) (W : Matrix ι ι ℂ)
     (N : Matrix (Axis ι) (Axis ι) ℂ) :
     upper z t * N = splice (period z t W * N) N := by
   ext i j
-  cases i <;> simp [upper, period, splice, mul_apply, Fintype.sum_sum_type, one_apply]
+  cases i <;> simp [upper, period, splice, Matrix.mul_apply, Fintype.sum_sum_type, Matrix.one_apply]
 
 omit [DecidableEq ι] in
 lemma reflected_mul (z : ℂ) (t : ι → ℂ) (W : Matrix ι ι ℂ)
     (N : Matrix (Axis ι) (Axis ι) ℂ) :
     reflected t W * N = splice (-N) (period z t W * N) := by
   ext i j
-  cases i <;> simp [reflected, period, splice, mul_apply, Fintype.sum_sum_type]
+  cases i <;> simp [reflected, period, splice, Matrix.mul_apply, Fintype.sum_sum_type]
 
 /-- The new numerator and denominator are obtained by a signed
 interchange of their first rows. The determinant multiplier is z. -/
@@ -234,7 +234,7 @@ def skew (M N : Matrix ι ι ℂ) := Nᴴ * M - Mᴴ * N
 theorem skew_poisson (M N : Matrix (Axis ι) (Axis ι) ℂ) :
     skew (splice (-N) M) (splice M N) = skew M N := by
   ext i j
-  simp [skew, splice, mul_apply, Fintype.sum_sum_type]
+  simp [skew, splice, Matrix.mul_apply, Fintype.sum_sum_type]
   ring
 
 theorem skew_shift (M N H : Matrix ι ι ℂ) (hh : Hᴴ = H) :

@@ -181,7 +181,7 @@ theorem pivotColSum_toComplex {s : ℕ} (A Ainv : Matrix (Fin s) (Fin s) ℚ) (d
           (natToBits s idx.val) (natToBits s pIdx.val)) := by
     apply Complex.ext <;> simp [toComplex, pivotColSum, Prod.fst_sum, Prod.snd_sum]
   rw [hsum]
-  exact Fintype.sum_equiv (bitsEquivFin s).symm _ _ fun idx => by simp [bitsEquivFin]
+  exact Fintype.sum_equiv (bitsEquivFin s).symm _ _ fun idx => rfl
 
 theorem pivotColSum_norm_le {s : ℕ}
     {A : Matrix (Fin s) (Fin s) ℚ} (hA : (A.map (Rat.cast : ℚ → ℝ)).PosDef)

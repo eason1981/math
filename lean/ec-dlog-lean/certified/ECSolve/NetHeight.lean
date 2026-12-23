@@ -101,7 +101,7 @@ theorem small {k : ℤ} (h0 : 0 ≤ k) (h4 : k ≤ 4) :
 include H in
 theorem axis_pos (k : ℤ) (hk : 0 ≤ k) : Cost V σ F k.natAbs (k • F.e) := by
   induction hn : k.natAbs using Nat.strong_induction_on generalizing k with
-  | h n ih =>
+  | ind n ih =>
     by_cases h4 : k ≤ 4
     · exact (H.small hk h4).mono cap_zero
     let i := k/2+1

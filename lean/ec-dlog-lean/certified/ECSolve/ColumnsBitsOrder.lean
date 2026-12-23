@@ -60,8 +60,7 @@ theorem indices_get (i : Col d) :
   cases i with
   | inl i =>
     unfold indices
-    rw [List.getElem_append_left (by simp [slot]), List.getElem_map, List.getElem_finRange]
-    rfl
+    rw [List.getElem_append_left (by simp [slot])]; simpa [List.getElem_map, List.getElem_finRange, slot]
   | inr i =>
     unfold indices
     rw [List.getElem_append_right (by simp [slot]), List.getElem_map, List.getElem_finRange]

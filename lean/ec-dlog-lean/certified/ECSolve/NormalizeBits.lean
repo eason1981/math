@@ -47,8 +47,10 @@ theorem add_code (p q : V.Point) :
       rw [if_neg (Point.some_ne_zero k)]
       simp only [xCoord,yCoord]
       by_cases he : x = u ∧ y = V.negY u v
-      · rw [if_pos he,Point.add_of_Y_eq he.1 he.2,encode_zero]
-      · rw [if_neg he,Point.add_some he,encode_finite]
+      · rw [Point.add_of_Y_eq he.1 he.2, encode_zero]
+        simp [he]
+      · rw [Point.add_some he, encode_finite]
+        simp only [he, and_false, if_false]
 
 end Formulas
 

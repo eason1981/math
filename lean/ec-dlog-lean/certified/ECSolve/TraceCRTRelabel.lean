@@ -178,6 +178,7 @@ def tapeTime (p a k n : ℕ) :=
 
 theorem tapeTime_rate (p a k : ℕ) :
     ScaleRate (tapeTime p a k) (2 * max 1 (k : ℝ)) := by
+  show ScaleRate (fun n => 3 * scaledTime p a k n * (2 * n^p + scaledTime p a k n + 3)) (2 * max 1 (k : ℝ))
   have h := scaledTime_rate p a k
   have hw := (ScaleRate.const 2 (by decide)).mul (ScaleRate.linear.pow p)
   have ht := ((ScaleRate.const 3 (by decide)).mul h).mul

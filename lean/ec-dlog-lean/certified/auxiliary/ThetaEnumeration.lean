@@ -244,14 +244,14 @@ theorem Region.integral_tail (h : Region T q t u P) {K : Finset (ι → ℤ)}
   have hm : volume S < ⊤ := by simp [hv]
   have hg (y : ι → ℤ) (_ : y ∈ K) : Integrable (site T q t u y) μ :=
     (continuous_site (h.form y)).integrableOn_Icc
-  have hi : Integrable g μ := integrable_finset_sum K hg
+  have hi : Integrable g μ := integrable_finsetSum K hg
   have hd : Integrable (f-g) μ := by
     have hc : Integrable (fun _ => (2:ℝ)^(-(P:ℝ))) μ :=
       integrableOn_const (μ:=volume) (s:=S) hm.ne
     exact hc.mono' ((h.measurable μ).sub hi.aestronglyMeasurable)
       ((ae_restrict_mem measurableSet_Icc).mono ht)
   have he : Integrable f μ := by simpa only [sub_add_cancel] using hd.add hi
-  rw [regionIntegral,← integral_finset_sum K hg,← integral_sub' he hi]
+  rw [regionIntegral,← integral_finsetSum K hg,← integral_sub' he hi]
   have ht' (x : α → ℝ) (hx : x ∈ S) : ‖(f-g) x‖ ≤ (2:ℝ)^(-(P:ℝ)) := ht x hx
   simpa only [Measure.real,hv,ENNReal.toReal_one,mul_one] using
     norm_setIntegral_le_of_norm_le_const hm ht'

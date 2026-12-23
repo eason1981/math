@@ -811,14 +811,14 @@ theorem Bounded.support_le (hp : Bounded R m p) {e : ι →₀ ℕ} (he : e ∈ 
 
 omit [Fintype ι] [CharZero K] in
 theorem Bounded.change_ring {S : Subring K} (hp : Bounded R m p)
-    (h : ∀ e, coeff e p ∈ S) : Bounded S m p := by
+    (h : ∀ e, p.coeff e ∈ S) : Bounded S m p := by
   rw [p.as_sum]
   exact .sum _ _ fun e he => .mono _ _ (hp.support_le he) (h e)
 
 /-- The denominator need only clear actual polynomial coefficients.
 Mixed terms can combine entries of the symmetric matrix. -/
 theorem denominator_of_coeff (R : Subring K) (hs : ∀ i j, A i j = A j i) (d N : ℕ)
-    (h : ∀ e, (d:K) * coeff e (quadratic A b c) ∈ R) :
+    (h : ∀ e, (d:K) * (quadratic A b c).coeff e ∈ R) :
     (denominator (Fintype.card ι) d N : K) * integrateTaylor A b c hs N ∈ R := by
   apply denominator_integrateTaylor A b c R hs d N
   have hb := bounded_scaled_quadratic A b c (R := ⊤) (d:K)
@@ -829,7 +829,7 @@ theorem denominator_of_coeff (R : Subring K) (hs : ∀ i j, A i j = A j i) (d N 
 /-- Gaussian-integer specialization of the denominator formula. -/
 theorem gaussian_denominator (Q : Matrix ι ι ℂ) (u : ι → ℂ) (r : ℂ)
     (hs : ∀ i j, Q i j = Q j i) (d N : ℕ)
-    (h : ∀ e, (d:ℂ) * coeff e (quadratic Q u r) ∈ GaussianInt.toComplex.range) :
+    (h : ∀ e, (d:ℂ) * (quadratic Q u r).coeff e ∈ GaussianInt.toComplex.range) :
     ∃ a b : ℤ, (denominator (Fintype.card ι) d N : ℂ) * integrateTaylor Q u r hs N =
       (a:ℂ) + (b:ℂ) * Complex.I := by
   obtain ⟨z, hz⟩ := denominator_of_coeff Q u r GaussianInt.toComplex.range hs d N h
@@ -1181,7 +1181,7 @@ theorem cube_rename {κ : Type*} [Fintype κ] (e : ι ≃ κ) (p : MvPolynomial 
     symm
     apply Fintype.prod_equiv e
     intro i
-    rw [Finsupp.mapDomain_apply e.injective]
+    rw [Finsupp.mapDomain_apply_of_injective e.injective]
   | add p q hp hq => rw [map_add, map_add, hp, hq, map_add]
 
 omit [CharZero K] [Fintype ι] in
@@ -1751,7 +1751,7 @@ intermediate sum of path products is needed. -/
 theorem recover_of_total (Q : Matrix ι ι ℂ) (u : ι → ℂ) (c : ℂ)
     (hs : ∀ i j, Q i j = Q j i) (N d h k : ℕ)
     (hk : k = bits (Fintype.card ι) h (denominator (Fintype.card ι) d N))
-    (hcoeff : ∀ e, (d:ℂ) * coeff e (quadratic Q u c) ∈ GaussianInt.toComplex.range)
+    (hcoeff : ∀ e, (d:ℂ) * (quadratic Q u c).coeff e ∈ GaussianInt.toComplex.range)
     (hi : ‖integrateTaylor Q u c hs N‖ ≤ 2)
     (M : Transfer ι (Slots ι N) ℂ) (V : State ι → Slots ι N → ℂ)
     (ht : pathTotal N M V = ((2:ℂ)^h)^(Fintype.card ι+1) * integrateTaylor Q u c hs N)
@@ -1988,11 +1988,11 @@ theorem residueVector_spec (k : ℕ) (M : Transfer ι κ GaussianQ)
 omit [Fintype ι] [DecidableEq ι] in
 /-- Existence of a common polynomial denominator for Gaussian rational data. -/
 theorem polynomial_denominator (p : MvPolynomial ι GaussianQ) :
-    ∃ d : ℕ, 0 < d ∧ ∀ e, (d:ℂ) * coeff e (MvPolynomial.map embed p) ∈
+    ∃ d : ℕ, 0 < d ∧ ∀ e, (d:ℂ) * (MvPolynomial.map embed p).coeff e ∈
       GaussianInt.toComplex.range := by
   classical
-  have he (e : ι →₀ ℕ) : ∃ d : ℕ, 0 < d ∧ (d:ℂ) * embed (coeff e p) ∈
-      GaussianInt.toComplex.range := (coeff e p).property
+  have he (e : ι →₀ ℕ) : ∃ d : ℕ, 0 < d ∧ (d:ℂ) * embed (p.coeff e) ∈
+      GaussianInt.toComplex.range := (p.coeff e).property
   choose d hd hmem using he
   refine ⟨∏ e ∈ p.support, d e, Finset.prod_pos fun i _ => hd i,?_⟩
   intro e
@@ -2014,7 +2014,7 @@ variable (Q : Matrix ι ι GaussianQ) (u : ι → GaussianQ) (c : GaussianQ)
 omit [DecidableEq ι] in
 theorem denominator_exists :
     ∃ d : ℕ, 0 < d ∧ ∀ e, (d:ℂ) *
-      coeff e (quadratic (Q.map embed) (embed ∘ u) (embed c)) ∈
+      (quadratic (Q.map embed) (embed ∘ u) (embed c)).coeff e ∈
         GaussianInt.toComplex.range := by
   have h := polynomial_denominator (quadratic Q u c)
   simpa only [quadratic, lin, map_add, map_sum, map_mul, MvPolynomial.map_X,
@@ -2034,7 +2034,7 @@ most two, the local data determine a sparse modular transfer and a unique
 centered representative. Dividing it by the total scale gives the integral. -/
 theorem recover (N d : ℕ) (hd : 0 < d)
     (hcoeff : ∀ e, (d:ℂ) *
-      coeff e (quadratic (Q.map embed) (embed ∘ u) (embed c)) ∈
+      (quadratic (Q.map embed) (embed ∘ u) (embed c)).coeff e ∈
         GaussianInt.toComplex.range)
     (hi : ‖integrateTaylor (Q.map embed) (embed ∘ u) (embed c)
         (map_symmetric embed Q hs) N‖ ≤ 2) :
@@ -2188,7 +2188,7 @@ theorem certified_cube (Q : Matrix ι ι GaussianQ) (u : ι → GaussianQ) (c : 
       let v := atReal (quadratic (Q.map embed) (embed ∘ u) (embed c)) x
       v.re ≤ 0 ∧ ‖v‖ ≤ 80000 * (P:ℝ)) :
     let p := quadratic (Q.map embed) (embed ∘ u) (embed c)
-    ∃ d : ℕ, 0 < d ∧ (∀ e, (d:ℂ) * coeff e p ∈ GaussianInt.toComplex.range) ∧
+    ∃ d : ℕ, 0 < d ∧ (∀ e, (d:ℂ) * p.coeff e ∈ GaussianInt.toComplex.range) ∧
       let s := Fintype.card ι
       let M := edges Q u c hs N
       let V := vertexVector Q u c N
@@ -2241,7 +2241,7 @@ decreasing_by all_goals omega
 theorem Local.blockData_eq {M : Transfer ι κ R} (hm : Local M) (a : ℕ) (F G : State ι) :
     (blockData M a F G).1 = (M^a) F G := by
   induction a using Nat.strong_induction_on generalizing F G with
-  | h a ih =>
+  | ind a ih =>
     rw [blockData]
     split
     · rename_i ha
@@ -2278,7 +2278,7 @@ theorem blockData_calls (M : Transfer ι κ R) (a : ℕ) (F G : State ι)
     (he : extendsFace F G) (hd : dim G + a = dim F) :
     (blockData M a F G).2 ≤ 2^(6*a) := by
   induction a using Nat.strong_induction_on generalizing F G with
-  | h a ih =>
+  | ind a ih =>
     rw [blockData]
     split
     · exact one_le_pow₀ (by decide)

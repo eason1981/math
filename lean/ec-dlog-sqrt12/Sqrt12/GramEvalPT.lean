@@ -500,11 +500,11 @@ theorem scale_qInv_map_cast {s : ℕ} {A : Matrix (Fin s) (Fin s) ℚ}
 theorem posDef_inv_of_posDef {s : ℕ} {B : Matrix (Fin s) (Fin s) ℝ} (hB : B.PosDef) :
     B⁻¹.PosDef := by
   have hdet : IsUnit B.det := isUnit_iff_ne_zero.mpr hB.det_pos.ne'
-  have hsym : B.transpose = B := by simpa [Matrix.conjTranspose] using hB.isHermitian.eq
+  have hsym : B.transpose = B := by simpa [Matrix.conjTranspose_eq_transpose_of_trivial] using hB.isHermitian.eq
   have hinv_sym : B⁻¹.transpose = B⁻¹ := by rw [Matrix.transpose_nonsing_inv, hsym]
   have hB2 := (Matrix.posDef_iff_dotProduct_mulVec.mp hB).2
   rw [Matrix.posDef_iff_dotProduct_mulVec]
-  refine ⟨by simpa [Matrix.IsHermitian, Matrix.conjTranspose] using hinv_sym, fun x hx => ?_⟩
+  refine ⟨by simpa [Matrix.IsHermitian, Matrix.conjTranspose_eq_transpose_of_trivial] using hinv_sym, fun x hx => ?_⟩
   let y := B⁻¹ *ᵥ x
   have hy_ne : y ≠ 0 := by
     intro hy0
@@ -533,10 +533,10 @@ theorem gramG_posDef {s : ℕ} {B Binv : Matrix (Fin s) (Fin s) ℚ}
   have hBinv2 := (Matrix.posDef_iff_dotProduct_mulVec.mp hBinv_pd).2
   have hBsym : ∀ i j : Fin s, B j i = B i j := fun i j => by
     have := congrFun (congrFun hB.isHermitian.eq i) j
-    exact Rat.cast_inj.mp (by simpa [Matrix.conjTranspose, Matrix.map_apply] using this)
+    exact Rat.cast_inj.mp (by simpa [Matrix.conjTranspose, Matrix.map_apply] using this : ((B j i : ℚ) : ℝ) = (B i j : ℚ))
   have hBisym : ∀ i j : Fin s, Binv j i = Binv i j := fun i j => by
     have := congrFun (congrFun hBinv_pd.isHermitian.eq i) j
-    exact Rat.cast_inj.mp (by simpa [Matrix.conjTranspose, Matrix.map_apply] using this)
+    exact Rat.cast_inj.mp (by simpa [Matrix.conjTranspose, Matrix.map_apply] using this : ((Binv j i : ℚ) : ℝ) = (Binv i j : ℚ))
   rw [Matrix.posDef_iff_dotProduct_mulVec]
   refine ⟨?_, ?_⟩
   · ext i j
@@ -894,7 +894,7 @@ theorem levelPhase_child_expand {s : ℕ}
     rw [hq_exp, hlin_exp, hcomb]; ring
   rw [h1]
   have h2 := ECIdentity.Gram.child_phase (fun i j => ((4 ^ k : ℕ) : ℚ) * C_sym i j)
-    (fun i j => by dsimp only; rw [hCsym i j]) Finset.univ (fun i => (x i : ℚ))
+    (fun i j => by rw [hCsym i j]) Finset.univ (fun i => (x i : ℚ))
     (fun i => if ε i then 1 else 0)
     (fun i => ((2 ^ (k + 1) : ℕ) : ℚ) * (∑ j : Fin s, C_sym i j * (d j : ℚ)) + ((2 ^ k : ℕ) : ℚ) * b i)
     (quadPhaseQ C_sym b c d)
@@ -939,10 +939,10 @@ theorem tsum_gaussian_norm_le {s : ℕ} {μ : ℝ} (hμ : 0 < μ)
           exact Finset.prod_univ_sum (t := T)
             (f := fun i k => Real.exp (-Real.pi * μ * ((k : ℝ) - a i) ^ 2))
       _ ≤ ∏ i : Fin s, ∑' k : ℤ, Real.exp (-Real.pi * μ * ((k : ℝ) - a i) ^ 2) :=
-          Finset.prod_le_prod (fun _ _ => Finset.sum_nonneg fun _ _ => (Real.exp_pos _).le) fun i _ =>
+          Finset.prod_le_prod₀ (fun _ _ => Finset.sum_nonneg fun _ _ => (Real.exp_pos _).le) fun i _ =>
             (h1d i).1.sum_le_tsum (T i) (fun _ _ => (Real.exp_pos _).le)
       _ ≤ ∏ _i : Fin s, (2 + 1 / √μ) :=
-          Finset.prod_le_prod (fun _ _ => tsum_nonneg fun _ => (Real.exp_pos _).le) fun i _ => (h1d i).2
+          Finset.prod_le_prod₀ (fun _ _ => tsum_nonneg fun _ => (Real.exp_pos _).le) fun i _ => (h1d i).2
       _ = (2 + 1 / √μ) ^ s := by rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
   have hmaj_sum : Summable maj :=
     summable_of_sum_le (fun _ => Finset.prod_nonneg fun _ _ => (Real.exp_pos _).le) hmaj_fin
@@ -1031,18 +1031,20 @@ theorem childSum_mul_conj_eq_avg_poisson {s : ℕ}
       (levelPhase C_sym b c k d) ε = ∑' x : Fin s → ℤ, termE x := by
     unfold childSum quadGaussSum termE
     refine tsum_congr fun x => ?_
-    congr 2; congr 1; congr 1
+    refine congrArg₂ (fun (p : ℝ) (q : ℂ) => (Real.exp p : ℂ) * q) ?_ rfl
+    refine congrArg (fun q : ℝ => -Real.pi * q) ?_
     dsimp only
-    congr 1; funext i
+    refine congrArg (matQuad AkR) (funext fun i => ?_)
     simp only [aε, childShift, Rat.cast_div, Rat.cast_sub]
     split_ifs <;> push_cast <;> ring
   have hchildH_eq : childSum (matQuad AkR) (fun i => (levelShift a k d i : ℝ))
       (levelPhase C_sym b c k d) η = ∑' y : Fin s → ℤ, termH y := by
     unfold childSum quadGaussSum termH
     refine tsum_congr fun y => ?_
-    congr 2; congr 1; congr 1
+    refine congrArg₂ (fun (p : ℝ) (q : ℂ) => (Real.exp p : ℂ) * q) ?_ rfl
+    refine congrArg (fun q : ℝ => -Real.pi * q) ?_
     dsimp only
-    congr 1; funext i
+    refine congrArg (matQuad AkR) (funext fun i => ?_)
     simp only [aη, childShift, Rat.cast_div, Rat.cast_sub]
     split_ifs <;> push_cast <;> ring
   have hsumE : Summable (fun x => ‖termE x‖) := by
@@ -1126,7 +1128,7 @@ theorem childSum_mul_conj_eq_avg_poisson {s : ℕ}
               (coords (fun i => x i - y i)) := by
       rw [levelPhase_child_expand hCsym b c k d ε x, levelPhase_child_expand hCsym b c k d η y]
       have hpd := ECIdentity.Gram.phase_difference (fun i j => ((4 ^ k : ℕ) : ℚ) * C_sym i j)
-        (fun i j => by dsimp only; rw [hCsym i j]) Finset.univ (fun i => (x i : ℚ)) (fun i => (y i : ℚ))
+        (fun i j => by rw [hCsym i j]) Finset.univ (fun i => (x i : ℚ)) (fun i => (y i : ℚ))
         bε bη cε cη
       rw [← Rat.cast_sub, hpd]
       simp only [c', D_pois, dot, frequency, coords, ECIdentity.Gram.bilinear, Matrix.smul_apply,
@@ -1626,8 +1628,7 @@ theorem gramEntryEval_error {s : ℕ}
     have hcast2 : (((2 ^ s : ℕ) : ℚ) : ℂ) = ((2 ^ s : ℕ) : ℂ) := by push_cast; rfl
     rw [hcast2]
     congr 1
-    exact Fintype.sum_equiv (bitsEquivFin s).symm _ _ fun idx => by
-      simp [bitsEquivFin]
+    exact Fintype.sum_equiv (bitsEquivFin s).symm _ _ fun idx => rfl
   have havg_err : ‖toComplex avg -
       (∑ ρ : Fin s → Bool,
         ((Real.sqrt BR.det : ℝ) : ℂ)⁻¹ *

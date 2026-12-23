@@ -31,7 +31,9 @@ theorem digit_rule (hp : p.Prime) (hΔ : W.Δ ≠ 0) (hr : ReadsConstants p read
     DigitRule p (digit (W := W) p read) := by
   by_cases h : p = 2
   · subst p
-    simpa only [digit,if_true] using (parity_rule (G := W.Point))
+    have hd : digit (W := W) 2 read = parityDigit := by
+      funext P Q; simp [digit]
+    rw [hd]; exact parity_rule (G := W.Point)
   letI : NeZero (2:K) := ⟨by
     have h2 : ¬ p ∣ 2 := fun hd => h ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp hd)
     simpa using mt (CharP.cast_eq_zero_iff K p 2).mp h2⟩

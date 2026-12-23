@@ -308,7 +308,7 @@ theorem evalPolyMod_cast_zmod (ℓ : ℕ) (cs : List ℕ) (x : ℕ) :
       rw [List.getD_cons_succ, pow_succ]; ring
   unfold evalPolyMod BaseTermData.toPolyZ
   rw [hhorner cs.reverse, List.reverse_reverse, List.length_reverse]
-  simp only [Polynomial.map_sum, Polynomial.eval_finset_sum, Polynomial.map_monomial,
+  simp only [Polynomial.map_sum, Polynomial.eval_finsetSum, Polynomial.map_monomial,
     Polynomial.eval_monomial]
   refine Finset.sum_congr rfl fun k _ => ?_
   simp [Int.castRingHom]
@@ -398,7 +398,7 @@ theorem lagrangePolyMod_spec {ℓ : ℕ} (hℓ : ℓ.Prime) {ys : List ℕ} (hD 
   let toP (l : List ℕ) : Polynomial (ZMod ℓ) :=
     ∑ k ∈ Finset.range D, Polynomial.monomial k ((l.getD k 0 : ℕ) : ZMod ℓ)
   have htoP_coeff : ∀ l k, (toP l).coeff k = if k < D then ((l.getD k 0 : ℕ) : ZMod ℓ) else 0 := by
-    intro l k; simp [toP, Polynomial.finset_sum_coeff, Polynomial.coeff_monomial, Finset.sum_ite_eq']
+    intro l k; simp [toP, Finsupp.single_apply, Finset.sum_ite_eq']
   have htoP_deg : ∀ l, (toP l).natDegree < D := by
     intro l
     by_cases hz : toP l = 0
@@ -640,7 +640,7 @@ theorem lagrangePolyMod_spec {ℓ : ℕ} (hℓ : ℓ.Prime) {ys : List ℕ} (hD 
       obtain ⟨r, hr, rfl⟩ := Finset.mem_image.mp (Finset.mem_def.mpr hx)
       have hrD : r < D := Finset.mem_range.mp hr
       rw [Polynomial.mem_roots hsub_ne, Polynomial.IsRoot.def, Polynomial.eval_sub,
-        heval r hrD, hlag_poly, Polynomial.eval_finset_sum]
+        heval r hrD, hlag_poly, Polynomial.eval_finsetSum]
       rw [Finset.sum_eq_single r]
       · simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_prod, Polynomial.eval_sub,
           Polynomial.eval_X]
@@ -667,7 +667,6 @@ theorem lagrangePolyMod_spec {ℓ : ℕ} (hℓ : ℓ.Prime) {ys : List ℕ} (hD 
     omega
   intro k hk
   have hc := congrArg (fun f => f.coeff k) hP_eq
-  dsimp only at hc
   rwa [htoP_coeff, if_pos hk] at hc
 
 /-- Incremental Garner CRT merge: combines `(M_crt, cs)` mod `M_crt` with `cℓ` mod prime `ℓ`
@@ -1431,7 +1430,7 @@ theorem approxFourierWeight_error {ℓ g : ℕ} (hℓ : ℓ.Prime) (c P_prec : �
         cScale ((powMod ℓ g j : ℕ) : ℚ) (approxEE (-(((j * c : ℕ) : ℚ) / ((ℓ - 1 : ℕ) : ℚ))) prec)) -
       ECIdentity.Fourier.weight (ℓ - 1) ζ (ECIdentity.Fourier.representatives ((g : ℕ) : ZMod ℓ)) c‖ ≤
       1 / (2 : ℝ) ^ (P_prec + 1) := by
-    rw [toComplex_finset_sum]
+    rw [toComplex_finsetSum]
     have hsum_eq : (∑ j ∈ Finset.range (ℓ - 1),
         toComplex (cScale ((powMod ℓ g j : ℕ) : ℚ) (approxEE (-(((j * c : ℕ) : ℚ) / ((ℓ - 1 : ℕ) : ℚ))) prec))) =
         ∑ j ∈ Finset.range (ℓ - 1),
@@ -1527,7 +1526,7 @@ theorem targetPoly_eval_zmod_eq {inp : NodeInput} (hV : inp.Valid)
   have hℓpos : (0 : ℤ) < (ℓ : ℤ) := by exact_mod_cast hℓ.pos
   have hm : 0 < ℓ - 1 := Nat.sub_pos_of_lt hℓ.one_lt
   unfold nodeTargetPoly
-  rw [Polynomial.map_sum, Polynomial.eval_finset_sum, Int.cast_sum]
+  rw [Polynomial.map_sum, Polynomial.eval_finsetSum, Int.cast_sum]
   refine Finset.sum_congr rfl fun z _ => ?_
   have haff_iff : (∀ iv ∈ inp.affIntervals, iv.holds inp.dim z) ↔ inp.inAffRegion z := Iff.rfl
   unfold nodeSummandPoly
@@ -1951,10 +1950,10 @@ theorem innerEvalAtX_exact {inp : NodeInput} (hV : inp.Valid)
       exact_mod_cast this.le
     have hB_le : (inp.massBoundB : ℝ) ≤ (2 : ℝ) ^ inp.massBits := by
       exact_mod_cast (Nat.lt_size_self inp.massBoundB).le
-    have h2Pf_pos : (0 : ℝ) < (2 : ℝ) ^ inp.outerPf := pow_pos (by norm_num) _
+    have h2Pf_nn : (0 : ℝ) ≤ (2 : ℝ) ^ inp.outerPf := by positivity
     have hexp_le : Real.exp (-3 * Real.pi * (inp.outerPf : ℝ) * (h : ℝ)) ≤
         1 / (2 : ℝ) ^ inp.outerPf := by
-      rw [one_div, ← Real.exp_log h2Pf_pos, ← Real.exp_neg]
+      rw [one_div, ← Real.exp_log (x := (2 : ℝ) ^ inp.outerPf) (by positivity), ← Real.exp_neg]
       apply Real.exp_le_exp.mpr
       rw [Real.log_pow]
       have h1 : Real.log 2 ≤ 1 := by linarith [Real.log_two_lt_d9]
@@ -1970,9 +1969,9 @@ theorem innerEvalAtX_exact {inp : NodeInput} (hV : inp.Valid)
           exact mul_le_mul
             (mul_le_mul hℓ_pow hexp_le (Real.exp_pos _).le (pow_nonneg (by norm_num) _))
             hB_le (Nat.cast_nonneg _)
-            (mul_nonneg (pow_nonneg (by norm_num) _) (div_nonneg zero_le_one h2Pf_pos.le))
+            (mul_nonneg (pow_nonneg (by norm_num) _) (div_nonneg zero_le_one h2Pf_nn))
       _ ≤ 1 / (2 : ℝ) ^ (inp.outerP0 + 10) := by
-          rw [mul_one_div, div_mul_eq_mul_div, div_le_div_iff₀ h2Pf_pos (pow_pos (by norm_num) _), one_mul,
+          rw [mul_one_div, div_mul_eq_mul_div, div_le_div_iff₀ (by positivity) (by positivity), one_mul,
             ← pow_add, ← pow_add]
           exact pow_le_pow_right₀ (by norm_num) (by dsimp only [h]; unfold NodeInput.outerPf; omega)
   -- 3. Bound inner frequency approximation error `‖∑ b, C_hat b * S_hat c b - D_ex c‖`!
@@ -2005,7 +2004,7 @@ theorem innerEvalAtX_exact {inp : NodeInput} (hV : inp.Valid)
     rw [norm_prod]
     have h1 : ∏ j : Fin h, ‖DampedFilter.axisCoeff (inp.outerPf : ℝ) (DampedFilter.period h cut j) (cut j) (wtR j) (b j)‖ ≤
         ∏ j : Fin h, ((cut j + 1 : ℕ) : ℝ) * (2 : ℝ) ^ (5 * inp.outerPf) * (ℓ : ℝ) := by
-      refine Finset.prod_le_prod (fun _ _ => norm_nonneg _) fun j _ => ?_
+      refine Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) fun j _ => ?_
       have hLpos := DampedFilter.period_pos hh cut j
       have hn := DampedFilter.norm_axisCoeff_le hLpos (Nat.cast_nonneg inp.outerPf) (wtR j) (hwt_bd j) (b j)
       have hL1 : (1 : ℝ) ≤ (DampedFilter.period h cut j : ℝ) := by exact_mod_cast hLpos
@@ -2017,7 +2016,7 @@ theorem innerEvalAtX_exact {inp : NodeInput} (hV : inp.Valid)
     refine h1.trans ?_
     have h2 : (∏ j : Fin h, ((cut j + 1 : ℕ) : ℝ) * (2 : ℝ) ^ (5 * inp.outerPf) * (ℓ : ℝ)) ≤
         ∏ j : Fin h, (2 : ℝ) ^ ((cut j + 1).size + 5 * inp.outerPf + (inp.primeSearchLimit + 1).size) := by
-      refine Finset.prod_le_prod (fun _ _ => mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (pow_nonneg (by norm_num) _)) (Nat.cast_nonneg _)) fun j _ => ?_
+      refine Finset.prod_le_prod₀ (fun _ _ => mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (pow_nonneg (by norm_num) _)) (Nat.cast_nonneg _)) fun j _ => ?_
       rw [pow_add, pow_add]
       have hc1 : ((cut j + 1 : ℕ) : ℝ) ≤ (2 : ℝ) ^ (cut j + 1).size := by exact_mod_cast (Nat.lt_size_self _).le
       have hℓ1 : (ℓ : ℝ) ≤ (2 : ℝ) ^ (inp.primeSearchLimit + 1).size := by
@@ -2063,7 +2062,7 @@ theorem innerEvalAtX_exact {inp : NodeInput} (hV : inp.Valid)
         _ ≤ (2 : ℝ) ^ inp.outerLogNf * (2 : ℝ) ^ inp.outerLogWf :=
             mul_le_mul_of_nonneg_right hNf_le (pow_nonneg (by norm_num) _)
         _ = (2 : ℝ) ^ (inp.outerLogNf + inp.outerLogWf) := (pow_add _ _ _).symm
-    have h2M_pos : (0 : ℝ) < (2 : ℝ) ^ inp.windowPrecM := pow_pos (by norm_num) _
+    have h2M_pos : (0 : ℝ) < (2 : ℝ) ^ inp.windowPrecM := by positivity
     have hsp := DampedFilter.sum_product_approx_error Finset.univ C_ex C_hat (S_ex c) (S_hat c)
       (div_nonneg zero_le_one h2M_pos.le)
       (fun b _ => hC b) (fun b _ => hS c hc b) (fun b _ => hS_bd c b) hWf
@@ -2097,7 +2096,7 @@ theorem innerEvalAtX_exact {inp : NodeInput} (hV : inp.Valid)
         ≤ 1 / (2 : ℝ) ^ inp.windowPrecM * (2 : ℝ) ^ (inp.outerLogNf + inp.massBits + inp.outerLogWf + 2) :=
           mul_le_mul_of_nonneg_left hbr (div_nonneg zero_le_one h2M_pos.le)
       _ ≤ 1 / (2 : ℝ) ^ (inp.outerP0 + 10) := by
-          rw [one_div_mul_eq_div, div_le_div_iff₀ h2M_pos (pow_pos (by norm_num) _), one_mul, ← pow_add]
+          rw [one_div_mul_eq_div, div_le_div_iff₀ h2M_pos (by positivity), one_mul, ← pow_add]
           exact pow_le_pow_right₀ (by norm_num) (by unfold NodeInput.windowPrecM; omega)
   -- 4. Combine Fourier average error (`W_hat * ∑ C_hat * S_hat` vs `W_ex * E_ex`)!
   have hAvg_err : ‖(∑ c ∈ Finset.range (ℓ - 1), W_hat c * ∑ b, C_hat b * S_hat c b) / ((ℓ - 1 : ℕ) : ℂ) -
@@ -2129,15 +2128,15 @@ theorem innerEvalAtX_exact {inp : NodeInput} (hV : inp.Valid)
         rw [norm_sub_rev] at h1
         have h2 := hAlias c hclt
         have h3 : 1 / (2 : ℝ) ^ (inp.outerP0 + 10) ≤ (2 : ℝ) ^ (inp.outerLogNf + inp.massBits + inp.outerLogWf) :=
-          (div_le_one (pow_pos (by norm_num) _)).mpr (one_le_pow₀ (by norm_num)) |>.trans (one_le_pow₀ (by norm_num))
+          (div_le_one (by positivity)).mpr (one_le_pow₀ (by norm_num)) |>.trans (one_le_pow₀ (by norm_num))
         rw [pow_succ]; linarith only [h1, h2, h3, hD_bd]
       have htot_S : ‖(∑ b, C_hat b * S_hat c b) - E_ex c‖ ≤ 1 / (2 : ℝ) ^ (inp.outerP0 + 9) := by
         have htri := norm_sub_le_norm_sub_add_norm_sub (∑ b, C_hat b * S_hat c b) (D_ex c) (E_ex c)
         have hadd : 1 / (2 : ℝ) ^ (inp.outerP0 + 10) + 1 / (2 : ℝ) ^ (inp.outerP0 + 10) =
             1 / (2 : ℝ) ^ (inp.outerP0 + 9) := by
           rw [show inp.outerP0 + 10 = (inp.outerP0 + 9) + 1 by omega, pow_succ]
-          have hpos : (0 : ℝ) < (2 : ℝ) ^ (inp.outerP0 + 9) := pow_pos (by norm_num) _
-          field_simp [hpos.ne']; ring
+          have hne : (2 : ℝ) ^ (inp.outerP0 + 9) ≠ 0 := by positivity
+          field_simp [hne]; ring
         linarith only [htri, hadd, hFreq_err c hclt, hAlias c hclt]
       have hsplit : W_hat c * (∑ b, C_hat b * S_hat c b) - W_ex c * E_ex c =
           (W_hat c - W_ex c) * E_ex c +
@@ -2148,8 +2147,8 @@ theorem innerEvalAtX_exact {inp : NodeInput} (hV : inp.Valid)
         rw [mul_comm 2, pow_mul]
         refine pow_le_pow_left₀ (Nat.cast_nonneg _) ?_ 2
         exact_mod_cast ((by omega : ℓ < inp.primeSearchLimit + 1).trans (Nat.lt_size_self _)).le
-      have h2M_pos' : (0 : ℝ) < (2 : ℝ) ^ inp.windowPrecM := pow_pos (by norm_num) _
-      have h2P9_pos : (0 : ℝ) < (2 : ℝ) ^ (inp.outerP0 + 9) := pow_pos (by norm_num) _
+      have h2M_pos' : (0 : ℝ) < (2 : ℝ) ^ inp.windowPrecM := by positivity
+      have h2P9_nn : (0 : ℝ) ≤ (2 : ℝ) ^ (inp.outerP0 + 9) := by positivity
       have ht1 : ‖W_hat c - W_ex c‖ * ‖E_ex c‖ ≤ 1 / 64 := by
         calc ‖W_hat c - W_ex c‖ * ‖E_ex c‖
             ≤ (1 / (2 : ℝ) ^ inp.windowPrecM) * (2 : ℝ) ^ (inp.outerLogNf + inp.massBits + inp.outerLogWf + 1) :=
@@ -2165,20 +2164,20 @@ theorem innerEvalAtX_exact {inp : NodeInput} (hV : inp.Valid)
           have : (8 : ℝ) = (2 : ℝ) ^ 3 := by norm_num
           rw [this]; exact pow_le_pow_right₀ (by norm_num) (by unfold NodeInput.windowPrecM; omega)
         have h2 : 1 / (2 : ℝ) ^ (inp.outerP0 + 9) ≤ 1 / 8 := by
-          rw [div_le_div_iff₀ h2P9_pos (by norm_num), one_mul, one_mul]
+          rw [div_le_div_iff₀ (by positivity) (by norm_num), one_mul, one_mul]
           have : (8 : ℝ) = (2 : ℝ) ^ 3 := by norm_num
           rw [this]; exact pow_le_pow_right₀ (by norm_num) (by omega)
         calc ‖W_hat c - W_ex c‖ * ‖(∑ b, C_hat b * S_hat c b) - E_ex c‖
             ≤ (1 / (2 : ℝ) ^ inp.windowPrecM) * (1 / (2 : ℝ) ^ (inp.outerP0 + 9)) :=
               mul_le_mul (hW c hclt) htot_S (norm_nonneg _) (div_nonneg zero_le_one h2M_pos'.le)
-          _ ≤ (1 / 8) * (1 / 8) := mul_le_mul h1 h2 (div_nonneg zero_le_one h2P9_pos.le) (by norm_num)
+          _ ≤ (1 / 8) * (1 / 8) := mul_le_mul h1 h2 (div_nonneg zero_le_one h2P9_nn) (by norm_num)
           _ = 1 / 64 := by norm_num
       have ht3 : ‖W_ex c‖ * ‖(∑ b, C_hat b * S_hat c b) - E_ex c‖ ≤ 1 / 32 := by
         calc ‖W_ex c‖ * ‖(∑ b, C_hat b * S_hat c b) - E_ex c‖
             ≤ (2 : ℝ) ^ (2 * (inp.primeSearchLimit + 1).size) * (1 / (2 : ℝ) ^ (inp.outerP0 + 9)) :=
               mul_le_mul (hWe_bd.trans hℓ2) htot_S (norm_nonneg _) (pow_nonneg (by norm_num) _)
           _ ≤ 1 / 32 := by
-              rw [mul_one_div, div_le_div_iff₀ h2P9_pos (by norm_num), one_mul]
+              rw [mul_one_div, div_le_div_iff₀ (by positivity) (by norm_num), one_mul]
               have : (32 : ℝ) = (2 : ℝ) ^ 5 := by norm_num
               rw [this, ← pow_add]
               exact pow_le_pow_right₀ (by norm_num) (by unfold NodeInput.outerP0; omega)

@@ -40,7 +40,7 @@ def pack {ι : Type*} (x : Input ι) (i : ι) : Pair := (x (i,true), x (i,false)
 def unpack {ι : Type*} (x : ι → Pair) (i : ι × Bool) : ℝ := component (x i.1) i.2
 
 lemma pack_measurable (ι : Type*) : Measurable (pack (ι:=ι)) :=
-  measurable_pi_lambda _ fun _ => (measurable_pi_apply _).prodMk (measurable_pi_apply _)
+  Measurable.of_eval fun _ => (measurable_pi_apply _).prodMk (measurable_pi_apply _)
 
 lemma unpack_measurable (ι : Type*) : Measurable (unpack (ι:=ι)) := by
   apply measurable_pi_lambda
@@ -100,7 +100,7 @@ lemma map_stretch {Δ : ℝ} (hΔ : 0 < Δ) (n : ℕ) :
     change Measure.map ((fun x => a+x) ∘ (fun x => Δ*x)) volume = _
     rw [← Measure.map_map (show Measurable (fun x : ℝ => a+x) by fun_prop)
       (show Measurable (fun x : ℝ => Δ*x) by fun_prop),Real.map_volume_mul_left hΔ.ne',
-      Measure.map_smul,map_add_left_eq_self,abs_of_pos (inv_pos.mpr hΔ)]
+      Measure.map_smul _ (by fun_prop),map_add_left_eq_self,abs_of_pos (inv_pos.mpr hΔ)]
   rw [interval,restrict_Ico_eq_restrict_Icc,unitMeasure,← hpre,
     ← Measure.restrict_map (stretch_measurable _ _) measurableSet_Icc,he,Measure.restrict_smul,
     smul_smul,← ENNReal.ofReal_mul hΔ.le,mul_inv_cancel₀ hΔ.ne',ENNReal.ofReal_one,one_smul]
@@ -183,7 +183,7 @@ lemma volumeFactor_pos {Δ : ℝ} (hΔ : 0 < Δ) (c : Plan K) : 0 < volumeFactor
 omit [Fintype ι] in
 lemma param_measurable (Δ : ℝ) (c : Plan K) (v : Indices ι) :
     Measurable (param Δ c v) :=
-  measurable_pi_lambda _ fun i => (pairMap_measurable _ _ _ _).comp
+  Measurable.of_eval fun i => (pairMap_measurable _ _ _ _).comp
     ((measurable_pi_apply i).comp (pack_measurable ι))
 
 omit [Fintype ι] in
@@ -235,7 +235,7 @@ theorem rectangle_measure {Δ : ℝ} (hΔ : 0 < Δ) {c : Plan K} {v : Indices ι
   let g (i : ι) := pairMap Δ (v (i,true)) (v (i,false)) (c i)
   let f (p : ι → Pair) (i : ι) := g i (p i)
   have hm (i : ι) : Measurable (g i) := pairMap_measurable _ _ _ _
-  have hm' : Measurable f := measurable_pi_lambda _ fun i =>
+  have hm' : Measurable f := Measurable.of_eval fun i =>
     (hm i).comp (measurable_pi_apply i)
   have he : param Δ c v = f ∘ pack := rfl
   rw [rectangle_pi hΔ hv,lawPi,Measure.restrict_pi_pi,he,
@@ -484,7 +484,7 @@ theorem densityFactor_bounds (c : Plan K) : 0 < densityFactor c ∧ densityFacto
     · exact ⟨one_pos,le_rfl⟩
     · have h : 1 ≤ Real.sqrt 3 := (Real.le_sqrt (by norm_num) (by norm_num)).mpr (by norm_num)
       exact ⟨inv_pos.mpr (zero_lt_one.trans_le h),inv_le_one_of_one_le₀ h⟩
-  exact ⟨Finset.prod_pos (fun i _ => (ht i).1),Finset.prod_le_one
+  exact ⟨Finset.prod_pos (fun i _ => (ht i).1),Finset.prod_le_one₀
     (fun i _ => (ht i).1.le) (fun i _ => (ht i).2)⟩
 
 omit [DecidableEq ι] in

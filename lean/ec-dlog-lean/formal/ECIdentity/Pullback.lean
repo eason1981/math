@@ -124,7 +124,7 @@ theorem mixed_matrix (t : ι → κ → ℤ) (v : ι → ℤ) (x : κ → G) (y 
       ((∏ k, fun u => x k ^ A u k) *
         ∏ k, ∏ l, fun u => y k l ^ B u k l : (κ → ℤ) → G) := by
     funext u
-    simp only [mixed, Pi.mul_apply, prod_apply]
+    simp only [mixed, Pi.mul_apply, Finset.prod_apply]
   change _ = reweight t v (fun u => mixed u x y)
   rw [he, map_mul]
   simp only [map_prod, reweight_A, reweight_B, mixed]
@@ -512,7 +512,7 @@ private theorem BoundedAt.scale (hq : BoundedAt a K 1 q) (n : ℕ) :
 private theorem BoundedAt.sum {s : Finset β} {f : β → α → ℤ}
     (hf : ∀ i ∈ s, BoundedAt a K n (f i)) :
     BoundedAt a K (s.card*n) (∑ i ∈ s, f i) := by
-  rw [BoundedAt, sum_apply]
+  rw [BoundedAt, Finset.sum_apply]
   apply (abs_sum_le_sum_abs _ _).trans
   have he := sum_le_card_nsmul s (fun i => |f i a|) ((n:ℤ)*K) hf
   simpa only [nsmul_eq_mul, Nat.cast_mul, mul_assoc] using he
@@ -672,7 +672,7 @@ theorem total_quadratic {hd : 0 < d} {w : Word N d} {v : Forms N d} {h : Col d �
   have h₄ := Quadratic.sum (s:=Telescope.rest (schedule w).length j)
     (f:=fun i z => (2:ℕ) • exponent (v (endpoint w i) 1 z) a)
     (fun i _ => (hq _ _ (hs i)).nsmul 2)
-  simp only [total, Pi.add_apply, Pi.smul_apply, sum_apply]
+  simp only [total, Pi.add_apply, Pi.smul_apply, Finset.sum_apply]
   exact ((h₁.add h₂).add h₃).add h₄
 
 /-! ## Full specialization and prefix identity -/

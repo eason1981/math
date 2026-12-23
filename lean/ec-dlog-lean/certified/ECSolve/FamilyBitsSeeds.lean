@@ -92,7 +92,6 @@ theorem scan (hK : PField X K) (hp : P X pool) :
     have hh := hf.isZero (test hf hx hy)
     exact (hh.ite hy (hx.cons hy)).congr fun _ => by simp only [ne_eq,ite_not]
   intro i x ys
-  dsimp only
   split
   · rw [width_encode_cons]
   omega

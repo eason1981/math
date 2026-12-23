@@ -114,7 +114,7 @@ theorem interpolate (B : Domain σ d) (x : Fin d → ℤ) {p : MvPolynomial σ �
   rw [p.as_sum, map_sum, map_sum]
   apply sum_eq_zero
   intro s hs
-  have h := (shape s (coeff s p)).2 ((totalDegree_monomial_le _ _).trans
+  have h := (shape s (p.coeff s)).2 ((totalDegree_monomial_le _ _).trans
     ((le_totalDegree hs).trans hp))
   rcases h with ⟨c,he⟩ | ⟨c,a,he⟩ | ⟨c,a,b,he⟩
   · rw [he]

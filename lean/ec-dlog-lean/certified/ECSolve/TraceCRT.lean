@@ -110,7 +110,7 @@ theorem modulus_large {q p a : ℕ} (hp : p.Prime) (hq : q = p ^ a) :
     _ ≤ 2 ^ (moduli q (endpoint q + 1)).card :=
       Nat.pow_le_pow_right (by decide) (enough_moduli hp hq)
     _ = ∏ _ℓ ∈ moduli q (endpoint q + 1), 2 := by rw [prod_const]
-    _ ≤ _ := prod_le_prod (fun _ _ => Nat.zero_le _)
+    _ ≤ _ := prod_le_prod
       fun _ h => (mem_moduli.mp h).2.2.1.le
 
 /-- Given x modulo m, try the lifts x + m*i with i < k, retaining the last

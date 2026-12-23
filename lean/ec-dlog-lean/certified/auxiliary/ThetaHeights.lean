@@ -217,12 +217,12 @@ lemma seed_initial (A : Matrix (Axis ι) (Axis ι) ℤ) (hs : Aᵀ=A)
     apply le_trans _ (mul_le_mul_of_nonneg_left hD (Finset.prod_nonneg (fun i _ => sq_nonneg _)))
     unfold D
     rw [Nat.cast_prod,← Finset.prod_mul_distrib]
-    exact Finset.one_le_prod (fun i _ => (ha i).1)
+    exact Finset.one_le_prod₀ (fun i _ => (ha i).1)
   · rw [initial_im,det_diagonal]
     apply le_trans _ hF
     unfold F
     rw [Nat.cast_prod]
-    exact Finset.prod_le_prod (fun _ _ => sq_nonneg _) (fun i _ => (ha i).2)
+    exact Finset.prod_le_prod₀ (fun _ _ => sq_nonneg _) (fun i _ => (ha i).2)
   · intro x hx
     obtain ⟨i,hi⟩ : ∃ i, x i ≠ 0 := by
       by_contra hn
@@ -234,7 +234,7 @@ lemma seed_initial (A : Matrix (Axis ι) (Axis ι) ℤ) (hs : Aᵀ=A)
       rw [Nat.cast_prod]
       calc
         _ = ∏ j ∈ ({i}:Finset (Axis ι)), (d j:ℝ) := (Finset.prod_singleton _ _).symm
-        _ ≤ _ := Finset.prod_le_prod_of_subset_of_one_le (Finset.subset_univ _)
+        _ ≤ _ := Finset.prod_le_prod_of_subset_of_one_le₀ (Finset.subset_univ _)
           (fun _ _ => by positivity) (fun j _ _ => by exact_mod_cast hd j)
     have hmin : 1/initialScale m b u ≤ ((u i:ℝ)/b i)^2 :=
       (div_le_iff₀ h₀).mpr ((ha i).1.trans (mul_le_mul_of_nonneg_left
@@ -243,7 +243,6 @@ lemma seed_initial (A : Matrix (Axis ι) (Axis ι) ℤ) (hs : Aᵀ=A)
     rw [start_length]
     apply le_trans _ (Finset.single_le_sum (f:=fun j => ((u j:ℝ)/b j * realIndex x j)^2)
       (fun _ _ => sq_nonneg _) (Finset.mem_univ i))
-    dsimp only
     rw [mul_pow]
     exact hmin.trans (le_mul_of_one_le_right (sq_nonneg _) hxi)
 
@@ -396,7 +395,7 @@ theorem initial_norm (A : Matrix (Axis ι) (Axis ι) ℤ) {L : ℝ}
     rw [Nat.cast_prod]
     calc
       _ = ∏ i ∈ ({j}:Finset (Axis ι)), (↑(u i^2 : ℕ):ℝ) := (Finset.prod_singleton _ _).symm
-      _ ≤ _ := Finset.prod_le_prod_of_subset_of_one_le (Finset.subset_univ _)
+      _ ≤ _ := Finset.prod_le_prod_of_subset_of_one_le₀ (Finset.subset_univ _)
         (fun _ _ => by positivity) (fun i _ _ => by exact_mod_cast
           (show 1 ≤ u i ^ 2 from pow_pos (hu i) _))
   have hf : (↑(u j^2 : ℕ):ℝ) ≤ initialScale m b u :=
@@ -480,7 +479,7 @@ theorem det (h : Within A K) : ‖A.det‖ ≤ detHeight (Fintype.card ι) K := 
     rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with h|h <;> simp [h]
   rw [norm_mul,hs,one_mul,norm_prod]
   simpa only [Finset.prod_const,Finset.card_univ] using
-    Finset.prod_le_prod (s:=Finset.univ) (fun i _ => norm_nonneg (A (σ i) i))
+    Finset.prod_le_prod₀ (s:=Finset.univ) (fun i _ => norm_nonneg (A (σ i) i))
       (fun i _ => h (σ i) i)
 
 lemma adjugate (h : Within A K) (hK : 1 ≤ K) :

@@ -190,6 +190,7 @@ end Helpers
 
 /-! ## Part 1: `primeSearchLimit`, `massBits`, `jwScaleRadices`, and `padLen` -/
 
+set_option maxRecDepth 1024 in
 set_option maxHeartbeats 1200000 in
 private lemma innerCall_psl_and_jw
     {q p e_w m : ℕ} (hq : 2 ≤ q) (hn : 900 ≤ bits q) (hp : p.Prime) (hm : 1 ≤ m)
@@ -683,7 +684,7 @@ private lemma innerCall_psl_and_jw
     rw [Real.le_logb_iff_rpow_le (by norm_num) (by positivity), Real.rpow_one]
     exact_mod_cast hn1
   have hclog_le_log : (Nat.clog 2 n : ℝ) ≤ 2 * Real.logb 2 (n : ℝ) := by
-    have hlt : 2 ^ (Nat.clog 2 n - 1) < n := Nat.pow_pred_clog_lt_self (by decide) hn1
+    have hlt : 2 ^ (Nat.clog 2 n - 1) < n := Nat.pow_pred_clog_lt_self 2 hn1
     have h1 : ((Nat.clog 2 n - 1 : ℕ) : ℝ) < Real.logb 2 (n : ℝ) := by
       rw [Real.lt_logb_iff_rpow_lt (by norm_num) (by positivity), Real.rpow_natCast]
       exact_mod_cast hlt

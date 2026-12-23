@@ -153,7 +153,7 @@ theorem finite_unique (ht : constantCoeff t = 0)
     {m : ℕ} (hU : Good t Y c n U) (hV : Good t Y c m V)
     (k : ℕ) (hkn : k ≤ n) (hkm : k ≤ m) : coeff k U.val = coeff k V.val := by
   induction k using Nat.strong_induction_on with
-  | h k ih =>
+  | ind k ih =>
     have hj := Jet.of_coeff (n := k) hU.origin hV.origin
       (fun j hj => ih j hj (by omega) (by omega)) rfl
     have he := (err_jet ht hx hj).top

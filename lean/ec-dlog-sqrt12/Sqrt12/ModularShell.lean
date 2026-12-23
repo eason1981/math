@@ -74,7 +74,6 @@ theorem index_Gamma1_le (N : ℕ) [NeZero N] :
         (CongruenceSubgroup.Gamma1 N).inv_mem hmem
       rw [CongruenceSubgroup.Gamma1_mem] at hinv
       have hg2 : g₂⁻¹ = (g₁⁻¹ * g₂)⁻¹ * g₁⁻¹ := by group
-      dsimp only
       rw [hg2]
       ext
       · simp only [bottomRowMod, Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply,
@@ -147,14 +146,13 @@ private lemma isBoundedAtImInfty_pow {f : ℍ → ℂ} (hf : IsBoundedAtImInfty 
     IsBoundedAtImInfty (fun τ => f τ ^ n) := by
   induction n with
   | zero =>
-    rw [IsBoundedAtImInfty, Filter.BoundedAtFilter]
-    simpa using Asymptotics.isBigO_refl (1 : ℍ → ℝ) atImInfty |> fun _ =>
-      (isBoundedAtImInfty_of_tendsto (L := (1 : ℂ)) tendsto_const_nhds)
+    simp only [pow_zero]
+    exact isBoundedAtImInfty_of_tendsto (L := (1 : ℂ)) tendsto_const_nhds
   | succ n ih =>
     simp_rw [pow_succ]
     exact isBoundedAtImInfty_mul ih hf
 
-private lemma isBoundedAtImInfty_finset_prod {ι : Type*} (s : Finset ι) (f : ι → ℍ → ℂ)
+private lemma isBoundedAtImInfty_finsetProd {ι : Type*} (s : Finset ι) (f : ι → ℍ → ℂ)
     (hf : ∀ i ∈ s, IsBoundedAtImInfty (f i)) :
     IsBoundedAtImInfty (fun τ => ∏ i ∈ s, f i τ) := by
   classical
@@ -192,8 +190,9 @@ theorem sturm_vanishing (A h : ℕ) (b : (Fin h → ZMod (A ^ 2 + 1)) → ℂ)
   have hF_bdd : ∀ M : SL(2, ℤ), IsBoundedAtImInfty (F ∣[(h : ℤ)] M) := by
     intro M
     change IsBoundedAtImInfty ((∑ z, b z • theta A h (deltaZ A h z)) ∣[(h : ℤ)] M)
-    rw [SlashAction.sum_slash, IsBoundedAtImInfty, Filter.BoundedAtFilter, Finset.sum_fn]
-    refine Asymptotics.IsBigO.sum fun z _ => ?_
+    rw [SlashAction.sum_slash, IsBoundedAtImInfty, Filter.BoundedAtFilter]
+    apply Asymptotics.IsBigO.sum
+    intro z _
     rw [ModularForm.SL_smul_slash]
     exact (isBoundedAtImInfty_theta_slash A h (deltaZ A h z) M).const_smul_left (b z)
   -- Quotient `Q = SL(2, ℤ) ⧸ Γ₁(N₀)` and representatives with `rep q1 = 1`
@@ -241,7 +240,8 @@ theorem sturm_vanishing (A h : ℕ) (b : (Fin h → ZMod (A ^ 2 + 1)) → ℂ)
       obtain ⟨c, hc0, hc⟩ := linearComb_Gamma1_slash A h b (hgamma q)
       refine ⟨c, hc0, ?_⟩
       have h1 := congrArg (· ∣[(h : ℤ)] (rep (g⁻¹ • q))⁻¹) hc
-      simpa [F, ← SlashAction.slash_mul, mul_assoc, ModularForm.SL_smul_slash] using h1
+      simp [F, ← SlashAction.slash_mul, mul_assoc, ModularForm.SL_smul_slash] at h1 ⊢
+      exact h1
     choose χ hχ0 hχeq using hχ
     refine ⟨∏ q : Q, χ q, Finset.prod_ne_zero_iff.mpr fun q _ => hχ0 q, ?_⟩
     have hprod := ModularForm.prod_slash (ι := Q) (k := (h : ℤ))
@@ -364,7 +364,7 @@ theorem sturm_vanishing (A h : ℕ) (b : (Fin h → ZMod (A ^ 2 + 1)) → ℂ)
       exact hP_diff.pow 12
     have hΔ_diff : DifferentiableOn ℂ ((fun τ => ModularForm.discriminant τ ^ kΔ) ∘ UpperHalfPlane.ofComplex)
         UpperHalfPlane.upperHalfPlaneSet := by
-      have h1 := UpperHalfPlane.mdifferentiable_iff.mp ModularForm.discriminantCuspForm.holo'
+      have h1 := UpperHalfPlane.mdifferentiable_iff.mp CuspForm.discriminant.holo'
       exact h1.pow kΔ
     refine hP12_diff.div hΔ_diff fun z hz => ?_
     exact pow_ne_zero kΔ (ModularForm.discriminant_ne_zero (UpperHalfPlane.ofComplex z))
@@ -373,7 +373,7 @@ theorem sturm_vanishing (A h : ℕ) (b : (Fin h → ZMod (A ^ 2 + 1)) → ℂ)
     obtain ⟨Ftilde, hFtilde_bdd, hF_eq⟩ := linearComb_factor_qPow A h (shellCutoff A h) b hvan
     let Rprod : ℍ → ℂ := fun τ => ∏ q ∈ Finset.univ.erase q1, (F ∣[(h : ℤ)] (rep q)⁻¹) τ
     have hRprod_bdd : IsBoundedAtImInfty Rprod :=
-      isBoundedAtImInfty_finset_prod _ _ fun q _ => hF_bdd (rep q)⁻¹
+      isBoundedAtImInfty_finsetProd _ _ fun q _ => hF_bdd (rep q)⁻¹
     have hP_split : ∀ τ : ℍ, P τ = (Periodic.qParam 1 τ) ^ (shellCutoff A h + 1) * (Ftilde τ * Rprod τ) := by
       intro τ
       have hPτ : P τ = (F ∣[(h : ℤ)] (rep q1)⁻¹) τ * Rprod τ := by
@@ -382,7 +382,9 @@ theorem sturm_vanishing (A h : ℕ) (b : (Fin h → ZMod (A ^ 2 + 1)) → ℂ)
           (Finset.mem_univ q1)).symm
       rw [hPτ, hrep_one, inv_one, SlashAction.slash_one]
       have hFτ : F τ = (Periodic.qParam 1 τ) ^ (shellCutoff A h + 1) * Ftilde τ := by
-        simpa [F, Finset.sum_apply, Pi.smul_apply, smul_eq_mul] using hF_eq τ
+        have h2 := hF_eq τ
+        simp [F, Finset.sum_apply, Pi.smul_apply, smul_eq_mul] at h2 ⊢
+        exact h2
       rw [hFτ]
       ring
     have hkΔ_le : kΔ ≤ 12 * (shellCutoff A h + 1) := by
@@ -397,7 +399,7 @@ theorem sturm_vanishing (A h : ℕ) (b : (Fin h → ZMod (A ^ 2 + 1)) → ℂ)
     let E : ℍ → ℂ := fun τ => ∏' n : ℕ, (1 - ModularForm.eta_q n τ) ^ 24
     have hE_inv_bdd : IsBoundedAtImInfty (fun τ => (E τ ^ kΔ)⁻¹) := by
       have h1 : Tendsto (fun τ => (E τ ^ kΔ)⁻¹) atImInfty (𝓝 ((1 : ℂ) ^ kΔ)⁻¹) :=
-        ((ModularForm.discriminant_bounded_factor.pow kΔ).inv₀ (by norm_num))
+        ((ModularForm.tendsto_atImInfty_tprod_one_sub_eta_q_pow.pow kΔ).inv₀ (by norm_num))
       exact isBoundedAtImInfty_of_tendsto h1
     have hqd_bdd : IsBoundedAtImInfty (fun τ : ℍ => (Periodic.qParam 1 τ) ^ d) := by
       rw [IsBoundedAtImInfty, Filter.BoundedAtFilter, Asymptotics.isBigO_iff]
@@ -476,7 +478,7 @@ theorem shellCount_compatible (A h : ℕ) :
     have h1 : Tendsto (fun τ : ℍ => ∑ z : Fin h → ZMod (A ^ 2 + 1),
         bC z * (theta A h (deltaZ A h z) ∣[(h : ℤ)] ModularGroup.S) τ) atImInfty
         (𝓝 (∑ z : Fin h → ZMod (A ^ 2 + 1), bC z * ((-I) ^ h / (2 * Bval A : ℂ) ^ h))) :=
-      tendsto_finset_sum Finset.univ fun z _ => (tendsto_theta_deltaZ_S A h z).const_mul (bC z)
+      tendsto_finsetSum Finset.univ fun z _ => (tendsto_theta_deltaZ_S A h z).const_mul (bC z)
     rw [← Finset.sum_mul] at h1
     refine h1.congr fun τ => ?_
     simp [Finset.sum_apply, ModularForm.SL_smul_slash, Pi.smul_apply, smul_eq_mul]
@@ -527,8 +529,7 @@ theorem residue_coefficients_compatible {ι : Type*} [Fintype ι] [DecidableEq �
       · intro d hd
         obtain ⟨h0, hw, hE⟩ := (ECIdentity.Residue.tagged_fiber (Or.inl rfl) (A ^ 2 + 1) (A : ℤ)
           S (fun n => shellCutoff A (S n).card) t w j d).mp hd
-        rw [mem_shellSet_iff]
-        refine ⟨fun k => hw (e.symm k), ?_⟩
+        refine (mem_shellSet_iff A h (w ∘ e.symm) j.val _).mpr ⟨fun k => hw (e.symm k), ?_⟩
         rw [← hE, ECIdentity.Residue.energy]
         have hsum_active : (∑ i : ι, ECIdentity.Residue.Q 0 (d.1 i) (d.2 i)) =
             ∑ i ∈ S t, (d.1 i ^ 2 + d.2 i ^ 2) := by
@@ -580,7 +581,7 @@ theorem residue_coefficients_compatible {ι : Type*} [Fintype ι] [DecidableEq �
               refine Finset.sum_congr rfl fun i _ => by simp [d, i.property]
             rw [hstep, hsum]
         · apply Prod.ext <;> funext k <;> simp [d, (e.symm k).property]
-    exact hbij
+    convert hbij <;> first | rfl | exact Iff.rfl
   intro b hb
   let eqv : (S t → ZMod (A ^ 2 + 1)) ≃ (Fin h → ZMod (A ^ 2 + 1)) :=
     Equiv.arrowCongr e (Equiv.refl _)

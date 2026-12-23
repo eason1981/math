@@ -15,7 +15,7 @@ variable {K L : Type*} [Field K] [Field L] {W : Affine K}
 
 def push (f : K →+* L) : W.Point → (W.map f).toAffine.Point
   | .zero => .zero
-  | .some x y h => .some (f x) (f y) ((map_nonsingular x y f.injective).mpr h)
+  | .some x y h => .some (f x) (f y) ((map_nonsingular _ f.injective x y).mpr h)
 
 theorem smooth (f : K →+* L) (hd : W.Δ ≠ 0) : (W.map f).Δ ≠ 0 := by
   rw [map_Δ]
@@ -26,7 +26,7 @@ theorem hom_apply (e : K ≃+* L) (x : K) : e.toRingHom x = e x := rfl
 theorem preimage (e : K ≃+* L) {x y : L}
     (h : (W.map e.toRingHom).toAffine.Nonsingular x y) :
     W.Nonsingular (e.symm x) (e.symm y) := by
-  apply (map_nonsingular _ _ e.toRingHom.injective).mp
+  apply (map_nonsingular _ e.toRingHom.injective _ _).mp
   simpa only [hom_apply,RingEquiv.apply_symm_apply] using h
 
 def pull (e : K ≃+* L) : (W.map e.toRingHom).toAffine.Point → W.Point
@@ -72,7 +72,7 @@ def points (W : Affine K) (e : K ≃+* L) :
 
 theorem points_affine (e : K ≃+* L) {x y : K} (h : W.Nonsingular x y) :
     points W e (.some x y h) =
-      .some (e x) (e y) ((map_nonsingular x y e.toRingHom.injective).mpr h) := rfl
+      .some (e x) (e y) ((map_nonsingular _ e.toRingHom.injective x y).mpr h) := rfl
 
 theorem points_symm_affine (e : K ≃+* L) {x y : L}
     (h : (W.map e.toRingHom).toAffine.Nonsingular x y) :

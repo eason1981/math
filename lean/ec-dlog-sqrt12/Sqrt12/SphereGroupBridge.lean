@@ -85,7 +85,7 @@ noncomputable def computedClearedShellWeights {ι : Type*} [Fintype ι] [Decidab
           (fun d _ => (fun i : Fin h => d.1 (e.symm i).val, fun i : Fin h => d.2 (e.symm i).val))
           ?_ ?_ ?_
         · intro d hd
-          obtain ⟨h0, hw, hE⟩ := (tagged_fiber (Or.inl rfl) (A ^ 2 + 1) (A : ℤ) S M n w k d).mp hd
+          obtain ⟨h0, hw, hE⟩ := (tagged_fiber (Or.inl rfl) (A ^ 2 + 1) (A : ℤ) S M n w k d).mp (by simp only [Finset.mem_filter] at hd ⊢; exact hd)
           rw [mem_shellSet_iff]
           refine ⟨fun i => hw (e.symm i), ?_⟩
           rw [← hE, energy]
@@ -97,8 +97,8 @@ noncomputable def computedClearedShellWeights {ι : Type*} [Fintype ι] [Decidab
           rw [hsum_act, ← Finset.sum_coe_sort (S n)]
           exact Equiv.sum_comp e.symm (fun i : S n => d.1 i.val ^ 2 + d.2 i.val ^ 2)
         · intro d₁ hd₁ d₂ hd₂ hEq
-          obtain ⟨h0₁, _, _⟩ := (tagged_fiber (Or.inl rfl) (A ^ 2 + 1) (A : ℤ) S M n w k d₁).mp hd₁
-          obtain ⟨h0₂, _, _⟩ := (tagged_fiber (Or.inl rfl) (A ^ 2 + 1) (A : ℤ) S M n w k d₂).mp hd₂
+          obtain ⟨h0₁, _, _⟩ := (tagged_fiber (Or.inl rfl) (A ^ 2 + 1) (A : ℤ) S M n w k d₁).mp (by simp only [Finset.mem_filter] at hd₁ ⊢; exact hd₁)
+          obtain ⟨h0₂, _, _⟩ := (tagged_fiber (Or.inl rfl) (A ^ 2 + 1) (A : ℤ) S M n w k d₂).mp (by simp only [Finset.mem_filter] at hd₂ ⊢; exact hd₂)
           have hEq1 : ∀ i : Fin h, d₁.1 (e.symm i).val = d₂.1 (e.symm i).val :=
             fun i => congrFun (congrArg Prod.fst hEq) i
           have hEq2 : ∀ i : Fin h, d₁.2 (e.symm i).val = d₂.2 (e.symm i).val :=
@@ -116,7 +116,10 @@ noncomputable def computedClearedShellWeights {ι : Type*} [Fintype ι] [Decidab
             (fun i => if hi : i ∈ S n then vw.1 (e ⟨i, hi⟩) else 0,
              fun i => if hi : i ∈ S n then vw.2 (e ⟨i, hi⟩) else 0)
           refine ⟨d, ?_, ?_⟩
-          · apply (tagged_fiber (Or.inl rfl) (A ^ 2 + 1) (A : ℤ) S M n w k d).mpr
+          · simp only [Finset.mem_filter]
+            have key := tagged_fiber (Or.inl rfl) (A ^ 2 + 1) (A : ℤ) S M n w k d
+            simp only [Finset.mem_filter] at key
+            apply key.mpr
             refine ⟨fun i hi => by simp [d, hi], fun i => ?_, ?_⟩
             · have hi := hw (e i)
               simp only [d, i.property, ↓reduceDIte, Function.comp_apply, Equiv.symm_apply_apply] at hi ⊢
@@ -1081,7 +1084,9 @@ theorem groupQuadSupport_sum_eq_shell_repDomain {p e : ℕ} {fLift : (ZMod (p ^ 
     have hnot_odd : ¬ oddPred xpz := fun ho => hnot (Finset.mem_filter.mpr ⟨hmem, ho⟩)
     unfold oddPred at hnot_odd
     push Not at hnot_odd
-    rw [hF_even xpz.1 _ hnot_odd, mul_zero]
+    obtain ⟨c, hc, hev⟩ := hnot_odd
+    rw [hF_even xpz.1 (L.assemble G.B (G.A : ℤ) 0 xpz.2.1 xpz.2.2) ⟨c, hc, Int.not_odd_iff_even.mpr hev⟩,
+      mul_zero]
   rw [hrhs_fil]
   -- Exact bijection via `groupPointToShellRep` / `shellRepToGroupPoint`!
   refine Finset.sum_bij (fun z _ => groupPointToShellRep G z) ?_ ?_ ?_ (fun _ _ => rfl)
@@ -1091,7 +1096,6 @@ theorem groupQuadSupport_sum_eq_shell_repDomain {p e : ℕ} {fLift : (ZMod (p ^ 
     rw [groupPointToShellRep_assemble G M z c]
     exact groupPointToShellRep_front_odd G hA hg z c hf
   · intro z₁ _ z₂ _ hEq
-    dsimp only at hEq
     have h1 := shellRepToGroupPoint_left_inv G z₁
     have h2 := shellRepToGroupPoint_left_inv G z₂
     dsimp only at h1 h2
@@ -1429,7 +1433,7 @@ private lemma target_coord_bound (G : GroupSpec) (_hg : 1 ≤ G.g) (hA : 1 ≤ G
     have hlev : (G.coords[c.val]'c.isLt).levels = G.g := by
       have hget : G.coords[c.val]'c.isLt = ⟨G.g, false⟩ := by
         unfold GroupSpec.coords
-        rw [List.getElem_append_left (by simp; omega), List.getElem_replicate]
+        erw [List.getElem_append_left (by simp; omega), List.getElem_replicate]
       rw [hget]
     rw [hlev]
     have habs : |y c| ≤ ((2 * (Nat.sqrt qK + 1) * Y : ℕ) : ℤ) := by
@@ -1442,7 +1446,7 @@ private lemma target_coord_bound (G : GroupSpec) (_hg : 1 ≤ G.g) (hA : 1 ≤ G
     have hinfo := coords_at_cone G ν.isLt hj
     have hc_eq : c = ⟨G.coneCoordStart ν.val + j, coneCoordStart_add_lt G ν.isLt hj⟩ := Fin.ext hEq
     have hlev_eq : (G.coords[c.val]'c.isLt).levels = ((coneCoords G.g (G.σ[ν.val]'ν.isLt))[j]'hj).levels := by
-      simpa only [hc_eq] using congrArg CoordInfo.levels hinfo
+      rw [hc_eq]; exact congrArg CoordInfo.levels hinfo
     rw [hlev_eq]
     have hcn := hcone ν
     dsimp only at hcn
@@ -2734,7 +2738,7 @@ theorem group_cleared_tate_sum_eq {R : Type*} [CommRing R]
       · exfalso
         have hget : G.coords[c.val]'c.isLt = ⟨G.g, false⟩ := by
           unfold GroupSpec.coords
-          rw [List.getElem_append_left (by simp; omega), List.getElem_replicate]
+          erw [List.getElem_append_left (by simp; omega), List.getElem_replicate]
         rw [hget] at hf; simp at hf
       · have hinfo := coords_at_cone G ν.isLt hj
         have hc_fin : c = ⟨G.coneCoordStart ν.val + j, coneCoordStart_add_lt G ν.isLt hj⟩ := Fin.ext hcEq

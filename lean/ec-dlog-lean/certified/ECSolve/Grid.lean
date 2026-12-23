@@ -84,7 +84,7 @@ theorem start {p q : Idx} (hp : Bounded 0 p) (h : child p q) : Middle q := by
 theorem inner {p q : Idx} (hp : Middle p) (h : child p q) : small q = true := by
   unfold Middle at hp
   rcases h with rfl|rfl|rfl|rfl|rfl|rfl <;>
-    simp only [small,decide_eq_true_eq,up,down,right,left] <;> split_ifs <;> omega
+    simp only [small,decide_eq_true_eq,up,down,right,left] <;> split_ifs <;> simp only [decide_eq_true_eq] <;> omega
 
 def depth (p : Idx) := Nat.clog 2 (max p.1.natAbs p.2.natAbs)
 

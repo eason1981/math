@@ -292,7 +292,7 @@ lemma fillRowMem_spaceRuns :
     (fun c hlen => by dsimp only [zeroIRegFn]; rw [getIReg_set_ne hlen (by unfold numIRegs; omega) (by decide)])
     (fun _ => Nat.succ_pos _)
     (fun c v hlen => by
-      dsimp only; unfold ctrlMemCap
+      unfold ctrlMemCap
       rw [getIReg_set_ne hlen (by unfold numIRegs; omega) (by decide),
           getIReg_set_ne hlen (by unfold numIRegs; omega) (by decide),
           getIReg_set_ne hlen (by unfold numIRegs; omega) (by decide)])
@@ -301,16 +301,16 @@ lemma fillRowMem_spaceRuns :
       (by decide) (by decide) (by decide) (by decide) (by decide) (by decide))
     hCapOuter
     (fun ctx L B Mlen st hv => by
-      dsimp only; unfold fillRowOuterStepFn
+      unfold fillRowOuterStepFn
       rw [hKeepOuter ctx L B Mlen st hv 5 (by unfold numIRegs; omega)
         (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)])
     (fun ctx L B Mlen st hv => by
       have h5 := hKeepOuter ctx L B Mlen st hv 5 (by unfold numIRegs; omega)
         (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
       have hc := hCapOuter ctx L B Mlen st hv
-      dsimp only; unfold fillRowOuterStepFn at hc ⊢
+      unfold fillRowOuterStepFn at hc ⊢
       rw [h5, hc])
-    (fun c v hlen => by dsimp only; rw [getIReg_set_ne hlen (by unfold numIRegs; omega) (by decide)])
+    (fun c v hlen => by rw [getIReg_set_ne hlen (by unfold numIRegs; omega) (by decide)])
 
 /-- Helper for `fillRowMem_jet`: exactness of `fillRowPosBodyFn` (`+n`). -/
 private lemma fillRowPosBodyFn_jet {ctx : RingCtx} {m K B Mlen iPos n : ℕ} {st : MemState}
@@ -353,7 +353,7 @@ private lemma fillRowPosBodyFn_jet {ctx : RingCtx} {m K B Mlen iPos n : ℕ} {st
     obtain ⟨sb, hsb⟩ := eq_step (bpSignedRowBaseMemFn rowIdxCtrl rowPosCtrl (fun c => 2 + getIReg c 8)) st
     have eb := bpSignedRowBaseMemFn_jet (idxFn := rowIdxCtrl) (posFn := rowPosCtrl)
       (shiftFn := fun c => 2 + getIReg c 8) hv hdeg hm hRD
-      (by dsimp only [rowIdxCtrl]; rw [h7]; omega) (by dsimp only; rw [h8]; omega)
+      (by dsimp only [rowIdxCtrl]; rw [h7]; omega) (by rw [h8]; omega)
       (fun c hc => by dsimp only [rowIdxCtrl]; rw [hc 7 (by unfold numIRegs; omega) (by decide) (by decide) (by decide) (by decide) (by decide)])
       hOffAM hOffAC
     rw [hsb] at eb; obtain ⟨hvb, hmb, hirb, hpb, _⟩ := eb
@@ -394,12 +394,12 @@ private lemma fillRowPosBodyFn_jet {ctx : RingCtx} {m K B Mlen iPos n : ℕ} {st
        by dsimp only [rowIdxCtrl, rowPosCtrl, rowKmaxCtrl]; rw [hm, h7, h8]; exact (hbd_r _ (by omega)).2,
        by dsimp only [rowIdxCtrl, rowPosCtrl, rowKmaxCtrl]; rw [hm, h7, h8]; exact (hbd_r _ (by omega)).1,
        by dsimp only [rowIdxCtrl, rowPosCtrl, rowKmaxCtrl]; rw [hm, h7, h8]; exact (hbd_r _ (by omega)).2,
-       by dsimp only; rw [hm, h8]; exact (hbd_a _ (by omega)).1,
-       by dsimp only; rw [hm, h8]; exact (hbd_a _ (by omega)).2,
-       by dsimp only; rw [hm, h8]; exact (hbd_a _ (by omega)).1,
-       by dsimp only; rw [hm, h8]; exact (hbd_a _ (by omega)).2,
-       by dsimp only; rw [hm, h8]; exact (hbd_a _ (by omega)).1,
-       by dsimp only; rw [hm, h8]; exact (hbd_a _ (by omega)).2⟩
+       by rw [hm, h8]; exact (hbd_a _ (by omega)).1,
+       by rw [hm, h8]; exact (hbd_a _ (by omega)).2,
+       by rw [hm, h8]; exact (hbd_a _ (by omega)).1,
+       by rw [hm, h8]; exact (hbd_a _ (by omega)).2,
+       by rw [hm, h8]; exact (hbd_a _ (by omega)).1,
+       by rw [hm, h8]; exact (hbd_a _ (by omega)).2⟩
       (fun st' hv' hm' hir' => by
         have h5' := (hir' 5 (by unfold numIRegs; omega) (by decide) (by decide) (by decide) (by decide) (by decide)).trans hm
         have h7' := (hir' 7 (by unfold numIRegs; omega) (by decide) (by decide) (by decide) (by decide) (by decide)).trans h7
@@ -414,7 +414,7 @@ private lemma fillRowPosBodyFn_jet {ctx : RingCtx} {m K B Mlen iPos n : ℕ} {st
           (idxFn := rowIdxCtrl) (posFn := rowPosCtrl)
           (shiftFn := fun c => if getIReg c 8 % 2 = 0 then 2 else 1)
           hv' hdeg h5' (by rw [hm']; exact hRD)
-          (by dsimp only [rowIdxCtrl]; rw [h7']; omega) (by dsimp only; split_ifs <;> omega)
+          (by dsimp only [rowIdxCtrl]; rw [h7']; omega) (by split_ifs <;> omega)
           (fun c hc => by dsimp only [rowIdxCtrl]; rw [hc 7 (by unfold numIRegs; omega) (by decide) (by decide) (by decide) (by decide) (by decide)])
           hOffAM (by rw [hcap']; exact hOffAC)
         refine ⟨hvP, hmP, hirP, ?_, Prod.ext
@@ -508,7 +508,7 @@ private lemma fillRowNegBodyFn_jet {ctx : RingCtx} {m K B Mlen iPos n : ℕ} {st
     obtain ⟨sb, hsb⟩ := eq_step (bpSignedRowBaseMemFn rowIdxCtrl rowPosCtrl (fun c => 2 - getIReg c 8)) st
     have eb := bpSignedRowBaseMemFn_jet (idxFn := rowIdxCtrl) (posFn := rowPosCtrl)
       (shiftFn := fun c => 2 - getIReg c 8) hv hdeg hm hRD
-      (by dsimp only [rowIdxCtrl]; rw [h7]; omega) (by dsimp only; rw [h8]; omega)
+      (by dsimp only [rowIdxCtrl]; rw [h7]; omega) (by rw [h8]; omega)
       (fun c hc => by dsimp only [rowIdxCtrl]; rw [hc 7 (by unfold numIRegs; omega) (by decide) (by decide) (by decide) (by decide) (by decide)])
       hOffAM hOffAC
     rw [hsb] at eb; obtain ⟨hvb, hmb, hirb, hpb, _⟩ := eb
@@ -549,12 +549,12 @@ private lemma fillRowNegBodyFn_jet {ctx : RingCtx} {m K B Mlen iPos n : ℕ} {st
        by dsimp only [rowIdxCtrl, rowPosCtrl, rowKmaxCtrl]; rw [hm, h7, h8]; exact (hbd_r _ (by omega)).2,
        by dsimp only [rowIdxCtrl, rowPosCtrl, rowKmaxCtrl]; rw [hm, h7, h8]; exact (hbd_r _ (by omega)).1,
        by dsimp only [rowIdxCtrl, rowPosCtrl, rowKmaxCtrl]; rw [hm, h7, h8]; exact (hbd_r _ (by omega)).2,
-       by dsimp only; rw [hm, h8]; exact (hbd_a _ (by omega)).1,
-       by dsimp only; rw [hm, h8]; exact (hbd_a _ (by omega)).2,
-       by dsimp only; rw [hm, h8]; exact (hbd_a _ (by omega)).1,
-       by dsimp only; rw [hm, h8]; exact (hbd_a _ (by omega)).2,
-       by dsimp only; rw [hm, h8]; exact (hbd_a _ (by omega)).1,
-       by dsimp only; rw [hm, h8]; exact (hbd_a _ (by omega)).2⟩
+       by rw [hm, h8]; exact (hbd_a _ (by omega)).1,
+       by rw [hm, h8]; exact (hbd_a _ (by omega)).2,
+       by rw [hm, h8]; exact (hbd_a _ (by omega)).1,
+       by rw [hm, h8]; exact (hbd_a _ (by omega)).2,
+       by rw [hm, h8]; exact (hbd_a _ (by omega)).1,
+       by rw [hm, h8]; exact (hbd_a _ (by omega)).2⟩
       (fun st' hv' hm' hir' => by
         have h5' := (hir' 5 (by unfold numIRegs; omega) (by decide) (by decide) (by decide) (by decide) (by decide)).trans hm
         have h7' := (hir' 7 (by unfold numIRegs; omega) (by decide) (by decide) (by decide) (by decide) (by decide)).trans h7
@@ -569,7 +569,7 @@ private lemma fillRowNegBodyFn_jet {ctx : RingCtx} {m K B Mlen iPos n : ℕ} {st
           (idxFn := rowIdxCtrl) (posFn := rowPosCtrl)
           (shiftFn := fun c => 2 + getIReg c 8 % 2)
           hv' hdeg h5' (by rw [hm']; exact hRD)
-          (by dsimp only [rowIdxCtrl]; rw [h7']; omega) (by dsimp only; omega)
+          (by dsimp only [rowIdxCtrl]; rw [h7']; omega) (by omega)
           (fun c hc => by dsimp only [rowIdxCtrl]; rw [hc 7 (by unfold numIRegs; omega) (by decide) (by decide) (by decide) (by decide) (by decide)])
           hOffAM (by rw [hcap']; exact hOffAC)
         refine ⟨hvP, hmP, hirP, ?_, Prod.ext
@@ -697,7 +697,7 @@ private lemma fillRowInnerStepFn_jet {ctx : RingCtx} {m K B Mlen iPos n : ℕ} {
     (by dsimp only [rowIdxCtrl, rowPosCtrl, rowKmaxCtrl]; rw [hm1_5, h7_1, h8_1]; exact (hbd_r _ (by omega)).1)
     (by dsimp only [rowIdxCtrl, rowPosCtrl, rowKmaxCtrl]; rw [hm1_5, h7_1, h8_1, hcap1]; exact (hbd_r _ (by omega)).2)
   rw [hs2] at e2; obtain ⟨hv2, _, hir2, hst2, hpres2, hnz2⟩ := e2
-  have hdst2 : (fun c => slotRow (getIReg c 5) (rowIdxCtrl c) (rowPosCtrl c) (rowKmaxCtrl c + getIReg c 8)) s1.1 =
+  have hdst2 : slotRow (getIReg s1.1 5) (rowIdxCtrl s1.1) (rowPosCtrl s1.1) (rowKmaxCtrl s1.1 + getIReg s1.1 8) =
       slotRow m idx pos (Kmax + n) := by
     dsimp only [rowIdxCtrl, rowPosCtrl, rowKmaxCtrl]; rw [hm1_5, h7_1, h8_1]
   rw [hdst2] at hst2 hpres2 hnz2
@@ -741,7 +741,7 @@ private lemma fillRowInnerStepFn_jet {ctx : RingCtx} {m K B Mlen iPos n : ℕ} {
     (by dsimp only [rowIdxCtrl, rowPosCtrl, rowKmaxCtrl]; rw [hm3_5, h7_3, h8_3]; exact (hbd_r _ (by omega)).1)
     (by dsimp only [rowIdxCtrl, rowPosCtrl, rowKmaxCtrl]; rw [hm3_5, h7_3, h8_3, hcap3]; exact (hbd_r _ (by omega)).2)
   rw [hs4] at e4; obtain ⟨hv4, _, hir4, hst4, hpres4, hnz4⟩ := e4
-  have hdst4 : (fun c => slotRow (getIReg c 5) (rowIdxCtrl c) (rowPosCtrl c) (rowKmaxCtrl c - getIReg c 8)) s3.1 =
+  have hdst4 : slotRow (getIReg s3.1 5) (rowIdxCtrl s3.1) (rowPosCtrl s3.1) (rowKmaxCtrl s3.1 - getIReg s3.1 8) =
       slotRow m idx pos (Kmax - n) := by
     dsimp only [rowIdxCtrl, rowPosCtrl, rowKmaxCtrl]; rw [hm3_5, h7_3, h8_3]
   rw [hdst4] at hst4 hpres4 hnz4

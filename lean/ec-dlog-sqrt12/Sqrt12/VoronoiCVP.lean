@@ -1423,7 +1423,7 @@ private theorem sweep_none_lovasz :
         rw [sq]; exact DLog.RationalLLL.gram_first hR' hG' 0
       have hpairR : (G 0 0 : ℝ) ≤ 2 * (G' 0 0 : ℝ) := by exact_mod_cast hpair
       rw [h0, h1] at hpairR
-      simpa only [R', Matrix.submatrix_apply, Fin.succ_zero_eq_one] using hpairR
+      simpa only [R', Matrix.submatrix_apply, Fin.succ_zero_eq_one, Fin.zero_eta, zero_add, Fin.mk_one] using hpairR
     | succ k =>
       have hk : k + 1 < n + 1 := by omega
       simpa only [R', Matrix.submatrix_apply, Fin.succ_mk] using ih.2 k hk

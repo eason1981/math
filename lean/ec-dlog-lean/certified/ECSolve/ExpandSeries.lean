@@ -60,7 +60,7 @@ def query (K R : ℕ) (u : Word B d) (l : Fin d) (s : Mode k) (x : L) : L :=
 
 theorem eval (K R : ℕ) (u : Word B d) (l : Fin d) (x : L) :
     (F.polynomial t A K R u l).eval x = ∑ s, F.query t A K R u l s x := by
-  simp only [polynomial, eval_finset_sum, polySum_eval, query]
+  simp only [polynomial, eval_finsetSum, polySum_eval, query]
 
 /-- Only bounded, directly computable values of the exponent arrays
 are used on the box. -/

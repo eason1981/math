@@ -97,7 +97,7 @@ theorem moment_scale (c : ℚ) (p : ℚ[X]) : moment D (C c * p) = c * moment D 
 
 theorem moment_sum {ι : Type*} (s : Finset ι) (f : ι → ℚ[X]) :
     moment D (∑ i ∈ s, f i) = ∑ i ∈ s, moment D (f i) := by
-  simp only [moment, finset_sum_coeff, div_eq_mul_inv, sum_mul]
+  simp only [moment, finsetSum_coeff, div_eq_mul_inv, sum_mul]
   exact sum_comm
 
 def linear (j : Fin (D+1)) : ℚ[X] :=

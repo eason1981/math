@@ -145,7 +145,7 @@ lemma scale_fits (h : Budget n p (Fintype.card ι) B m P) (hb : ∀ i, b i ≤ B
     push_cast
     exact pow_le_pow_left₀ (Nat.cast_nonneg _) (by exact_mod_cast codes_le h hb c i) _
   simpa only [Finset.prod_const,Finset.card_univ] using
-    Finset.prod_le_prod (s:=Finset.univ) (fun i _ => Nat.cast_nonneg _) (fun i _ => he i)
+    Finset.prod_le_prod₀ (s:=Finset.univ) (fun i _ => Nat.cast_nonneg _) (fun i _ => he i)
 
 end BinaryEC.ThetaBox
 
@@ -244,7 +244,7 @@ lemma clear_height {d : ι → ℕ} (hd : ∀ j, 0 < d j) {K : ℝ}
   have hd' : d j ≤ ∏ i, d i := by
     calc
       _ = ∏ i ∈ ({j}:Finset ι), d i := (Finset.prod_singleton _ _).symm
-      _ ≤ _ := Finset.prod_le_prod_of_subset_of_one_le (Finset.subset_univ _)
+      _ ≤ _ := Finset.prod_le_prod_of_subset_of_one_le₀ (Finset.subset_univ _)
         (fun i _ => Nat.zero_le _) (fun i _ _ => hd i)
   exact mul_le_mul (hM i j) (by exact_mod_cast hd') (Nat.cast_nonneg _)
     ((norm_nonneg _).trans (hM i j))

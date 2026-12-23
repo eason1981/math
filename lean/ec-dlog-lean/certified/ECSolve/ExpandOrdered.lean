@@ -101,7 +101,7 @@ theorem ordered_eval {run : Scalar.Solver} (hr : Scalar.Valid run) (E : Encoding
     (hx : ∀ i, scalar (orderedSlots P hs c K) x i ≠ 0) :
     (orderedPoly P hs c hv K u).eval x =
       ∑ r : Request w, explicitReply run E v K u (scalar (orderedSlots P hs c K) x) r := by
-  simp only [orderedPoly, eval_finset_sum, Factors.eval, Fintype.sum_prod_type, Fintype.sum_sigma]
+  simp only [orderedPoly, eval_finsetSum, Factors.eval, Fintype.sum_prod_type, Fintype.sum_sigma]
   refine sum_congr rfl fun l _ => sum_congr rfl fun j _ => sum_congr rfl fun s _ => ?_
   rw [explicitReply_eq hr E hB hv K u _ hx, boxDomain_eq]
   rfl

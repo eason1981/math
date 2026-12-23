@@ -261,7 +261,7 @@ theorem interval_card [Fintype σ] {lo hi : σ → ℤ}
   rw [Fintype.card_piFinset]
   calc
     _ ≤ ∏ _i : σ, 2 * L := by
-      refine prod_le_prod (fun _ _ => Nat.zero_le _) fun i _ => ?_
+      refine prod_le_prod₀ (fun _ _ => Nat.zero_le _) fun i _ => ?_
       unfold choices
       rw [Int.card_Icc, Int.toNat_le]
       have := hwidth i
@@ -371,7 +371,7 @@ theorem ordinary_node {x : ZMod ℓ} (hx : ∀ i, valueAt K U x i ≠ 0)
   obtain ⟨g, P, hc, h⟩ := node hx hp hn hs
   refine ⟨g, P, hc, fun W A hw hA => ?_⟩
   rw [h W A hw hA]
-  simp only [ordinary, valueAt, eval_finset_sum, eval_prod, eval_pow]
+  simp only [ordinary, valueAt, eval_finsetSum, eval_prod, eval_pow]
 
 /-- With enough auxiliary field elements the polynomial and all its
 retained coefficients are recovered from the approximate arrays alone.
@@ -411,7 +411,7 @@ theorem ordinary_interpolation (hu : ∀ i, trunc (K + 1) (U i) ≠ 0)
         (fun z i => (p i z).toNat) bound)
     · intro x hx
       rw [he x hx]
-      simp only [ordinary, valueAt, id_eq, eval_finset_sum, eval_prod, eval_pow]
+      simp only [ordinary, valueAt, id_eq, eval_finsetSum, eval_prod, eval_pow]
   · exact Branches.interpolate_then_truncate K E box univ U
       (fun z i => (p i z).toNat) bound nodes (by omega)
       (fun x => observation g (P x) W A) he
@@ -540,7 +540,7 @@ theorem flat_card (hb : ∀ j, b' j ≤ B) (M h : ℕ) (s : Mode k)
   rw [flatBox, Fintype.card_piFinset]
   calc
     _ ≤ ∏ _i : Axis d h k, (2 * M + B + 2) :=
-      prod_le_prod (fun _ _ => Nat.zero_le _) fun i _ => side_bound hb M s u l i
+      prod_le_prod₀ (fun _ _ => Nat.zero_le _) fun i _ => side_bound hb M s u l i
     _ = _ := by rw [prod_const, card_univ, axes_count]
 
 theorem flat_precision (hb : ∀ j, b' j ≤ B) (hh : h ≤ 4 * d - 1) (hk : k ≤ d)

@@ -106,7 +106,7 @@ private theorem pass_spec (z : Fin n → ℤ) (i : Fin n) (l : List (Fin n)) (hn
     ∀ k, s.1 * s.2 k i = if k = i ∨ k ∈ l then z k else 0 := by
   induction l using List.reverseRecOn with
   | nil =>
-    refine ⟨isUnit_one, fun _ _ _ _ => one_apply, ?_⟩
+    refine ⟨isUnit_one, fun _ _ _ _ => Matrix.one_apply, ?_⟩
     intro k
     by_cases h : k = i <;> simp [h]
   | append_singleton l j ih =>

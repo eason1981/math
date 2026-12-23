@@ -84,7 +84,7 @@ theorem external {l : ∀ i, Edge.Label (d i)} (hz : PF X z) (hl : P X l) :
     P X (fun i => Pullback.total (w i) (v i) (z i) (r i).2.1.val (l i)) := by
   have hlim : Small X (fun i => (Digits.piece (w i) (r i).2.1.val).2) :=
     a.sd.mono fun i => (piece_bound (r i).2.1.isLt).2.2.2.le
-  simp only [Pullback.total, Pi.add_apply, sum_apply, nsmul_eq_mul]
+  simp only [Pullback.total, Pi.add_apply, Finset.sum_apply, nsmul_eq_mul]
   apply P.iadd
   · apply P.iadd
     · apply P.iadd

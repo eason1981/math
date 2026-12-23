@@ -87,7 +87,7 @@ lemma volume_bound (h : Budget n p (Fintype.card ι) B m P) (c : Plan K) :
     cases c i <;> simp only [jac] <;> linarith [Nat.cast_nonneg (α:=ℝ) P]
   have hΔ : 0 < Δ := spacing_pos h.dim h.big
   calc
-    _ ≤ ∏ _i : ι, ((P:ℝ)+1) := Finset.prod_le_prod (fun i _ => (jac_pos hΔ (c i)).le)
+    _ ≤ ∏ _i : ι, ((P:ℝ)+1) := Finset.prod_le_prod₀ (fun i _ => (jac_pos hΔ (c i)).le)
       (fun i _ => hu i)
     _ = ((P:ℝ)+1)^r := by rw [Finset.prod_const,Finset.card_univ]
     _ ≤ _ := by
@@ -110,7 +110,7 @@ lemma scalar_bound (h : Budget n p (Fintype.card ι) B m P)
   refine ⟨by positivity,?_⟩
   push_cast
   calc
-    _ ≤ ∏ _i : ι, x^2 := Finset.prod_le_prod (fun i _ => by positivity) (fun i _ => hu i)
+    _ ≤ ∏ _i : ι, x^2 := Finset.prod_le_prod₀ (fun i _ => by positivity) (fun i _ => hu i)
     _ = (x^(Fintype.card ι))^2 := by rw [Finset.prod_const,Finset.card_univ,← pow_mul,
       Nat.mul_comm,pow_mul]
     _ ≤ _ := by
@@ -229,7 +229,6 @@ theorem kept_eq (r : Run R) (hs : Aᵀ=A) (a : Axis ι → ℤ)
   erw [he]
   rw [regionIntegral,outer]
   simp only [mul_assoc]
-  rfl
 
 end Run
 end BinaryEC.ThetaBox

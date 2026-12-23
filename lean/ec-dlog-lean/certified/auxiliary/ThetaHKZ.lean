@@ -264,7 +264,7 @@ lemma schur_definite {a : ℝ} {t : ι → ℝ} {V : Matrix ι ι ℝ}
   have hn : pair x v ≠ 0 := fun he => hv (funext (fun i => congrFun he (.inr i)))
   have h := hp _ hn
   rw [qform,schur_square ha] at h
-  simpa only [x,neg_add_cancel,zero_pow (by decide : (2:ℕ) ≠ 0),mul_zero,zero_add] using h
+  simpa only [x,qform,neg_add_cancel,zero_pow (by decide : (2:ℕ) ≠ 0),mul_zero,zero_add] using h
 
 variable [DecidableEq ι]
 
@@ -277,7 +277,6 @@ lemma Definite.congr {V : Matrix ι ι ℝ} (hp : Definite V) {U : Matrix ι ι 
   intro he
   apply hv
   have h' := congrArg ((realMat U)⁻¹ *ᵥ ·) he
-  dsimp only at h'
   rwa [mulVec_mulVec,nonsing_inv_mul _ (det_unit_real U hu),one_mulVec,mulVec_zero] at h'
 
 omit [Fintype κ] in

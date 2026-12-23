@@ -92,7 +92,7 @@ theorem mul_odd_domain [IsDomain R] (F : Frame A R) (free : ∀ v, v ≠ 0 → F
       three := by rw [Function.comp_apply,F.three,map_mul,map_pow]
       four := by rw [Function.comp_apply,F.four,map_mul,map_pow,map_sub,map_mul] }
   apply hf
-  rw [map_mul,Division.map_regular,map_zero,curve_map F G f rfl rfl]
+  rw [map_mul,Division.map_regular,map_zero, show WeierstrassCurve.map F.curve f = F.curve.map f from rfl, curve_map F G f rfl rfl]
   exact mul_odd_field G (fun w hw => (map_ne_zero_iff f hf).mpr (free w hw)) hb v
 
 end ECSolve.Quotient

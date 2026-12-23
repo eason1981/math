@@ -76,7 +76,7 @@ theorem row_val (x : L) {xs : List L} (hn : xs.Nodup) :
     rw [row, List.toFinset_cons]
     by_cases he : y = x
     · subst y
-      simpa only [if_pos rfl, Lagrange.basis, erase_insert_eq_erase] using ih ht
+      simpa only [if_pos rfl, ite_true, Lagrange.basis, erase_insert_eq_erase] using ih ht
     · simp only [if_neg he, update_val, ih ht, Lagrange.basis, erase_insert_of_ne he]
       rw [prod_insert (by simp [hy])]
       rfl

@@ -287,7 +287,7 @@ theorem pairLoopFn_spaceRuns :
       ((hp.fst.fst.pair (P_nmin (hp.fst.snd.nadd (P.const _ 1)) hss_P)).pair hp.snd)
   have hstep_rel : SmallMemRealizes pairStepFn := by
     have hseq := memStep_pairBody.rel.seq memStep_pairBody.vp hinc_rel
-    simpa only [pairStepFn, runMemSteps_cons, runMemSteps_nil] using hseq
+    exact hseq
   have hcond_lt : P (fun p : PairLoopSmall × Ctrl => encode p) (fun p => decide (p.1.2 < p.1.1.s * p.1.1.s)) :=
     hp.fst.snd.nlt hss_P
   obtain ⟨M_c, k_c, hMc⟩ := P_spaceRuns_tight (X := fun p : PairLoopSmall × Ctrl => encode p)
@@ -1120,7 +1120,7 @@ theorem bsiLoop_spaceRuns
       ((hp.fst.fst.pair (P_nmin (hp.fst.snd.nadd (P.const _ 1)) hNP)).pair hp.snd)
   have hstep_rel : SmallMemRealizes step := by
     have hseq := hbody.rel.seq hbody.vp hinc_rel
-    simpa only [step, runMemSteps_cons, runMemSteps_nil] using hseq
+    exact hseq
   have hcond_lt : P (fun p : PairLoopSmall × Ctrl => encode p) (fun p => decide (p.1.2 < N p.1.1)) :=
     hp.fst.snd.nlt hNP
   obtain ⟨M_c, k_c, hMc⟩ := P_spaceRuns_tight (X := fun p : PairLoopSmall × Ctrl => encode p)
@@ -1347,7 +1347,7 @@ lemma denomFillColLoopFn_spaceRuns :
             C * (D_unit ctx B + Wx + 2) ^ k) :=
   bsiLoop_spaceRuns (·.s) (bsiP (P.input _)).s denomFillColBodyFn memStep_denomFillColBody
     denomFillColBodyFn_fst (fun _ _ _ hbs => by nlinarith)
-    (fun b Wx _ hbs => by have := nat_size_le_self b.s; dsimp only; omega)
+    (fun b Wx _ hbs => by have := nat_size_le_self b.s; omega)
 
 lemma denomFillNzLoopFn_spaceRuns :
     ∃ M : StackVM.Machine, ∃ C k : ℕ,
@@ -1697,6 +1697,7 @@ lemma to_S (S' : ℕ) {M : StackVM.Machine} {a b : StackVM.Store} {t S : ℕ}
 lemma max_add_eq (a b c : ℕ) : max a b + c = max (a + c) (b + c) := by omega
 lemma add_max_eq (a b c : ℕ) : a + max b c = max (a + b) (a + c) := by omega
 
+set_option maxRecDepth 1024 in
 set_option maxHeartbeats 2400000 in
 /-- Full `SpaceRuns` realization of `denomPowMemFn` (`denomPowMachine`):
 allocates `mem_den`, populates it from `b`, runs `DenomMemoVM.denomCommonMemoSeriesFn`, raises

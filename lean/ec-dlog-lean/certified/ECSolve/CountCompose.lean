@@ -24,7 +24,7 @@ def comp (A B : Coord K) : Coord K :=
 
 lemma eval_subst (hn : p.natDegree ≤ n) (hx : B.num.eval x = B.den.eval x * z) :
     (substPoly B n p).eval x = B.den.eval x ^ n * p.eval z := by
-  rw [substPoly,eval_finset_sum,eval_eq_sum_range' (Nat.lt_succ_of_le hn),Finset.mul_sum]
+  rw [substPoly,eval_finsetSum,eval_eq_sum_range' (Nat.lt_succ_of_le hn),Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro i hi
   have he := Nat.add_sub_of_le (Nat.le_of_lt_succ (Finset.mem_range.mp hi))
@@ -35,7 +35,7 @@ lemma eval_subst (hn : p.natDegree ≤ n) (hx : B.num.eval x = B.den.eval x * z)
 
 lemma eval_subst_inf (p : K[X]) (n : ℕ) (hx : B.den.eval x = 0) :
     (substPoly B n p).eval x = p.coeff n * (B.num.eval x)^n := by
-  rw [substPoly,eval_finset_sum,Finset.sum_range_succ]
+  rw [substPoly,eval_finsetSum,Finset.sum_range_succ]
   have he : ∀ i ∈ Finset.range n, (C (p.coeff i)*B.num^i*B.den^(n-i)).eval x = 0 := by
     intro i hi
     have hn : n-i ≠ 0 := (Nat.sub_pos_of_lt (Finset.mem_range.mp hi)).ne'

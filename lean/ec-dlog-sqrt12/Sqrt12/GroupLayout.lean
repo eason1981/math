@@ -1441,7 +1441,6 @@ theorem GroupSpec.mass_summable_and_bound (G : GroupSpec) (M₀ : ℕ) (hg : 1 �
       linarith
     exact h1.trans h2
   have hres := tsum_exp_neg_multi_le hc G.shiftVec (fun z => Real.pi * pot (fun i => (z i : ℝ)) / 2) hlb
-  dsimp only at hres
   have hneg : ∀ z : Fin G.dim → ℤ, -(Real.pi * pot (fun i => (z i : ℝ)) / 2) = -Real.pi * pot (fun i => (z i : ℝ)) / 2 := by
     intro z; ring
   simp_rw [hneg] at hres

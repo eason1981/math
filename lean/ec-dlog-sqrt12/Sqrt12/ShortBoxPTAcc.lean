@@ -452,7 +452,7 @@ theorem sbEvalLeaf_error {spec : ShortBoxSpec} (hv : spec.Valid)
             (sbCutoffAt spec j) (fun v => (((sbWeightTables spec).getD j.val []).getD v 0 : ℝ))
             ⟨fr.getD j.val 0, hfr j⟩‖
         ≤ ∏ _j : Fin spec.numConstraints, (2 : ℝ) ^ (5 * Pf + sbWeightBits spec) := by
-          refine Finset.prod_le_prod (fun _ _ => norm_nonneg _) fun j _ => ?_
+          refine Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) fun j _ => ?_
           have hLpos : 0 < DampedFilter.period spec.numConstraints (sbCutoffAt spec) j :=
             DampedFilter.period_pos (by unfold ShortBoxSpec.numConstraints; omega) _ j
           have hmL : sbCutoffAt spec j < DampedFilter.period spec.numConstraints (sbCutoffAt spec) j :=
@@ -512,8 +512,8 @@ theorem sbEvalLeaf_error {spec : ShortBoxSpec} (hv : spec.Valid)
       have hPfr : (1 : ℝ) ≤ (Pf : ℝ) := by exact_mod_cast hPf1
       have hpi : 0 < Real.pi := Real.pi_pos
       have hpot_le : DampedFilter.potential (sbCutoffAt spec) (sbEvalJ spec e0 br u X) / 2 ≤
-          (Pf : ℝ) * DampedFilter.potential (sbCutoffAt spec) (sbEvalJ spec e0 br u X) := by nlinarith
-      nlinarith
+          (Pf : ℝ) * DampedFilter.potential (sbCutoffAt spec) (sbEvalJ spec e0 br u X) := by nlinarith only [hpot_nn, hPfr]
+      nlinarith only [hpi, hpot_le]
     have hsum_g : Summable fun X : Fin spec.totalDim → ℤ =>
         ‖((Real.exp (-Real.pi * affineQuadR (sbQuadMat spec Pf e0 br u)
             (sbQuadLin spec Pf e0 br u) (sbQuadConst spec Pf e0 br u) (fun i => (X i : ℝ))) : ℝ) : ℂ) *
@@ -788,7 +788,7 @@ private theorem sbExactBranchSum_eq {spec : ShortBoxSpec} (hv : spec.Valid) :
           unfold sbExactProdZ
           rw [Complex.norm_intCast, Int.cast_prod, Finset.abs_prod]
           calc _ ≤ ∏ _j : Fin spec.numConstraints, (2 : ℝ) ^ sbWeightBits spec :=
-                Finset.prod_le_prod (fun _ _ => abs_nonneg _) fun j _ => by
+                Finset.prod_le_prod₀ (fun _ _ => abs_nonneg _) fun j _ => by
                   rw [if_pos (hin j)]
                   have hab := sbWeightTables_abs_le spec j (sbEvalJ spec e0 br u_l X j)
                   have hcast : |(((sbWeightTables spec).getD j.val []).getD (sbEvalJ spec e0 br u_l X j) 0 : ℝ)| =
@@ -1565,7 +1565,7 @@ theorem sbCursor_correct {spec : ShortBoxSpec} (hv : spec.Valid) :
             rw [Finset.abs_prod]
             calc ∏ j : Fin spec.numConstraints, _
                 ≤ ∏ _j : Fin spec.numConstraints, (2 : ℝ) ^ sbWeightBits spec :=
-                  Finset.prod_le_prod (fun _ _ => abs_nonneg _) fun j _ => by rw [if_pos (hin j)]; exact ha_bd j _ (hin j)
+                  Finset.prod_le_prod₀ (fun _ _ => abs_nonneg _) fun j _ => by rw [if_pos (hin j)]; exact ha_bd j _ (hin j)
               _ = _ := by rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
           have h1 : (1 : ℝ) ≤ Real.exp (Real.pi * (spec.numConstraints : ℝ) / 2) *
               Real.exp (-Real.pi * DampedFilter.potential (sbCutoffAt spec) (sbEvalJ spec e0 br u_l X) / 2) := by

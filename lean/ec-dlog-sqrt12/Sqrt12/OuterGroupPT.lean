@@ -207,7 +207,7 @@ theorem sectorChoicesCount_le_overhead {n len : ℕ} (hn : 900 ≤ n) (hlen : le
     have : 2 ^ 0 < n := by omega
     exact (Nat.lt_clog_iff_pow_lt (by decide : 1 < 2)).mpr this
   have hclog_le_log : (Nat.clog 2 n : ℝ) ≤ 2 * Real.logb 2 (n : ℝ) := by
-    have hlt : 2 ^ (Nat.clog 2 n - 1) < n := Nat.pow_pred_clog_lt_self (by decide) hn1
+    have hlt : 2 ^ (Nat.clog 2 n - 1) < n := Nat.pow_pred_clog_lt_self 2 hn1
     have h1 : ((Nat.clog 2 n - 1 : ℕ) : ℝ) < Real.logb 2 (n : ℝ) := by
       rw [Real.lt_logb_iff_rpow_lt (by norm_num) (by positivity), Real.rpow_natCast]
       exact_mod_cast hlt
@@ -584,7 +584,7 @@ noncomputable def nodeElem {p e_w : ℕ} (fLift : (ZMod (p ^ (e_w + 1)))[X]) (m 
 private lemma listToPolyZMod_coeff (M₀ : ℕ) (cs : List ℕ) (k : ℕ) :
     (NodeTypes.listToPolyZMod M₀ cs).coeff k = ((cs.getD k 0 : ℕ) : ZMod M₀) := by
   unfold NodeTypes.listToPolyZMod
-  rw [Polynomial.finset_sum_coeff]
+  rw [Polynomial.finsetSum_coeff]
   by_cases hk : k < cs.length
   · rw [Finset.sum_eq_single k]
     · simp
@@ -638,7 +638,6 @@ theorem nodeElem_reduce_ne_zero {p e_w m r : ℕ} [Fact p.Prime]
   rw [← map_zero (AdjoinRoot.mk f), adjoinRoot_mk_eq_iff_of_deg_lt hP_deg h0_deg] at h0
   obtain ⟨i, hi⟩ := nodeDigits_ne_zero (Fact.out : p.Prime).pos hr
   have hc := congrArg (fun P => P.coeff i.val) h0
-  dsimp only at hc
   rw [listToPolyZMod_coeff, Polynomial.coeff_zero] at hc
   have hlt_p : (nodeDigits p m r).getD i.val 0 < p := by
     rw [List.getD_eq_getElem _ _ (by simp [nodeDigits_length, i.isLt])]
@@ -674,7 +673,6 @@ theorem nodeElem_reduce_inj {p e_w m N : ℕ} [Fact p.Prime]
     apply List.ext_getElem (by simp [nodeDigits_length])
     intro k hk1 hk2
     have hc := congrArg (fun P => P.coeff k) heq
-    dsimp only at hc
     rw [listToPolyZMod_coeff, listToPolyZMod_coeff, List.getD_eq_getElem _ _ hk1, List.getD_eq_getElem _ _ hk2] at hc
     have hlt1 := nodeDigits_lt (Fact.out : p.Prime).pos _ (List.getElem_mem hk1)
     have hlt2 := nodeDigits_lt (Fact.out : p.Prime).pos _ (List.getElem_mem hk2)

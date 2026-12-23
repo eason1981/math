@@ -73,7 +73,7 @@ private lemma listToPolyZMod_eq_evalPoly (M₀ : ℕ) (cs : List ℕ) :
   ext k
   rw [ArrayScanVM.coeff_evalPoly]
   unfold NodeTypes.listToPolyZMod
-  rw [Polynomial.finset_sum_coeff]
+  rw [Polynomial.finsetSum_coeff]
   by_cases hk : k < cs.length
   · rw [dif_pos hk, Finset.sum_eq_single k]
     · simp [List.getElem?_eq_getElem hk]
@@ -320,9 +320,9 @@ theorem map_stepSummand {s : ℕ} (F : ECSolve.Frame (Fin s → ℤ) K₁) (φ :
       ECIdentity.Division.regular (mapFrame F φ).curve (mapFrame F φ).W (mapFrame F φ).e 0 b v := by
     intro b v
     have h := ECIdentity.Division.map_regular F.curve F.W F.e 0 b v φ.toRingHom
-    have hmap : F.curve.map φ.toRingHom = (mapFrame F φ).curve := by
+    have hmap : WeierstrassCurve.map F.curve φ.toRingHom = (mapFrame F φ).curve := by
       simp [ECSolve.Frame.curve, mapFrame, WeierstrassCurve.map]
-    rw [hmap, map_zero] at h
+    erw [hmap, map_zero] at h
     exact h
   simp only [hreg]
   rfl
@@ -511,11 +511,11 @@ private lemma fst_stepSummand {K : Type*} [Field K] {s : ℕ} (T : Family.Data (
   have hreg : ∀ b v, π₁ (ECIdentity.Division.regular T.frame.curve T.frame.W T.frame.e 0 b v) =
       ECIdentity.Division.regular T.F.curve T.F.W T.F.e 0 b v := fun b v => by
     have h := ECIdentity.Division.map_regular T.frame.curve T.frame.W T.frame.e 0 b v π₁
-    have hmap : T.frame.curve.map π₁ = T.F.curve := by
+    have hmap : WeierstrassCurve.map T.frame.curve π₁ = T.F.curve := by
       simp [ECSolve.Frame.curve, WeierstrassCurve.map, π₁, Family.Data.frame, Family.mix]
     have hW : (⇑π₁ ∘ T.frame.W) = T.F.W := by funext w; rfl
     have he : T.frame.e = T.F.e := T.anchor.symm
-    rw [hmap, hW, map_zero] at h
+    erw [hmap, hW, map_zero] at h
     exact h.trans (by rw [he])
   simp only [hreg]
   rfl
@@ -564,7 +564,7 @@ private lemma jet_sum_recovery_iff {K₀ K : Type*} [Field K₀] [Field K] (φ :
       (ECIdentity.Flatten.rep (∑ ε : Fin s → Bool,
         Project.jetWeight K_deg T.y₀ U_br I_br ε * (cut K K_deg ((D₀.2 ε) ^ e₀) * g_ε ε))).eval 1 /
         (D₀.1 ^ e₀) = φ target := by
-    rw [hjet_sum, rep_finset_sum, Polynomial.eval_finset_sum, Finset.sum_div]
+    rw [hjet_sum, rep_finset_sum, Polynomial.eval_finsetSum, Finset.sum_div]
     rw [Finset.sum_congr rfl fun j _ => hRec_j j, htarget]
   constructor
   · intro hne h0
@@ -742,7 +742,6 @@ private theorem outer_query_recovery_abstract
       (fun x hx q i => hb_ord x hx q i)
       (fun x hx i => hb_top j x hx i)
       (fun x hx r i => by
-        dsimp only
         split_ifs with hrl
         · exact hb_q x hx ⟨r, hrl⟩ i
         · simp)
@@ -763,7 +762,6 @@ private theorem outer_query_recovery_abstract
     (fun ε => cut K K_deg (liftTrunc (seriesComp (polyToTrunc K_deg (recSum ε))
       (truncSeries K_deg ((T.path ε).main (T.seed ε)).t))))
     (fun ε => by
-      dsimp only
       rw [hrecSum ε]
       refine Finset.sum_congr rfl fun j _ => ?_
       congr 1
@@ -780,7 +778,7 @@ private theorem outer_query_recovery_abstract
       dsimp only [f_j]
       rw [Prod.fst_sum, map_sum]
       refine Finset.sum_congr rfl fun x _ => ?_
-      rw [fst_stepSummand, map_stepSummand, map_sphereExtScalar, hTF, hbcol]
+      rw [fst_stepSummand]; erw [map_stepSummand, map_sphereExtScalar, hTF, hbcol]
       rfl)
 
 /-- **Master Single-Query Algebraic Recovery Theorem (`outer_query_recovery_eq`)**:

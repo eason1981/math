@@ -550,7 +550,7 @@ theorem buildReplicateFalse_space :
   have hWhile := ctrlWhile_space padCondM body (fun k => decide (0 < k)) cs rests u
     L B0 (20 * B0) W_big
     (fun j hj => by dsimp only [cs]; exact decide_eq_true (by omega))
-    (by dsimp only [cs]; rw [Nat.sub_self]; rfl)
+    (by rw [show cs L = 0 from Nat.sub_self L]; rfl)
     hCond_runs hBody_runs
   have hcs0 : cs 0 = L := by simp [cs]
   have hcsL : cs L = 0 := by simp [cs]
@@ -1499,7 +1499,7 @@ private theorem bigSearch_math_correct_aux (D : BigInput) (n a d B Y : ℕ)
   have hw_ord : ∀ j : ℤ, w_ord j ≠ 0 ↔ j • C.P = 0 := fun j => by
     have h := chainWeight_ne_zero_iff F reg sp hlongC hY_gt1 hY_odd hM_lt_Yd
       hproj.odd hproj.cast hP_kill 0 (by simp) j
-    simpa only [map_zero] using h
+    simp only [map_zero] at h; exact h
   have hw_log : ∀ j : ℤ, w_log j ≠ 0 ↔ j • C.P = C.Q hΔC := fun j => by
     have h := chainWeight_ne_zero_iff F reg sp hlongC hY_gt1 hY_odd hM_lt_Yd
       hproj.odd hproj.cast hP_kill Chart.Input.second hQ_kill j

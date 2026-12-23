@@ -1242,7 +1242,7 @@ theorem sphereStep_branch_tate {s : ℕ} (T : Family.Data (Fin s) K)
     have hpath := ECSolve.Quotient.path_regular P hs (fun i : Fin 0 => i.elim0) hb v
     change br (ECIdentity.Division.regular T.frame.curve T.frame.W T.frame.e 0 b v) = _
     rw [hmap, map_zero]
-    have hcurve : T.frame.curve.map br = (P.frame hs).curve := rfl
+    have hcurve : WeierstrassCurve.map T.frame.curve br = (P.frame hs).curve := rfl
     have hW : br ∘ T.frame.W = P.net hs := rfl
     have he : T.frame.e = axis T.o := rfl
     rw [hcurve, hW, he]

@@ -324,7 +324,7 @@ theorem alias_pointwise_bound (hh : 0 < h) {Pf Astar : ℝ}
           ∏ i : Fin h, |dampedAxis Pf (period h m i) (m i) (a i) (J i)|
             ≤ ∏ i : Fin h, (Astar * Real.exp (π * Pf) *
                 Real.exp (-π * Pf * (J i : ℝ) / ((m i + 1 : ℕ) : ℝ))) :=
-              prod_le_prod (fun _ _ => abs_nonneg _)
+              prod_le_prod₀ (fun _ _ => abs_nonneg _)
                 (fun i _ => abs_dampedAxis_le (by linarith) hA (a i) (ha i) (J i))
           _ = (∏ _i : Fin h, Astar) * (∏ _i : Fin h, Real.exp (π * Pf)) *
                 (∏ i : Fin h, Real.exp (-π * Pf * (J i : ℝ) / ((m i + 1 : ℕ) : ℝ))) := by

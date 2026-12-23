@@ -116,7 +116,7 @@ theorem exists_gram_columns {B : Matrix (Fin s) (Fin s) ℝ} (hB : B.PosDef) :
     -- `B⁻¹` is symmetric since `B` is symmetric:
     have hsym : B⁻¹.transpose = B⁻¹ := by
       rw [Matrix.transpose_nonsing_inv, show B.transpose = B from by
-        simpa [Matrix.conjTranspose] using hB.isHermitian.eq]
+        simpa [Matrix.conjTranspose_eq_transpose_of_trivial] using hB.isHermitian.eq]
     exact congrFun (congrFun hsym i) j
   have hErec : ∀ y, energy (reciprocal v) y = matQuad B⁻¹ y := by
     intro y; rw [energy_eq_matQuad, hgram_rec]
@@ -152,7 +152,9 @@ theorem general_bilinear_poisson {B : Matrix (Fin s) (Fin s) ℝ} (hB : B.PosDef
   let r : (Fin s → ℤ) → ℝ := fun u => c' + dot f (coords u) + dot (t u) b'
   let x : (Fin s → ℤ) → (Fin s → ℝ) := fun _ => -b'
   have hq : Summable (fun u => mass (q u)) := by
-    simpa only [ECIdentity.Poisson.weight, q, sub_eq_add_neg] using hpair.input.summable (-a')
+    have hs := hpair.input.summable (-a')
+    unfold ECIdentity.Poisson.weight at hs
+    simpa only [q, sub_eq_add_neg] using hs
   obtain ⟨hl, hr, he⟩ := hpair.families hq r x t
   have el : lhs (energy v) q r x t = fun p =>
       wave (matQuad B (coords p.1 - a') + matQuad B (coords p.2 - b'))
@@ -200,6 +202,7 @@ def childSum {s : ℕ} (qA : (Fin s → ℝ) → ℝ) (a : Fin s → ℝ) (Q : (
     (fun i => (a i - (if ε i then (1 : ℝ) else 0)) / 2)
     (fun x => Q (fun i => 2 * x i + (if ε i then 1 else 0)))
 
+set_option maxHeartbeats 400000 in
 /-- Splitting `quadGaussSum` into its `2^s` parity children (`z = 2*x + ε`). -/
 theorem quadGaussSum_eq_sum_children {s : ℕ} {μ : ℝ} (hμ : 0 < μ)
     (qA : (Fin s → ℝ) → ℝ) (a : Fin s → ℝ) (Q : (Fin s → ℤ) → ℝ)
@@ -224,10 +227,10 @@ theorem quadGaussSum_eq_sum_children {s : ℕ} {μ : ℝ} (hμ : 0 < μ)
         symm
         exact Finset.prod_univ_sum (t := T) (f := fun i k => Real.exp (-π * μ * ((k : ℝ) - a i) ^ 2))
       _ ≤ ∏ i : Fin s, ∑' k : ℤ, Real.exp (-π * μ * ((k : ℝ) - a i) ^ 2) :=
-        prod_le_prod (fun _ _ => sum_nonneg fun _ _ => (Real.exp_pos _).le) fun i _ =>
+        prod_le_prod₀ (fun _ _ => sum_nonneg fun _ _ => (Real.exp_pos _).le) fun i _ =>
           (h1d i).1.sum_le_tsum (T i) (fun _ _ => (Real.exp_pos _).le)
       _ ≤ ∏ _i : Fin s, (2 + 1 / √μ) :=
-        prod_le_prod (fun _ _ => tsum_nonneg fun _ => (Real.exp_pos _).le) fun i _ => (h1d i).2
+        prod_le_prod₀ (fun _ _ => tsum_nonneg fun _ => (Real.exp_pos _).le) fun i _ => (h1d i).2
       _ = (2 + 1 / √μ) ^ s := by rw [prod_const, card_univ, Fintype.card_fin]
   have hmaj_sum : Summable maj :=
     summable_of_sum_le (fun _ => prod_nonneg fun _ _ => (Real.exp_pos _).le) hmaj_fin

@@ -822,7 +822,7 @@ theorem colLoopFn_spaceRuns :
   have hbody1 := memStep_colPointPart.pipe hwt_ite
   have hstep_rel : SmallMemRealizes colLoopStepFn := by
     have hseq := hbody1.rel.seq hbody1.vp hinc_rel
-    simpa only [colLoopStepFn, runMemSteps_cons, runMemSteps_nil] using hseq
+    exact hseq
   have hcond_lt : P (fun p : ColLoopSmall × Ctrl => encode p) (fun p => decide (p.1.2 < p.1.1.s)) :=
     hp.fst.snd.nlt hs_P
   obtain ⟨M_c, k_c, hMc⟩ := P_spaceRuns_tight (X := fun p : ColLoopSmall × Ctrl => encode p)

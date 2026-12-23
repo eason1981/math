@@ -134,7 +134,6 @@ theorem posDef_dom_of_invNormExp {s : ℕ} {A : Matrix (Fin s) (Fin s) ℚ}
       rw [mulVec_mulVec, Matrix.nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr hAR_det_ne),
         one_mulVec, mulVec_smul] at h1
       have h2 := congrArg ((hH.eigenvalues k)⁻¹ • ·) h1.symm
-      dsimp only at h2
       rw [smul_smul, inv_mul_cancel₀ hlam_pos.ne', one_smul] at h2
       exact h2
     have hv_ne : v ≠ 0 := by

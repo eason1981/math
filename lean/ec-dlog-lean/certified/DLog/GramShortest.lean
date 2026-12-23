@@ -124,7 +124,7 @@ private theorem visit_spec (G : QMat n) (c : List ℤ → ℚ) (sq : List ℚ) (
       x ≠ 0 → normSq G (vector n (visit G c t E z b)) ≤ normSq G x := by
   induction t generalizing z E b with
   | nil =>
-    simp only [visit, consider, ExactBall.paths, Finset.mem_singleton,
+    simp only [visit, consider, ExactBall.paths, List.length_nil, Finset.mem_singleton,
       forall_eq, List.reverse_nil, List.nil_append]
     split
     · rename_i h

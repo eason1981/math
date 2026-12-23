@@ -38,7 +38,6 @@ theorem mass_bound (P : Phase d) :
   intro j
   have hj := Finset.single_le_sum (f:=fun j => (P.Q i j).natAbs)
     (fun _ _ => Nat.zero_le _) (Finset.mem_univ j)
-  dsimp only at hj
   omega
 
 theorem height_bound (P : Phase d) : mass P + mass P ≤ 2^height P :=

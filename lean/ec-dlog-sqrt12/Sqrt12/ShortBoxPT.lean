@@ -644,7 +644,7 @@ theorem sbCursorRun_width_le {spec : ShortBoxSpec} (hv : spec.Valid) (n : ℕ)
       have hx_le : (termVecIter spec.m_x D (List.replicate spec.m_x 0) uIdx)[j]'hj ≤ D := by
         have h1 : ((termVecIter spec.m_x D (List.replicate spec.m_x 0) uIdx)[j]'hj) ^ 2 ≤ D := by
           exact_mod_cast hsq
-        nlinarith
+        nlinarith only [h1]
       exact Nat.size_le_size hx_le
     · rw [(hfinal_fields (by omega)).2.2.1]
       refine ⟨by simp, fun x hx => ?_⟩
@@ -673,7 +673,7 @@ theorem sbCursorRun_width_le {spec : ShortBoxSpec} (hv : spec.Valid) (n : ℕ)
         | cons r rp =>
           have htl := ih rp (by simpa using hp) (fun j hj => by
             have := hlt (j + 1) (by simp; omega); simpa using this)
-          have ha : a < r := by simpa using hlt 0 (by simp)
+          have ha : a < r := hlt 0 (by simp)
           have hasz : a.size ≤ r.size := Nat.size_le_size ha.le
           rw [width_encode_cons, width_encode_nat]
           simp only [List.map_cons, List.sum_cons, List.length_cons]
@@ -724,7 +724,7 @@ theorem sbCursorRun_width_le {spec : ShortBoxSpec} (hv : spec.Valid) (n : ℕ)
                 (sbCutoffAt spec j) (fun v => (((sbWeightTables spec).getD j.val []).getD v 0 : ℝ))
                 ⟨p.2.2.2.getD j.val 0, hfr_k j⟩‖
             ≤ ∏ _j : Fin spec.numConstraints, (2 : ℝ) ^ (5 * Pf + sbWeightBits spec) := by
-              refine Finset.prod_le_prod (fun _ _ => norm_nonneg _) fun j _ => ?_
+              refine Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) fun j _ => ?_
               have hLpos : 0 < DampedFilter.period spec.numConstraints (sbCutoffAt spec) j :=
                 DampedFilter.period_pos (by unfold ShortBoxSpec.numConstraints; omega) _ j
               have hmL : sbCutoffAt spec j < DampedFilter.period spec.numConstraints (sbCutoffAt spec) j :=
@@ -885,7 +885,7 @@ theorem sbCursorRun_width_le {spec : ShortBoxSpec} (hv : spec.Valid) (n : ℕ)
   have hw_br : (encode cur.branchDigits).width ≤ 4 * spec.depth * spec.m_x + 1 := by
     have h1 := width_encode_list_nat_le cur.branchDigits 2 hbr_bd.2
     rw [hbr_bd.1] at h1
-    nlinarith
+    nlinarith only [h1]
   have hw_u : (encode cur.termVec).width ≤ spec.m_x * ((spec.m_x * spec.finalW ^ 2).size + 2) + 1 := by
     have h1 := width_encode_list_nat_le cur.termVec (spec.m_x * spec.finalW ^ 2).size hu_bd.2
     rwa [hu_bd.1] at h1

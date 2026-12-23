@@ -1011,10 +1011,10 @@ theorem jacobiTruncFn_agrees {dst tSlot K B : ℕ} {ctx : RingCtx} {c : Ctrl} {r
     | zero =>
       dsimp only [Function.iterate_zero_apply]
       refine ⟨⟨validCtrl_oneIRegFn hv3.1 (by decide), hv3.2⟩,
-        by simpa [oneIRegFn] using h3_s4,
-        by simpa [oneIRegFn] using h3_s5,
+        by simpa [oneIRegFn, getSReg, setIReg] using h3_s4,
+        by simpa [oneIRegFn, getSReg, setIReg] using h3_s5,
         by simpa using h10_0, by simpa using h11_0,
-        by simpa [ECIdentity.Boxes.jacobi, ECIdentity.Boxes.A] using hdst0,
+        by simpa [ECIdentity.Boxes.jacobi, ECIdentity.Boxes.A, ECIdentity.Boxes.tri] using hdst0,
         fun s hs hsd => by
           rw [hne2 s (by unfold numSlots; omega) (by omega),
             hne1 s (by unfold numSlots; omega) (by omega),

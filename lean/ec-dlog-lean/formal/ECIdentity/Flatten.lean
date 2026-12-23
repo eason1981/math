@@ -47,7 +47,6 @@ theorem cut_iff_trunc (K : ℕ) (f g : PowerSeries L) :
     · rfl
   · intro h i hi
     have e := congrArg (fun P : L[X] => P.coeff i) h
-    dsimp only at e
     rwa [PowerSeries.coeff_trunc, PowerSeries.coeff_trunc, if_pos hi, if_pos hi] at e
 
 /-- A lift is chosen only to use the power series truncation library.
@@ -124,7 +123,7 @@ def ordinaryPoly (box : Finset (σ → ℤ)) (u : β → Jet L K)
 theorem eval_ordinary (box : Finset (σ → ℤ)) (u : β → Jet L K)
     (p : β → (σ → ℤ) → ℤ) (x : L) :
     (ordinaryPoly box u p).eval x = Node box (values u x) p := by
-  simp only [ordinaryPoly, Node, values, eval_finset_sum, eval_prod, eval_pow]
+  simp only [ordinaryPoly, Node, values, eval_finsetSum, eval_prod, eval_pow]
 
 theorem degree_ordinary (box : Finset (σ → ℤ)) (u : β → Jet L K)
     (p : β → (σ → ℤ) → ℤ) (D : ℕ)

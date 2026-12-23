@@ -123,7 +123,7 @@ theorem square_le_twice_pow (k : ℕ) : k ^ 2 ≤ 2 * 2 ^ k := by
 theorem clog_square (s : ℕ) : Nat.clog 2 (s + 2) ^ 2 ≤ 4 * (s + 1) := by
   let k := Nat.clog 2 (s + 2)
   have hk : 0 < k := Nat.clog_pos (by decide) (by omega)
-  have hp : 2 ^ k.pred < s + 2 := Nat.pow_pred_clog_lt_self (by decide) (by omega)
+  have hp : 2 ^ k.pred < s + 2 := Nat.pow_pred_clog_lt_self 2 (by omega)
   have hpow : 2 ^ k ≤ 2 * (s + 1) := by
     calc
       2 ^ k = 2 ^ k.pred * 2 := by rw [← pow_succ, show k.pred + 1 = k from Nat.succ_pred_eq_of_pos hk]

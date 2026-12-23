@@ -734,7 +734,7 @@ private theorem emitTaggedLoop_runs (buf acc s a : Word) :
       (io (tagged (buf.reverse ++ acc) ++ s) a) (buf.length * 2 + 1) := by
   induction buf generalizing acc with
   | nil =>
-    simpa using Machine.loop_stop (g := emitting) rfl (Machine.atom emitTaggedEdit)
+    simpa [emitTaggedLoop, io, scanStore] using Machine.loop_stop (g := emitting) rfl (Machine.atom emitTaggedEdit)
   | cons b buf ih =>
     have hstep : (Machine.atom emitTaggedEdit).Runs
         (scanStore ⟨tagged acc ++ s, b :: buf, []⟩ a)
@@ -1509,7 +1509,7 @@ private theorem stepPrefixWork0_space (ts : List Tree) (k : ℕ) (hk : k ≤ ts.
     rw [workWidth_le_iff]
     intro i
     by_cases hi : i = 0
-    · subst hi; simp
+    · subst hi; simp; exact (le_max_left _ _).trans (Nat.le_add_right _ _)
     · simp only [Function.update_of_ne hi]
       exact (le_workWidth wRest i).trans (le_max_right _ _)
   have hloop : SpaceRuns stepPrefixWork0 (st 0) (st k) (k * ((1 + (6 * D + 4)) + 1) + 1) W := by
@@ -2471,7 +2471,7 @@ theorem liftR_executes {M : StackVM.Machine} {W n L₀ : ℕ} {c : M.State} {r' 
   induction h with
   | done r n hw => exact .done r l n 0 hw le_rfl
   | @next q r r' n hw _ ih =>
-    exact .step rfl hw le_rfl (by simpa only [perform_idle] using ih)
+    exact .step rfl hw le_rfl (by simpa only [Machine.step, perform_idle] using ih)
 
 theorem liftR_runs {M : StackVM.Machine} {r r' l : Store} {T W L₀ : ℕ}
     (h : SpaceRuns M r r' T W) :
@@ -2492,7 +2492,7 @@ theorem liftL_executes {M : StackVM.Machine} {W n L₀ : ℕ} {c : M.State} {r l
   induction h with
   | done l n hw => exact .done r l n 0 le_rfl hw
   | @next q l l' n hw _ ih =>
-    exact .step rfl le_rfl hw (by simpa only [perform_idle] using ih)
+    exact .step rfl le_rfl hw (by simpa only [Machine.step, perform_idle] using ih)
 
 theorem liftL_runs {M : StackVM.Machine} {r l l' : Store} {T W L₀ : ℕ}
     (h : SpaceRuns M l l' T W) :
@@ -2542,7 +2542,7 @@ theorem branchOn_true_runs {g : View → View → Bool} {P₁ P₂ : TwoZoneProg
     (fun _ _ _ => rfl) (.done r' l' 0 0 hr' hl')
   rw [Nat.add_zero, Nat.add_zero] at h₁_emb
   exact .step (next := some (some (.inl P₁.start))) (actR := idle) (actL := idle)
-    (by simp [branchOn, hg]) hr hl (by simpa only [perform_idle] using h₁_emb)
+    (by simp [branchOn, hg]) hr hl (by simpa only [perform_idle, redirectOpt] using h₁_emb)
 
 theorem branchOn_false_runs {g : View → View → Bool} {P₁ P₂ : TwoZoneProg inner}
     {S L₀ S₀ G N₀ : ℕ} {r l r' l' : Store}
@@ -2555,7 +2555,7 @@ theorem branchOn_false_runs {g : View → View → Bool} {P₁ P₂ : TwoZonePro
     (fun _ _ _ => rfl) (.done r' l' 0 0 hr' hl')
   rw [Nat.add_zero, Nat.add_zero] at h₂_emb
   exact .step (next := some (some (.inr P₂.start))) (actR := idle) (actL := idle)
-    (by simp [branchOn, hg]) hr hl (by simpa only [perform_idle] using h₂_emb)
+    (by simp [branchOn, hg]) hr hl (by simpa only [perform_idle, redirectOpt] using h₂_emb)
 
 /-- Pop top bit of `r.main` (leaving `l` untouched). -/
 def popMainR : TwoZoneProg inner :=
@@ -2630,7 +2630,7 @@ theorem loop_go_runs {g : View → View → Bool} {body : TwoZoneProg inner}
   obtain ⟨hr, hwl⟩ := hb.width_start
   have hb_emb := hb.redirect_to (P' := loop g body) some (some none) (fun _ _ _ => rfl) hl
   exact .step (next := some (some body.start)) (actR := idle) (actL := idle)
-    (by simp [loop, hg]) hr hwl (by simpa only [perform_idle] using hb_emb)
+    (by simp [loop, hg]) hr hwl (by simpa only [perform_idle, redirectOpt] using hb_emb)
 
 /-- General series theorem for `loop` summing variable per-iteration outer steps `G j`
 and inner call counts `N j` while keeping peak space `S`, `S₀` independent of iteration count. -/
@@ -2704,7 +2704,7 @@ theorem iterLoop_runs_sum (body : TwoZoneProg inner)
         (popMainR_runs (b j) (w j) (u j) (ls j) L₀).mono
           (by simp only [width_io_two, List.length_cons] at hrj ⊢; omega) le_rfl hlj le_rfl le_rfl
       exact (seq_runs hpop (hbj.mono (Nat.le_succ S) le_rfl le_rfl le_rfl le_rfl)).mono
-        (by omega) (by simp) (by simp) (by dsimp only; omega) (by omega)
+        (by omega) (by simp) (by simp) (by omega) (by omega)
     · simp [rs, observe, io, peek, hend]
     · simp only [rs, width_io_two, List.length_cons] at hrend ⊢; omega
   have hpopEnd : (popMainR (inner := inner)).Runs (S + 1) L₀ S₀
@@ -2773,7 +2773,7 @@ private theorem popTagToAuxL_runs (w acc s u : Word) (L₀ : ℕ) :
       (2 * w.length + 1) 0 := by
   induction w generalizing acc with
   | nil =>
-    simpa [tagged] using
+    simpa [tagged, popTagToAuxL] using
       loop_stop_runs (inner := inner) (g := fun vR _ => vR.main.1 == some true)
         (atom fun vR _ => ({ idle with main := .pop₂ }, { idle with aux := .push (vR.main.2.getD false) }))
         (r := io (false :: s) u) (l := io [] acc) (L₀ := L₀) (by simp [observe, io, peek])
@@ -2814,7 +2814,7 @@ private theorem auxToMainL_runs (r : Store) (m a : Word) (L₀ : ℕ) :
       r (io m a) r (io (a.reverse ++ m) []) (2 * a.length + 1) 0 := by
   induction a generalizing m with
   | nil =>
-    simpa using
+    simpa [auxToMainL] using
       loop_stop_runs (inner := inner) (g := fun _ vL => vL.aux.1.isSome)
         (atom fun _ vL => (idle, { idle with aux := .pop, main := .push (vL.aux.1.getD false) }))
         (r := r) (l := io m []) (L₀ := L₀) (by simp [observe, io, peek]) le_rfl (by simp [width_io_two])
@@ -2872,7 +2872,7 @@ private theorem mainToAuxL_runs (r : Store) (m a : Word) (L₀ : ℕ) :
       r (io m a) r (io [] (m.reverse ++ a)) (2 * m.length + 1) 0 := by
   induction m generalizing a with
   | nil =>
-    simpa using
+    simpa [mainToAuxL] using
       loop_stop_runs (inner := inner) (g := fun _ vL => vL.main.1.isSome)
         (atom fun _ vL => (idle, { idle with main := .pop, aux := .push (vL.main.1.getD false) }))
         (r := r) (l := io [] a) (L₀ := L₀) (by simp [observe, io, peek]) le_rfl (by simp [width_io_two])
@@ -2908,7 +2908,7 @@ private theorem auxToTagR_runs (a acc s u : Word) (L₀ : ℕ) :
       (2 * a.length + 1) 0 := by
   induction a generalizing acc with
   | nil =>
-    simpa using
+    simpa [auxToTagR] using
       loop_stop_runs (inner := inner) (g := fun _ vL => vL.aux.1.isSome)
         (atom fun _ vL =>
           ({ idle with main := .push₂ true (vL.aux.1.getD false) }, { idle with aux := .pop }))

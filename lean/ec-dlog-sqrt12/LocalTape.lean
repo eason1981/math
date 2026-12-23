@@ -361,7 +361,7 @@ theorem buffer_return {q s : Λ} {u v : Γ} {l k : List Γ} {L R U V : ListBlank
       (TM0.step M (buffer s v k L' R') = none ↔ TM0.step M (buffer s v k U V) = none) := by
   obtain ⟨hr, hp, hs, hfix, hh⟩ := return_home (b := buffer q u l L' R')
     (f := buffer s v k L' R') (W := fun x => -(l.length : ℤ) ≤ x ∧ x ≤ 0)
-    he hw (by dsimp; omega) home rfl (buffer_inside q u l L' R' L R) rfl
+    he hw (by omega) home rfl (buffer_inside q u l L' R' L R) rfl
     (by simpa only [hlen] using buffer_inside s v k L' R' U V)
     (buffer_outside q s u v l k L' R' hlen)
   refine ⟨ListBlank.ext ?_, ListBlank.ext ?_, hr, hp, hs, hh⟩

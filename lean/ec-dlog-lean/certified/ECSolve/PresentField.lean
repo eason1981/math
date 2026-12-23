@@ -54,7 +54,7 @@ def interpret : (modulus b).Extension ≃ₐ[k] L :=
 
 theorem interpret_gen : interpret b (modulus b).gen = b.gen := by
   change quotient b (VectorField.value (VectorField.gen (modulus b).cs b.dim)) = _
-  rw [VectorField.value_gen,quotient,AdjoinRoot.equiv'_apply,AdjoinRoot.liftAlgHom_root]
+  rw [VectorField.value_gen,quotient,AdjoinRoot.equiv'_apply]; apply AdjoinRoot.liftAlgHom_root
 
 theorem interpret_vector (x : (modulus b).Extension) :
     interpret b x = aeval b.gen (poly (List.ofFn x.coeffs)) := by

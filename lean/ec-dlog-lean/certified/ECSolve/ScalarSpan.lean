@@ -33,7 +33,7 @@ theorem power_le (m e : ℕ) : m^e ≤ e^e * 2^m := by
 
 theorem rounding_power (x : ℕ) : 2 ^ Nat.clog 2 x ≤ 2*x + 1 := by
   by_cases hx : 1 < x
-  · have h := Nat.pow_pred_clog_lt_self (by decide : 1 < 2) hx
+  · have h := Nat.pow_pred_clog_lt_self 2 hx
     cases he : Nat.clog 2 x with
     | zero => simp
     | succ n =>

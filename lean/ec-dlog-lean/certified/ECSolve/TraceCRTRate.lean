@@ -118,12 +118,13 @@ theorem scaleBudget_ratio :
 def scaledTime (p a k n : ℕ) := runCost (n ^ p) (2 ^ scalePower n) a k
 
 theorem scaledTime_rate (p a k : ℕ) : ScaleRate (scaledTime p a k) (max 1 (k : ℝ)) := by
+  show ScaleRate (fun n => runCost (n ^ p) (2 ^ scalePower n) a k) (max 1 (k : ℝ))
   have hw := ScaleRate.linear.pow p
   have hpre := (hw.add (ScaleRate.const 2 (by decide))).pow a
   have hexp := (ScaleRate.const 12 (by decide)).mul ScaleRate.exponential
   have hmain := ((hw.add ScaleRate.exponential).add (ScaleRate.const 5 (by decide))).pow k
   have h := (hpre.add hexp).add hmain
-  simpa only [scaledTime, runCost, mul_zero, mul_one, max_self, zero_add,
+  simpa only [runCost, mul_zero, mul_one, max_self, zero_add,
     max_eq_right zero_le_one, max_eq_left zero_le_one] using h
 
 theorem scaledTime_ratio (p a k : ℕ) :

@@ -5,6 +5,8 @@ import Mathlib.NumberTheory.ModularForms.Basic
 import Mathlib.NumberTheory.ModularForms.QExpansion
 import Sqrt12.WeilModule
 
+set_option maxHeartbeats 400000
+
 /-!
 # Theta series for the residue-shell lattice `L_B^h`
 
@@ -270,7 +272,6 @@ lemma theta1D_S {B : ℕ} (hB : 0 < B) (u : ℝ) (τ : ℍ) :
     simp [Complex.I_sq]
   rw [hLHS, hRHS] at hpois
   have hmul := congrArg (a ^ (1 / 2 : ℂ) * ·) hpois
-  dsimp only at hmul
   rw [← mul_assoc, mul_one_div_cancel hapow_ne, one_mul] at hmul
   exact hmul.symm
 
@@ -473,7 +474,7 @@ lemma tendsto_theta1_atImInfty (A : ℕ) (δ : D1 A) :
       (𝓝 (∑ k : Fin (Bval A),
         (∑' p : ℤ, if (Bval A : ℝ) * (p : ℝ) + shiftX A δ k = 0 then (1 : ℂ) else 0) *
         (∑' q : ℤ, if (Bval A : ℝ) * (q : ℝ) + shiftY A δ k = 0 then (1 : ℂ) else 0))) := by
-    refine tendsto_finset_sum Finset.univ fun k _ => ?_
+    refine tendsto_finsetSum Finset.univ fun k _ => ?_
     exact (tendsto_theta1D_atImInfty (Bval_pos A) _).mul (tendsto_theta1D_atImInfty (Bval_pos A) _)
   have hval : (∑ k : Fin (Bval A),
       (∑' p : ℤ, if (Bval A : ℝ) * (p : ℝ) + shiftX A δ k = 0 then (1 : ℂ) else 0) *
@@ -939,7 +940,7 @@ lemma tendsto_theta_atImInfty (A h : ℕ) (δ : D A h) :
     Tendsto (theta A h δ) atImInfty (𝓝 (if δ = 0 then (1 : ℂ) else 0)) := by
   have hprod : Tendsto (theta A h δ) atImInfty
       (𝓝 (∏ i : Fin h, if δ i = 0 then (1 : ℂ) else 0)) :=
-    tendsto_finset_prod Finset.univ fun i _ => tendsto_theta1_atImInfty A (δ i)
+    tendsto_finsetProd Finset.univ fun i _ => tendsto_theta1_atImInfty A (δ i)
   have hval : (∏ i : Fin h, if δ i = 0 then (1 : ℂ) else 0) = if δ = 0 then (1 : ℂ) else 0 := by
     by_cases hδ : δ = 0
     · subst hδ; simp
@@ -972,8 +973,8 @@ lemma isBoundedAtImInfty_theta_slash (A h : ℕ) (δ : D A h) (M : SL(2, ℤ)) :
     IsBoundedAtImInfty (theta A h δ ∣[(h : ℤ)] M) := by
   obtain ⟨U, hU⟩ := exists_weilMatrix A h M
   rw [theta_weilSubgroup A h hU δ]
-  rw [IsBoundedAtImInfty, Filter.BoundedAtFilter, Finset.sum_fn]
-  refine Asymptotics.IsBigO.sum fun γ _ => ?_
+  rw [IsBoundedAtImInfty, Filter.BoundedAtFilter]
+  apply Asymptotics.IsBigO.sum; intro γ _
   exact (isBoundedAtImInfty_theta A h γ).const_smul_left (U.val δ γ)
 
 /-- Constant term at cusp `0`: `lim_{Im τ → ∞} (theta A h (deltaZ A h z) |_h S) τ = (-I)^h / (2B)^h`. -/
@@ -983,7 +984,7 @@ lemma tendsto_theta_deltaZ_S (A h : ℕ) (z : Fin h → ZMod (Bval A)) :
   rw [theta_S]
   have hlim : Tendsto (fun τ : ℍ => ∑ γ : D A h, (U_S A h (deltaZ A h z) γ) * theta A h γ τ)
       atImInfty (𝓝 (∑ γ : D A h, U_S A h (deltaZ A h z) γ * (if γ = 0 then (1 : ℂ) else 0))) := by
-    refine tendsto_finset_sum Finset.univ fun γ _ => ?_
+    refine tendsto_finsetSum Finset.univ fun γ _ => ?_
     exact (tendsto_theta_atImInfty A h γ).const_mul _
   have hsum : (∑ γ : D A h, U_S A h (deltaZ A h z) γ * (if γ = 0 then (1 : ℂ) else 0)) =
       (-I) ^ h / (2 * Bval A : ℂ) ^ h := by
@@ -1049,7 +1050,6 @@ lemma mem_shellSet (A h : ℕ) (z : Fin h → ZMod (Bval A)) (j : ℕ)
   have hle : ∀ i : Fin h, vw.1 i ^ 2 + vw.2 i ^ 2 ≤ (j : ℤ) := fun i => by
     have h1 := Finset.single_le_sum (f := fun k => vw.1 k ^ 2 + vw.2 k ^ 2)
       (fun k _ => add_nonneg (sq_nonneg _) (sq_nonneg _)) (Finset.mem_univ i)
-    dsimp only at h1
     omega
   have hint_le : ∀ x : ℤ, x ^ 2 ≤ (j : ℤ) → -(j : ℤ) ≤ x ∧ x ≤ (j : ℤ) := fun x hx => by
     have h1 : x ≤ x ^ 2 := by nlinarith [sq_nonneg x]

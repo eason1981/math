@@ -342,7 +342,6 @@ theorem P_natPowLoop {I : Type} {X : I → Tree} {p m : I → ℕ}
       (hms.mul hp.bitSize).add (BinaryPT.Small.const X 2)
     obtain ⟨k, hk⟩ := hbound
     refine ⟨k, fun i j hj => ?_⟩
-    dsimp only
     rw [natPowLoop_eq, width_encode_nat]
     have hs1 : (p i ^ j).size ≤ j * (p i).size + 1 := size_pow_le_mul_size (p i) j
     have hs2 : j * (p i).size ≤ m i * (p i).size := Nat.mul_le_mul_right _ hj
@@ -361,7 +360,6 @@ theorem P_rPow {I : Type} {X : I → Tree} {M₀ : I → ℕ} {rem a : I → Rin
       (hrem.length_small.mul (hM'.bitSize.add (BinaryPT.Small.const X 2))).succ
     obtain ⟨k, hk⟩ := hw
     refine ⟨k, fun i j _ => ?_⟩
-    dsimp only
     obtain ⟨hlen, hlt⟩ := rPowLoop_bounds (M₀ i) (rem i) (a i) (e i) (e i).size j
     have h1 := width_encode_list_le (rPowLoop (M₀ i) (rem i) (a i) (e i) (e i).size j)
       (w := (modSafe (M₀ i)).size + 1) (fun x hx => by
@@ -387,7 +385,6 @@ theorem P_rGeomSumLoop {I : Type} {X : I → Tree} {M₀ : I → ℕ} {rem d : I
       (hrem.length_small.mul (hM'.bitSize.add (BinaryPT.Small.const X 2))).succ
     obtain ⟨k, hk⟩ := hw
     refine ⟨k, fun i j _ => ?_⟩
-    dsimp only
     obtain ⟨hlen, hlt⟩ := rGeomSumLoop_bounds (M₀ i) (rem i) (d i) j
     have h1 := width_encode_list_le (rGeomSumLoop (M₀ i) (rem i) (d i) j)
       (w := (modSafe (M₀ i)).size + 1) (fun x hx => by
@@ -433,7 +430,7 @@ noncomputable def evalPoly (M₀ : ℕ) (a : RingElem) : (ZMod M₀)[X] :=
 lemma coeff_evalPoly (M₀ : ℕ) (a : RingElem) (n : ℕ) :
     (evalPoly M₀ a).coeff n = if h : n < a.length then (a[n]'h : ZMod M₀) else 0 := by
   unfold evalPoly
-  rw [Polynomial.finset_sum_coeff]
+  rw [Polynomial.finsetSum_coeff]
   simp_rw [Polynomial.coeff_monomial]
   by_cases hn : n < a.length
   · rw [dif_pos hn, Finset.sum_eq_single ⟨n, hn⟩]
@@ -525,7 +522,7 @@ theorem evalElem_rConst {M₀ : ℕ} (fLift : (ZMod M₀)[X]) {m : ℕ} (hm : 0 
 
 theorem evalElem_rOne {M₀ : ℕ} (fLift : (ZMod M₀)[X]) {m : ℕ} (hm : 0 < m) :
     evalElem fLift (rOne M₀ m) = 1 := by
-  simpa using evalElem_rConst fLift hm 1
+  simpa [rOne] using evalElem_rConst fLift hm 1
 
 lemma evalPoly_rAdd (M₀ : ℕ) {a b : RingElem} (hlen : a.length = b.length) :
     evalPoly M₀ (rAdd M₀ a b) = evalPoly M₀ a + evalPoly M₀ b := by
@@ -764,9 +761,7 @@ lemma evalPoly_map_redCoeff (p e : ℕ) (a : RingElem) :
   ext n
   rw [Polynomial.coeff_map, coeff_evalPoly, coeff_evalPoly]
   simp only [rModP, List.length_map]
-  split_ifs with h
-  · simp [redCoeff, ZMod.natCast_mod]
-  · simp
+  split_ifs with h <;> simp [redCoeff, ZMod.natCast_mod] <;> omega
 
 /-- Reducing `ctxPoly (p^(e+1)) rem` via `redCoeff p e` gives `ctxPoly p (rModP p rem)`. -/
 lemma ctxPoly_map_redCoeff (p e : ℕ) (rem : RingElem) :
@@ -805,7 +800,7 @@ theorem evalElem_rHenselInv {p e : ℕ} [Fact p.Prime] {rem a : RingElem}
         (natPowLoop p rem.length - 2)).2
       refine List.ext_getElem (by simp [rModP]) fun i hi _ => ?_
       simp only [rModP, List.getElem_map]
-      exact Nat.mod_eq_of_lt (hlt _ (List.getElem_mem (by simpa [rModP] using hi)))
+      exact Nat.mod_eq_of_lt (hlt _ (List.getElem_mem (by simpa [rModP, List.length_map, b0] using hi)))
     rw [hmod_b0]
   have hred_a : reduce hlift (evalElem fLift a) = evalElem f (rModP p a) := by
     unfold evalElem
@@ -2436,7 +2431,6 @@ lemma validCtrl_incIRegFn {ctx : RingCtx} {L B : ℕ} {c : Ctrl}
     (hc : ValidCtrl ctx L B c) {r : ℕ} (hr : r ≠ 4) :
     ValidCtrl ctx L B (incIRegFn r c) := by
   refine validCtrl_setIReg hc hr ?_
-  dsimp only
   have h4 : getIReg c 4 = L := hc.2.2.2.2.2.1
   have hLB : L ≤ B := hc.2.2.1
   split_ifs with hlt
@@ -2560,7 +2554,7 @@ theorem Realizes.forReg0Up {r : ℕ} (hr : r < numIRegs) (hr4 : r ≠ 4)
         ((P_getIReg P_self r).nadd (P.const _ 1)) (P_getIReg P_self r)))
   let step : Ctrl × List Row → Ctrl × List Row := fun s => let s' := body s; (incIRegFn r s'.1, s'.2)
   have hstep_real : Realizes step d := by
-    simpa [step, max_eq_left (Nat.zero_le d)] using hbody.seq hpres hinc
+    simpa [step, Function.comp_def, max_eq_left (Nat.zero_le d)] using hbody.seq hpres hinc
   have hstep_pres : ValidPres step := fun ctx L B c rs hv =>
     let h1 := hpres ctx L B c rs hv
     ⟨validCtrl_incIRegFn h1.1 hr4, h1.2⟩
@@ -2632,7 +2626,7 @@ theorem Realizes.forReg1Up {r : ℕ} (hr : r < numIRegs) (hr4 : r ≠ 4)
         ((P_getIReg P_self r).nadd (P.const _ 1)) (P_getIReg P_self r)))
   let step : Ctrl × List Row → Ctrl × List Row := fun s => let s' := body s; (incIRegFn r s'.1, s'.2)
   have hstep_real : Realizes step d := by
-    simpa [step, max_eq_left (Nat.zero_le d)] using hbody.seq hpres hinc
+    simpa [step, Function.comp_def, max_eq_left (Nat.zero_le d)] using hbody.seq hpres hinc
   have hstep_pres : ValidPres step := fun ctx L B c rs hv =>
     let h1 := hpres ctx L B c rs hv
     ⟨validCtrl_incIRegFn h1.1 hr4, h1.2⟩
@@ -2704,7 +2698,7 @@ theorem Realizes.forRegDown {r : ℕ} (hr : r < numIRegs) (hr4 : r ≠ 4)
     fun ctx L B c rs hv => ⟨validCtrl_decIRegFn hv.1 hr4, hv.2⟩
   let step : Ctrl × List Row → Ctrl × List Row := fun s => body (decIRegFn r s.1, s.2)
   have hstep_real : Realizes step d := by
-    simpa [step, max_eq_right (Nat.zero_le d)] using hdec.seq hdec_pres hbody
+    simpa [step, Function.comp_def, max_eq_right (Nat.zero_le d)] using hdec.seq hdec_pres hbody
   have hstep_pres : ValidPres step := fun ctx L B c rs hv =>
     hpres ctx L B _ _ ⟨validCtrl_decIRegFn hv.1 hr4, hv.2⟩
   let cond : Ctrl → Bool := fun c => decide (0 < getIReg c r) && decide (getIReg c r ≤ getIReg c 4)
@@ -3077,7 +3071,8 @@ theorem Realizes.runScan (op a b c : ℕ) : Realizes (runScanFn op a b c) 1 := b
     fun ctx L B ctrl rs hv => ⟨validCtrl_zeroIRegFn hv.1 (by decide), hv.2⟩
   have hsc : Realizes (fun st => scanList (scanStepFn op a b c) st.1 st.2) 1 :=
     Realizes.of_scan (P_scanStepFn op a b c) (scanStepFn_valid op a b c)
-  simpa [runScanFn, Function.comp_def, max_eq_right (Nat.zero_le 1)] using hz.seq hzp hsc
+  show Realizes (fun x => scanList (scanStepFn op a b c) (zeroIRegFn 0 x.1) x.2) 1
+  simpa [Function.comp_def, max_eq_right (Nat.zero_le 1)] using hz.seq hzp hsc
 
 /-- Helper: `scanStepFn` never modifies any integer register `k ≠ 0`. -/
 lemma scanStepFn_getIReg_ne (op a b c : ℕ) {ctx : RingCtx} {L B : ℕ} {ctrl : Ctrl} {row : Row}
@@ -3295,7 +3290,7 @@ lemma runScanFn_readEntry_ne {op a b c : ℕ} {ctx : RingCtx} {L B : ℕ} {ctrl 
     rw [runScanFn, scanList_length]; exact hjr
   unfold readEntry
   rw [List.getD_eq_getElem _ _ hjout, List.getD_eq_getElem _ _ hjr]
-  unfold runScanFn; dsimp only
+  unfold runScanFn at hjout ⊢; dsimp only
   rw [scanList_getElem _ _ rs hjr]
   have hrj : ValidRow ctx (rs[j]'hjr) := hv.2.2 _ (List.getElem_mem hjr)
   have hslen : s < (rs[j]'hjr).length := by rw [hrj.1]; exact hs
@@ -3338,7 +3333,7 @@ lemma runScanFn_readEntry_zero {a b c : ℕ} {ctx : RingCtx} {L B : ℕ} {ctrl :
     readEntry ctx (runScanFn 0 a b c (ctrl, rs)).2 j a = rZero ctx.2.length := by
   have hjr : j < rs.length := by rw [hv.2.1]; exact hj
   have hjout : j < (runScanFn 0 a b c (ctrl, rs)).2.length := by rw [runScanFn, scanList_length]; exact hjr
-  unfold readEntry; rw [List.getD_eq_getElem _ _ hjout]; unfold runScanFn; dsimp only
+  unfold readEntry; rw [List.getD_eq_getElem _ _ hjout]; unfold runScanFn at hjout ⊢; dsimp only
   rw [scanList_getElem _ _ rs hjr]
   have hpre := scanList_runScan_prefix (op := 0) (a := a) (b := b) (c := c) hv j (Nat.le_of_lt hj)
   have halen : a < (rs[j]'hjr).length := by rw [(hv.2.2 _ (List.getElem_mem hjr)).1]; exact ha
@@ -3349,7 +3344,7 @@ lemma runScanFn_readEntry_copy {a b c : ℕ} {ctx : RingCtx} {L B : ℕ} {ctrl :
     readEntry ctx (runScanFn 1 a b c (ctrl, rs)).2 j a = readEntry ctx rs j b := by
   have hjr : j < rs.length := by rw [hv.2.1]; exact hj
   have hjout : j < (runScanFn 1 a b c (ctrl, rs)).2.length := by rw [runScanFn, scanList_length]; exact hjr
-  unfold readEntry; rw [List.getD_eq_getElem _ _ hjout, List.getD_eq_getElem _ _ hjr]; unfold runScanFn; dsimp only
+  unfold readEntry; rw [List.getD_eq_getElem _ _ hjout, List.getD_eq_getElem _ _ hjr]; unfold runScanFn at hjout ⊢; dsimp only
   rw [scanList_getElem _ _ rs hjr]
   have hpre := scanList_runScan_prefix (op := 1) (a := a) (b := b) (c := c) hv j (Nat.le_of_lt hj)
   have halen : a < (rs[j]'hjr).length := by rw [(hv.2.2 _ (List.getElem_mem hjr)).1]; exact ha
@@ -3361,7 +3356,7 @@ lemma runScanFn_readEntry_constSReg {a b c : ℕ} {ctx : RingCtx} {L B : ℕ} {c
       if j = 0 then getSReg ctrl b else rZero ctx.2.length := by
   have hjr : j < rs.length := by rw [hv.2.1]; exact hj
   have hjout : j < (runScanFn 2 a b c (ctrl, rs)).2.length := by rw [runScanFn, scanList_length]; exact hjr
-  unfold readEntry; rw [List.getD_eq_getElem _ _ hjout]; unfold runScanFn; dsimp only
+  unfold readEntry; rw [List.getD_eq_getElem _ _ hjout]; unfold runScanFn at hjout ⊢; dsimp only
   rw [scanList_getElem _ _ rs hjr]
   have hpre := scanList_runScan_prefix (op := 2) (a := a) (b := b) (c := c) hv j (Nat.le_of_lt hj)
   have hsr := scanList_prefix_getSReg_of_pure (op := 2) (a := a) (b := b) (c := c)
@@ -3375,7 +3370,7 @@ lemma runScanFn_readEntry_add {a b c : ℕ} {ctx : RingCtx} {L B : ℕ} {ctrl : 
       rAdd ctx.1 (readEntry ctx rs j b) (readEntry ctx rs j c) := by
   have hjr : j < rs.length := by rw [hv.2.1]; exact hj
   have hjout : j < (runScanFn 3 a b c (ctrl, rs)).2.length := by rw [runScanFn, scanList_length]; exact hjr
-  unfold readEntry; rw [List.getD_eq_getElem _ _ hjout, List.getD_eq_getElem _ _ hjr]; unfold runScanFn; dsimp only
+  unfold readEntry; rw [List.getD_eq_getElem _ _ hjout, List.getD_eq_getElem _ _ hjr]; unfold runScanFn at hjout ⊢; dsimp only
   rw [scanList_getElem _ _ rs hjr]
   have hpre := scanList_runScan_prefix (op := 3) (a := a) (b := b) (c := c) hv j (Nat.le_of_lt hj)
   have halen : a < (rs[j]'hjr).length := by rw [(hv.2.2 _ (List.getElem_mem hjr)).1]; exact ha
@@ -3387,7 +3382,7 @@ lemma runScanFn_readEntry_sub {a b c : ℕ} {ctx : RingCtx} {L B : ℕ} {ctrl : 
       rSub ctx.1 (readEntry ctx rs j b) (readEntry ctx rs j c) := by
   have hjr : j < rs.length := by rw [hv.2.1]; exact hj
   have hjout : j < (runScanFn 4 a b c (ctrl, rs)).2.length := by rw [runScanFn, scanList_length]; exact hjr
-  unfold readEntry; rw [List.getD_eq_getElem _ _ hjout, List.getD_eq_getElem _ _ hjr]; unfold runScanFn; dsimp only
+  unfold readEntry; rw [List.getD_eq_getElem _ _ hjout, List.getD_eq_getElem _ _ hjr]; unfold runScanFn at hjout ⊢; dsimp only
   rw [scanList_getElem _ _ rs hjr]
   have hpre := scanList_runScan_prefix (op := 4) (a := a) (b := b) (c := c) hv j (Nat.le_of_lt hj)
   have halen : a < (rs[j]'hjr).length := by rw [(hv.2.2 _ (List.getElem_mem hjr)).1]; exact ha
@@ -3400,7 +3395,7 @@ lemma runScanFn_readEntry_axpy {a b c : ℕ} {ctx : RingCtx} {L B : ℕ} {ctrl :
         (rMul ctx.1 ctx.2 (getSReg ctrl b) (readEntry ctx rs j c)) := by
   have hjr : j < rs.length := by rw [hv.2.1]; exact hj
   have hjout : j < (runScanFn 6 a b c (ctrl, rs)).2.length := by rw [runScanFn, scanList_length]; exact hjr
-  unfold readEntry; rw [List.getD_eq_getElem _ _ hjout, List.getD_eq_getElem _ _ hjr]; unfold runScanFn; dsimp only
+  unfold readEntry; rw [List.getD_eq_getElem _ _ hjout, List.getD_eq_getElem _ _ hjr]; unfold runScanFn at hjout ⊢; dsimp only
   rw [scanList_getElem _ _ rs hjr]
   have hpre := scanList_runScan_prefix (op := 6) (a := a) (b := b) (c := c) hv j (Nat.le_of_lt hj)
   have hsr := scanList_prefix_getSReg_of_pure (op := 6) (a := a) (b := b) (c := c)
@@ -3415,7 +3410,7 @@ lemma runScanFn_readEntry_scaleNat {a b c : ℕ} {ctx : RingCtx} {L B : ℕ} {ct
       rScalar ctx.1 b (readEntry ctx rs j c) := by
   have hjr : j < rs.length := by rw [hv.2.1]; exact hj
   have hjout : j < (runScanFn 7 a b c (ctrl, rs)).2.length := by rw [runScanFn, scanList_length]; exact hjr
-  unfold readEntry; rw [List.getD_eq_getElem _ _ hjout, List.getD_eq_getElem _ _ hjr]; unfold runScanFn; dsimp only
+  unfold readEntry; rw [List.getD_eq_getElem _ _ hjout, List.getD_eq_getElem _ _ hjr]; unfold runScanFn at hjout ⊢; dsimp only
   rw [scanList_getElem _ _ rs hjr]
   have hpre := scanList_runScan_prefix (op := 7) (a := a) (b := b) (c := c) hv j (Nat.le_of_lt hj)
   have halen : a < (rs[j]'hjr).length := by rw [(hv.2.2 _ (List.getElem_mem hjr)).1]; exact ha
@@ -3428,7 +3423,7 @@ lemma runScanFn_readEntry_scaleIReg {a b c : ℕ} {ctx : RingCtx} {L B : ℕ} {c
       rScalar ctx.1 (getIReg ctrl b) (readEntry ctx rs j c) := by
   have hjr : j < rs.length := by rw [hv.2.1]; exact hj
   have hjout : j < (runScanFn 8 a b c (ctrl, rs)).2.length := by rw [runScanFn, scanList_length]; exact hjr
-  unfold readEntry; rw [List.getD_eq_getElem _ _ hjout, List.getD_eq_getElem _ _ hjr]; unfold runScanFn; dsimp only
+  unfold readEntry; rw [List.getD_eq_getElem _ _ hjout, List.getD_eq_getElem _ _ hjr]; unfold runScanFn at hjout ⊢; dsimp only
   rw [scanList_getElem _ _ rs hjr]
   have hpre := scanList_runScan_prefix (op := 8) (a := a) (b := b) (c := c) hv j (Nat.le_of_lt hj)
   have halen : a < (rs[j]'hjr).length := by rw [(hv.2.2 _ (List.getElem_mem hjr)).1]; exact ha
@@ -3441,7 +3436,7 @@ lemma runScanFn_readEntry_constNat {a b c : ℕ} {ctx : RingCtx} {L B : ℕ} {ct
       if j = 0 then rConst ctx.1 ctx.2.length b else rZero ctx.2.length := by
   have hjr : j < rs.length := by rw [hv.2.1]; exact hj
   have hjout : j < (runScanFn 18 a b c (ctrl, rs)).2.length := by rw [runScanFn, scanList_length]; exact hjr
-  unfold readEntry; rw [List.getD_eq_getElem _ _ hjout]; unfold runScanFn; dsimp only
+  unfold readEntry; rw [List.getD_eq_getElem _ _ hjout]; unfold runScanFn at hjout ⊢; dsimp only
   rw [scanList_getElem _ _ rs hjr]
   have hpre := scanList_runScan_prefix (op := 18) (a := a) (b := b) (c := c) hv j (Nat.le_of_lt hj)
   have halen : a < (rs[j]'hjr).length := by rw [(hv.2.2 _ (List.getElem_mem hjr)).1]; exact ha
@@ -3454,7 +3449,7 @@ lemma runScanFn_readEntry_addAt0 {a b c : ℕ} {ctx : RingCtx} {L B : ℕ} {ctrl
       else readEntry ctx rs j a := by
   have hjr : j < rs.length := by rw [hv.2.1]; exact hj
   have hjout : j < (runScanFn 19 a b c (ctrl, rs)).2.length := by rw [runScanFn, scanList_length]; exact hjr
-  unfold readEntry; rw [List.getD_eq_getElem _ _ hjout]; unfold runScanFn; dsimp only
+  unfold readEntry; rw [List.getD_eq_getElem _ _ hjout]; unfold runScanFn at hjout ⊢; dsimp only
   rw [scanList_getElem _ _ rs hjr]
   have hpre := scanList_runScan_prefix (op := 19) (a := a) (b := b) (c := c) hv j (Nat.le_of_lt hj)
   have hsr := scanList_prefix_getSReg_of_pure (op := 19) (a := a) (b := b) (c := c)
@@ -3473,7 +3468,7 @@ lemma runScanFn_readEntry_writeAt {a b c : ℕ} {ctx : RingCtx} {L B : ℕ} {ctr
       if j = getIReg ctrl b then getSReg ctrl c else readEntry ctx rs j a := by
   have hjr : j < rs.length := by rw [hv.2.1]; exact hj
   have hjout : j < (runScanFn 11 a b c (ctrl, rs)).2.length := by rw [runScanFn, scanList_length]; exact hjr
-  unfold readEntry; rw [List.getD_eq_getElem _ _ hjout, List.getD_eq_getElem _ _ hjr]; unfold runScanFn; dsimp only
+  unfold readEntry; rw [List.getD_eq_getElem _ _ hjout, List.getD_eq_getElem _ _ hjr]; unfold runScanFn at hjout ⊢; dsimp only
   rw [scanList_getElem _ _ rs hjr]
   have hpre := scanList_runScan_prefix (op := 11) (a := a) (b := b) (c := c) hv j (Nat.le_of_lt hj)
   have hsr := scanList_prefix_getSReg_of_pure (op := 11) (a := a) (b := b) (c := c)
@@ -3492,7 +3487,7 @@ lemma runScanFn_readEntry_writeAddAt {a b c : ℕ} {ctx : RingCtx} {L B : ℕ} {
       else readEntry ctx rs j a := by
   have hjr : j < rs.length := by rw [hv.2.1]; exact hj
   have hjout : j < (runScanFn 12 a b c (ctrl, rs)).2.length := by rw [runScanFn, scanList_length]; exact hjr
-  unfold readEntry; rw [List.getD_eq_getElem _ _ hjout, List.getD_eq_getElem _ _ hjr]; unfold runScanFn; dsimp only
+  unfold readEntry; rw [List.getD_eq_getElem _ _ hjout, List.getD_eq_getElem _ _ hjr]; unfold runScanFn at hjout ⊢; dsimp only
   rw [scanList_getElem _ _ rs hjr]
   have hpre := scanList_runScan_prefix (op := 12) (a := a) (b := b) (c := c) hv j (Nat.le_of_lt hj)
   have hsr := scanList_prefix_getSReg_of_pure (op := 12) (a := a) (b := b) (c := c)
@@ -3521,7 +3516,7 @@ lemma runScanFn_readAt {a b c : ℕ} {ctx : RingCtx} {L B : ℕ} {ctrl : Ctrl} {
       have hclen : c < (bumpCur (scanList (scanStepFn 10 a b c) (zeroIRegFn 0 ctrl) (rs.take j)).1).2.2.length := by
         change c < (scanList (scanStepFn 10 a b c) (zeroIRegFn 0 ctrl) (rs.take j)).1.2.2.length
         rw [hpre.1.2.2.2.2.2.2.1]; exact hc
-      dsimp only [scanStepFn]
+      simp only [scanStepFn]
       rw [hpre.2.1, hpre.2.2 b hb hb0, hpre.1.1]
       by_cases hjeq : j = idx
       · rw [if_pos hjeq, getSReg_setSReg_same hclen, if_pos (by omega)]
@@ -3561,7 +3556,7 @@ lemma runScanFn_shiftRight {a b c : ℕ} {ctx : RingCtx} {L B : ℕ} {ctrl : Ctr
   intro j hj
   have hjr : j < rs.length := by rw [hv.2.1]; exact hj
   have hjout : j < (runScanFn 9 a b c (ctrl, rs)).2.length := by rw [runScanFn, scanList_length]; exact hjr
-  unfold readEntry; rw [List.getD_eq_getElem _ _ hjout]; unfold runScanFn; dsimp only
+  unfold readEntry; rw [List.getD_eq_getElem _ _ hjout]; unfold runScanFn at hjout ⊢; dsimp only
   rw [scanList_getElem _ _ rs hjr]
   have halen : a < (rs[j]'hjr).length := by rw [(hv.2.2 _ (List.getElem_mem hjr)).1]; exact ha
   simp only [scanStepFn, getSlot_setSlot_same halen, hcarry j (Nat.le_of_lt hj)]
@@ -3591,7 +3586,7 @@ lemma runScanFn_dot_eval {a b c : ℕ} {ctx : RingCtx} {L B : ℕ} {ctrl : Ctrl}
       have hclen : c < (bumpCur (scanList (scanStepFn 13 a b c) (zeroIRegFn 0 ctrl) (rs.take n)).1).2.2.length := by
         change c < (scanList (scanStepFn 13 a b c) (zeroIRegFn 0 ctrl) (rs.take n)).1.2.2.length
         rw [hpre.1.2.2.2.2.2.2.1]; exact hc
-      dsimp only [scanStepFn]
+      simp only [scanStepFn]
       rw [getSReg_setSReg_same hclen, hpre.1.1, modSafe_eq hv.1.2.1.1]
       have h1 : (getSReg (scanList (scanStepFn 13 a b c) (zeroIRegFn 0 ctrl) (rs.take n)).1 c).length =
           ctx.2.length := (getSReg_valid hpre.1 c).1
@@ -3641,7 +3636,7 @@ lemma runScanFn_mulXSubC_eval {a b c : ℕ} {ctx : RingCtx} {L B : ℕ} {ctrl : 
   intro j hj
   have hjr : j < rs.length := by rw [hv.2.1]; exact hj
   have hjout : j < (runScanFn 14 a b c (ctrl, rs)).2.length := by rw [runScanFn, scanList_length]; exact hjr
-  unfold readEntry; rw [List.getD_eq_getElem _ _ hjout]; unfold runScanFn; dsimp only
+  unfold readEntry; rw [List.getD_eq_getElem _ _ hjout]; unfold runScanFn at hjout ⊢; dsimp only
   rw [scanList_getElem _ _ rs hjr]
   have hpre := scanList_runScan_prefix (op := 14) (a := a) (b := b) (c := c) hv j (Nat.le_of_lt hj)
   have hcj := hcarry j (Nat.le_of_lt hj)
@@ -4899,7 +4894,7 @@ theorem hornerEvalFn_agrees {src lamReg outReg K B : ℕ}
         change outReg < (scanList (scanStepFn 15 src lamReg outReg)
           (zeroIRegFn 0 (zeroSRegFn outReg c)) (rs.reverse.take n)).1.2.2.length
         rw [hpre.1.2.2.2.2.2.2.1]; exact hout
-      dsimp only [scanStepFn]
+      simp only [scanStepFn]
       refine ⟨by rw [getSReg_setSReg_ne hll hne]; exact hlam_n, ?_⟩
       rw [getSReg_setSReg_same hol, hpre.1.1, modSafe_eq hv.1.2.1.1, hlam_n]
       have hlen_mul : (rMulSafe ctx.1 ctx.2
@@ -4933,7 +4928,7 @@ theorem hornerEvalFn_agrees {src lamReg outReg K B : ℕ}
   dsimp only [hornerEvalFn, runScanFn, Function.comp_apply]
   rw [hfin.2, hornerEval_eq_poly_eval]
   unfold toPoly toPolyN
-  rw [Polynomial.eval_finset_sum]
+  rw [Polynomial.eval_finsetSum]
   simp_rw [Polynomial.eval_monomial]
   have hsum_eq : (∑ x : Fin (K + 1), pSer x * lam ^ x.val) =
       ∑ x : Fin (K + 1), (if h : x.val < K + 1 then pSer ⟨x.val, h⟩ * lam ^ x.val else 0) :=
@@ -4989,7 +4984,7 @@ theorem lateDivFn_agrees {p e D' dInv src K B : ℕ} [Fact p.Prime]
       rLateDiv p (p ^ e) dInv (readEntry (p ^ (e + 1), rem) rs j src) := by
     unfold readEntry
     rw [List.getD_eq_getElem _ _ hjout, List.getD_eq_getElem _ _ hjr]
-    unfold lateDivFn runScanFn; dsimp only
+    unfold lateDivFn runScanFn at hjout ⊢; dsimp only
     rw [scanList_getElem _ _ rs hjr]
     simp only [scanStepFn, getSlot_setSlot_same halen, hpre.1.1,
       hpre.2.2 5 (by unfold numIRegs; omega) (by decide),
@@ -5188,7 +5183,7 @@ theorem realizes_lagrangePoly (lamSlot valSlot dstSlot basisSlot : ℕ) :
       runScanFn_getIReg_ne 10 lamSlot 2 2 hv (by unfold numIRegs; omega) (by decide)]
   have hloop := Realizes.forReg0Up (r := 2) (by unfold numIRegs; omega) (by decide)
     houter houter_p houter_keep
-  simpa only [Function.comp_assoc] using (Realizes.runScan 0 dstSlot 0 0).seq
+  simpa only [Function.comp_def, innerBody, show max 1 (2+1) = 3 from by norm_num] using (Realizes.runScan 0 dstSlot 0 0).seq
     (ValidPres.runScan 0 dstSlot 0 0) hloop
 
 private lemma lagrangeInner_spec {p e N B lamSlot valSlot basisSlot : ℕ}

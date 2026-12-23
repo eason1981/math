@@ -296,7 +296,7 @@ lemma fillDPMem_spaceRuns :
     (fun c hlen => by dsimp only [zeroIRegFn]; rw [getIReg_set_ne hlen (by unfold numIRegs; omega) (by decide)])
     (fun _ => Nat.succ_pos _)
     (fun c v hlen => by
-      dsimp only; unfold ctrlMemCap
+      unfold ctrlMemCap
       rw [getIReg_set_ne hlen (by unfold numIRegs; omega) (by decide),
           getIReg_set_ne hlen (by unfold numIRegs; omega) (by decide),
           getIReg_set_ne hlen (by unfold numIRegs; omega) (by decide)])
@@ -305,16 +305,16 @@ lemma fillDPMem_spaceRuns :
       (by decide) (by decide) (by decide) (by decide) (by decide) (by decide))
     hCapOuter
     (fun ctx L B Mlen st hv => by
-      dsimp only; unfold fillDPOuterStepFn
+      unfold fillDPOuterStepFn
       rw [hKeepOuter ctx L B Mlen st hv 9 (by unfold numIRegs; omega)
         (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)])
     (fun ctx L B Mlen st hv => by
       have h5 := hKeepOuter ctx L B Mlen st hv 5 (by unfold numIRegs; omega)
         (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
       have hc := hCapOuter ctx L B Mlen st hv
-      dsimp only; unfold fillDPOuterStepFn at hc ⊢
+      unfold fillDPOuterStepFn at hc ⊢
       rw [h5, hc])
-    (fun c v hlen => by dsimp only; rw [getIReg_set_ne hlen (by unfold numIRegs; omega) (by decide)])
+    (fun c v hlen => by rw [getIReg_set_ne hlen (by unfold numIRegs; omega) (by decide)])
 
 /-- Shared helper for Cases 2 & 3: `bpCrossMemFn dpI dpJ dpP1 dpP2` exactness. -/
 private lemma dpCross_jet {ctx : RingCtx} {m K B Mlen code : ℕ} {st' : MemState}
@@ -375,8 +375,8 @@ private lemma dpNegLoadC12_jet {ctx : RingCtx} {m K B Mlen code kIdx tNat : ℕ}
   have e1 := loadPairCtrl_jet (p := pTmp1)
     (slotFn := fun c => slotDP (getIReg c 5) (dpC12 c) (getIReg c 8 - tNat))
     (by unfold pTmp1 numSlots; omega) (by unfold pTmp1 numSlots; omega) (by decide) hv'
-    (by dsimp only; rw [h5', hC12', h8']; exact (Nat.mul_le_mul_right (K + 1) hbd).trans hBaseM)
-    (by dsimp only; rw [h5', hC12', h8']; exact (Nat.mul_le_mul_right (K + 1) hbd).trans hBaseC)
+    (by rw [h5', hC12', h8']; exact (Nat.mul_le_mul_right (K + 1) hbd).trans hBaseM)
+    (by rw [h5', hC12', h8']; exact (Nat.mul_le_mul_right (K + 1) hbd).trans hBaseC)
   rw [hs1] at e1; obtain ⟨hv1, hm1, hir1, hp1, hfr1⟩ := e1
   obtain ⟨s2, hs2⟩ := eq_step (bpNegAoSFn pTmp1) s1
   have e2 := bpNegAoSFn_jet (p := pTmp1) (by decide) (by decide) (by decide) hv1
@@ -391,7 +391,7 @@ private lemma dpNegLoadC12_jet {ctx : RingCtx} {m K B Mlen code kIdx tNat : ℕ}
         (hfr1 0 (by unfold numSlots; omega) (by decide) (by decide)))
       ((hfr2 1 (by unfold numSlots; omega) (by decide) (by decide)).trans
         (hfr1 1 (by unfold numSlots; omega) (by decide) (by decide)))⟩
-  rw [hp2, hp1]; dsimp only; rw [h5', hC12', h8', hDP c12 hc12_lt (kIdx - tNat) (by omega)]
+  rw [hp2, hp1]; rw [h5', hC12', h8', hDP c12 hc12_lt (kIdx - tNat) (by omega)]
 
 /-- Helper: Case 2 exactness (`fillDPCase2Fn` = `bpPairFromTables`). -/
 private lemma fillDPCase2Fn_jet {ctx : RingCtx} {m K B Mlen code kIdx : ℕ} {st : MemState}
@@ -460,24 +460,24 @@ private lemma fillDPCase2Fn_jet {ctx : RingCtx} {m K B Mlen code kIdx : ℕ} {st
       have h7' := hc 7 (by unfold numIRegs; omega) (by decide) (by decide) (by decide) (by decide) (by decide)
       have h8' := hc 8 (by unfold numIRegs; omega) (by decide) (by decide) (by decide) (by decide) (by decide)
       simp only [dpI, dpJ, dpP1, dpP2, dpSp, h5', h7', h8', and_self])
-    ⟨by dsimp only; rw [hm, hJ_st, hP2_st, h8]; exact (hbd_r _ _ _ (by omega) (by omega)).1,
-     by dsimp only; rw [hm, hJ_st, hP2_st, h8]; exact (hbd_r _ _ _ (by omega) (by omega)).2,
-     by dsimp only; rw [hm, hJ_st, hP2_st, h8]; exact (hbd_r _ _ _ (by omega) (by omega)).1,
-     by dsimp only; rw [hm, hJ_st, hP2_st, h8]; exact (hbd_r _ _ _ (by omega) (by omega)).2,
-     by dsimp only; rw [hm, hI_st, hP1_st, h8]; exact (hbd_r _ _ _ (by omega) (by omega)).1,
-     by dsimp only; rw [hm, hI_st, hP1_st, h8]; exact (hbd_r _ _ _ (by omega) (by omega)).2,
-     by dsimp only; rw [hm, hI_st, hP1_st, h8]; exact (hbd_r _ _ _ (by omega) (by omega)).1,
-     by dsimp only; rw [hm, hI_st, hP1_st, h8]; exact (hbd_r _ _ _ (by omega) (by omega)).2,
-     by dsimp only; rw [hm, hI_st, hP1_st, h8]; exact (hbd_r _ _ _ (by omega) (by omega)).1,
-     by dsimp only; rw [hm, hI_st, hP1_st, h8]; exact (hbd_r _ _ _ (by omega) (by omega)).2,
-     by dsimp only; rw [hm, hI_st, hP1_st, h8]; exact (hbd_r _ _ _ (by omega) (by omega)).1,
-     by dsimp only; rw [hm, hI_st, hP1_st, h8]; exact (hbd_r _ _ _ (by omega) (by omega)).2,
-     by dsimp only; rw [hm, hJ_st, hP2_st, h8]; exact (hbd_r _ _ _ (by omega) (by omega)).1,
-     by dsimp only; rw [hm, hJ_st, hP2_st, h8]; exact (hbd_r _ _ _ (by omega) (by omega)).2,
-     by dsimp only; rw [hm, hJ_st, hP2_st, h8]; exact (hbd_r _ _ _ (by omega) (by omega)).1,
-     by dsimp only; rw [hm, hJ_st, hP2_st, h8]; exact (hbd_r _ _ _ (by omega) (by omega)).2,
-     by dsimp only; rw [hm, h8]; exact (hbd_a _ (by omega)).1,
-     by dsimp only; rw [hm, h8]; exact (hbd_a _ (by omega)).2⟩
+    ⟨by rw [hm, hJ_st, hP2_st, h8]; exact (hbd_r _ _ _ (by omega) (by omega)).1,
+     by rw [hm, hJ_st, hP2_st, h8]; exact (hbd_r _ _ _ (by omega) (by omega)).2,
+     by rw [hm, hJ_st, hP2_st, h8]; exact (hbd_r _ _ _ (by omega) (by omega)).1,
+     by rw [hm, hJ_st, hP2_st, h8]; exact (hbd_r _ _ _ (by omega) (by omega)).2,
+     by rw [hm, hI_st, hP1_st, h8]; exact (hbd_r _ _ _ (by omega) (by omega)).1,
+     by rw [hm, hI_st, hP1_st, h8]; exact (hbd_r _ _ _ (by omega) (by omega)).2,
+     by rw [hm, hI_st, hP1_st, h8]; exact (hbd_r _ _ _ (by omega) (by omega)).1,
+     by rw [hm, hI_st, hP1_st, h8]; exact (hbd_r _ _ _ (by omega) (by omega)).2,
+     by rw [hm, hI_st, hP1_st, h8]; exact (hbd_r _ _ _ (by omega) (by omega)).1,
+     by rw [hm, hI_st, hP1_st, h8]; exact (hbd_r _ _ _ (by omega) (by omega)).2,
+     by rw [hm, hI_st, hP1_st, h8]; exact (hbd_r _ _ _ (by omega) (by omega)).1,
+     by rw [hm, hI_st, hP1_st, h8]; exact (hbd_r _ _ _ (by omega) (by omega)).2,
+     by rw [hm, hJ_st, hP2_st, h8]; exact (hbd_r _ _ _ (by omega) (by omega)).1,
+     by rw [hm, hJ_st, hP2_st, h8]; exact (hbd_r _ _ _ (by omega) (by omega)).2,
+     by rw [hm, hJ_st, hP2_st, h8]; exact (hbd_r _ _ _ (by omega) (by omega)).1,
+     by rw [hm, hJ_st, hP2_st, h8]; exact (hbd_r _ _ _ (by omega) (by omega)).2,
+     by rw [hm, h8]; exact (hbd_a _ (by omega)).1,
+     by rw [hm, h8]; exact (hbd_a _ (by omega)).2⟩
     (fun st' hv' _ _ => by
       obtain ⟨hv1, hm1, hir1, hp1, hfr1⟩ := bpOneAoSFn_jet (p := pTmp1) (by decide) (by decide) (by decide) hv' hdeg
       exact ⟨hv1, hm1, fun k hk a b _ _ _ => hir1 k hk a b, hp1,
@@ -649,24 +649,24 @@ private lemma fillDPCase3BranchFn_jet {ctx : RingCtx} {m K B Mlen code kIdx tNat
       have h7' := hc 7 (by unfold numIRegs; omega) (by decide) (by decide) (by decide) (by decide) (by decide)
       have h8' := hc 8 (by unfold numIRegs; omega) (by decide) (by decide) (by decide) (by decide) (by decide)
       simp only [dpI, dpJ, dpP1, dpP2, dpC1, dpC2, dpSp, h5', h7', h8', and_self])
-    ⟨by dsimp only; rw [hm, hJ_st, hP2_st]; exact (hbd_r _ _ _ (by omega) (by omega)).1,
-     by dsimp only; rw [hm, hJ_st, hP2_st]; exact (hbd_r _ _ _ (by omega) (by omega)).2,
-     by dsimp only; rw [hm, hC1_st, h8]; exact (hbd_dp _ _ (by omega) (by omega)).1,
-     by dsimp only; rw [hm, hC1_st, h8]; exact (hbd_dp _ _ (by omega) (by omega)).2,
-     by dsimp only; rw [hm, hC2_st, h8]; exact (hbd_dp _ _ (by omega) (by omega)).1,
-     by dsimp only; rw [hm, hC2_st, h8]; exact (hbd_dp _ _ (by omega) (by omega)).2,
-     by dsimp only; rw [hm, hI_st, hP1_st]; exact (hbd_r _ _ _ (by omega) (by omega)).1,
-     by dsimp only; rw [hm, hI_st, hP1_st]; exact (hbd_r _ _ _ (by omega) (by omega)).2,
-     by dsimp only; rw [hm, hI_st, hP1_st]; exact (hbd_r _ _ _ (by omega) (by omega)).1,
-     by dsimp only; rw [hm, hI_st, hP1_st]; exact (hbd_r _ _ _ (by omega) (by omega)).2,
-     by dsimp only; rw [hm, hC2_st, h8]; exact (hbd_dp _ _ (by omega) (by omega)).1,
-     by dsimp only; rw [hm, hC2_st, h8]; exact (hbd_dp _ _ (by omega) (by omega)).2,
-     by dsimp only; rw [hm, hC1_st, h8]; exact (hbd_dp _ _ (by omega) (by omega)).1,
-     by dsimp only; rw [hm, hC1_st, h8]; exact (hbd_dp _ _ (by omega) (by omega)).2,
-     by dsimp only; rw [hm, hJ_st, hP2_st]; exact (hbd_r _ _ _ (by omega) (by omega)).1,
-     by dsimp only; rw [hm, hJ_st, hP2_st]; exact (hbd_r _ _ _ (by omega) (by omega)).2,
-     by dsimp only; rw [hm]; exact (hbd_a _ (by omega)).1,
-     by dsimp only; rw [hm]; exact (hbd_a _ (by omega)).2⟩
+    ⟨by rw [hm, hJ_st, hP2_st]; exact (hbd_r _ _ _ (by omega) (by omega)).1,
+     by rw [hm, hJ_st, hP2_st]; exact (hbd_r _ _ _ (by omega) (by omega)).2,
+     by rw [hm, hC1_st, h8]; exact (hbd_dp _ _ (by omega) (by omega)).1,
+     by rw [hm, hC1_st, h8]; exact (hbd_dp _ _ (by omega) (by omega)).2,
+     by rw [hm, hC2_st, h8]; exact (hbd_dp _ _ (by omega) (by omega)).1,
+     by rw [hm, hC2_st, h8]; exact (hbd_dp _ _ (by omega) (by omega)).2,
+     by rw [hm, hI_st, hP1_st]; exact (hbd_r _ _ _ (by omega) (by omega)).1,
+     by rw [hm, hI_st, hP1_st]; exact (hbd_r _ _ _ (by omega) (by omega)).2,
+     by rw [hm, hI_st, hP1_st]; exact (hbd_r _ _ _ (by omega) (by omega)).1,
+     by rw [hm, hI_st, hP1_st]; exact (hbd_r _ _ _ (by omega) (by omega)).2,
+     by rw [hm, hC2_st, h8]; exact (hbd_dp _ _ (by omega) (by omega)).1,
+     by rw [hm, hC2_st, h8]; exact (hbd_dp _ _ (by omega) (by omega)).2,
+     by rw [hm, hC1_st, h8]; exact (hbd_dp _ _ (by omega) (by omega)).1,
+     by rw [hm, hC1_st, h8]; exact (hbd_dp _ _ (by omega) (by omega)).2,
+     by rw [hm, hJ_st, hP2_st]; exact (hbd_r _ _ _ (by omega) (by omega)).1,
+     by rw [hm, hJ_st, hP2_st]; exact (hbd_r _ _ _ (by omega) (by omega)).2,
+     by rw [hm]; exact (hbd_a _ (by omega)).1,
+     by rw [hm]; exact (hbd_a _ (by omega)).2⟩
     (fun st' hv' hm' hir' => by
       have h5' := (hir' 5 (by unfold numIRegs; omega) (by decide) (by decide) (by decide) (by decide) (by decide)).trans hm
       have h7' := (hir' 7 (by unfold numIRegs; omega) (by decide) (by decide) (by decide) (by decide) (by decide)).trans h7
@@ -810,10 +810,10 @@ private lemma fillDPBodyFn_jet {ctx : RingCtx} {m K B Mlen code kIdx : ℕ} {st 
         have e0 := loadPairCtrl_jet (p := pAcc1)
           (slotFn := fun c => slotAxis (getIReg c 5) (getIReg c 8 - (2 * getIReg c 5 + 6)))
           (by unfold pAcc1 numSlots; omega) (by unfold pAcc1 numSlots; omega) (by decide) hv
-          (by dsimp only; rw [hm, h8]; exact (Nat.mul_le_mul_right (K + 1) (slotAxis_add_two_le_offRow (by omega))).trans hOffRM)
-          (by dsimp only; rw [hm, h8]; exact (Nat.mul_le_mul_right (K + 1) (slotAxis_add_two_le_offRow (by omega))).trans hOffRC)
+          (by rw [hm, h8]; exact (Nat.mul_le_mul_right (K + 1) (slotAxis_add_two_le_offRow (by omega))).trans hOffRM)
+          (by rw [hm, h8]; exact (Nat.mul_le_mul_right (K + 1) (slotAxis_add_two_le_offRow (by omega))).trans hOffRC)
         refine ⟨e0.1, e0.2.1, e0.2.2.1, ?_⟩
-        rw [e0.2.2.2.1]; dsimp only; rw [hm, h8, hAx _ (by omega), bpAxisFromTable_eq rd (Kmax := 2 * m + 7) (by omega)]
+        rw [e0.2.2.2.1]; rw [hm, h8, hAx _ (by omega), bpAxisFromTable_eq rd (Kmax := 2 * m + 7) (by omega)]
         unfold bpAxis
         rw [if_pos (show (0 : ℤ) ≤ -(2 * (m : ℤ) + 6) + (kIdx : ℤ) by omega)]
         exact congrArg (bpAxisNat rd) (by omega)
@@ -822,15 +822,15 @@ private lemma fillDPBodyFn_jet {ctx : RingCtx} {m K B Mlen code kIdx : ℕ} {st 
         have e1 := loadPairCtrl_jet (p := pAcc1)
           (slotFn := fun c => slotAxis (getIReg c 5) ((2 * getIReg c 5 + 6) - getIReg c 8))
           (by unfold pAcc1 numSlots; omega) (by unfold pAcc1 numSlots; omega) (by decide) hv
-          (by dsimp only; rw [hm, h8]; exact (Nat.mul_le_mul_right (K + 1) (slotAxis_add_two_le_offRow (by omega))).trans hOffRM)
-          (by dsimp only; rw [hm, h8]; exact (Nat.mul_le_mul_right (K + 1) (slotAxis_add_two_le_offRow (by omega))).trans hOffRC)
+          (by rw [hm, h8]; exact (Nat.mul_le_mul_right (K + 1) (slotAxis_add_two_le_offRow (by omega))).trans hOffRM)
+          (by rw [hm, h8]; exact (Nat.mul_le_mul_right (K + 1) (slotAxis_add_two_le_offRow (by omega))).trans hOffRC)
         rw [hs1] at e1; obtain ⟨hv1, hm1, hir1, hp1, _⟩ := e1
         obtain ⟨s2, hs2⟩ := eq_step (bpNegAoSFn pAcc1) s1
         have e2 := bpNegAoSFn_jet (p := pAcc1) (by decide) (by decide) (by decide) hv1
         rw [hs2] at e2; obtain ⟨hv2, hm2, hir2, hp2, _⟩ := e2
         rw [hs1, hs2]
         refine ⟨hv2, hm2.trans hm1, fun k hk a b c d e => (hir2 k hk a b).trans (hir1 k hk a b c d e), ?_⟩
-        rw [hp2, hp1]; dsimp only; rw [hm, h8, hAx _ (by omega), bpAxisFromTable_eq rd (Kmax := 2 * m + 7) (by omega)]
+        rw [hp2, hp1]; rw [hm, h8, hAx _ (by omega), bpAxisFromTable_eq rd (Kmax := 2 * m + 7) (by omega)]
         unfold bpAxis
         rw [if_neg (show ¬ ((0 : ℤ) ≤ -(2 * (m : ℤ) + 6) + (kIdx : ℤ)) by omega)]
         exact congrArg bpNeg (congrArg (bpAxisNat rd) (by omega))
@@ -1008,11 +1008,11 @@ private lemma fillDPOuterStepFn_jet {ctx : RingCtx} {m K B Mlen code : ℕ} {si 
       obtain ⟨s2, hs2⟩ := eq_step (storePairCtrl pAcc1 (fun c => slotDP (getIReg c 5) (getIReg c 7) (getIReg c 8))) s1
       have hbd_dst := slotDP_add_two_le_numSlots hcode (show n < 2 * m + 13 by omega)
       have e2 := storePairCtrl_jet (p := pAcc1) (slotFn := fun c => slotDP (getIReg c 5) (getIReg c 7) (getIReg c 8)) hv1
-        (by dsimp only; rw [h5_1, h7_1, h8_1]; exact (Nat.mul_le_mul_right (K + 1) hbd_dst).trans hBaseM)
-        (by dsimp only; rw [h5_1, h7_1, h8_1, hcap1]; exact (Nat.mul_le_mul_right (K + 1) hbd_dst).trans hBaseC)
+        (by rw [h5_1, h7_1, h8_1]; exact (Nat.mul_le_mul_right (K + 1) hbd_dst).trans hBaseM)
+        (by rw [h5_1, h7_1, h8_1, hcap1]; exact (Nat.mul_le_mul_right (K + 1) hbd_dst).trans hBaseC)
       rw [hs2] at e2; obtain ⟨hv2, _, hir2, hst2, hpres2, hnz2⟩ := e2
-      have hdst : (fun c => slotDP (getIReg c 5) (getIReg c 7) (getIReg c 8)) s1.1 = slotDP m code n := by
-        dsimp only; rw [h5_1, h7_1, h8_1]
+      have hdst : slotDP (getIReg s1.1 5) (getIReg s1.1 7) (getIReg s1.1 8) = slotDP m code n := by
+        rw [h5_1, h7_1, h8_1]
       rw [hdst] at hst2 hpres2 hnz2
       have hfill_eq : fillDPInnerStepFn sn = s2 := by
         dsimp only [fillDPInnerStepFn, Function.comp_apply]; rw [hs1, hs2]
@@ -1351,7 +1351,7 @@ lemma prodDenomLoop_spaceRuns :
     (fun c hlen => by dsimp only [zeroIRegFn]; rw [getIReg_set_ne hlen (by unfold numIRegs; omega) (by decide)])
     (fun _ => Nat.succ_pos _)
     (fun c v hlen => by
-      dsimp only; unfold ctrlMemCap
+      unfold ctrlMemCap
       rw [getIReg_set_ne hlen (by unfold numIRegs; omega) (by decide),
           getIReg_set_ne hlen (by unfold numIRegs; omega) (by decide),
           getIReg_set_ne hlen (by unfold numIRegs; omega) (by decide)])
@@ -1360,12 +1360,12 @@ lemma prodDenomLoop_spaceRuns :
       (by decide) (by decide) (by decide) (by decide) (by decide) (by decide))
     hCapOuter
     (fun ctx L B Mlen st hv => by
-      dsimp only; unfold prodDenomOuterStepFn
+      unfold prodDenomOuterStepFn
       rw [hKeepOuter ctx L B Mlen st hv 9 (by unfold numIRegs; omega)
         (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)])
     (fun ctx L B Mlen st hv => by
-      dsimp only; rw [hCapOuter ctx L B Mlen st hv])
-    (fun c v hlen => by dsimp only; rw [getIReg_set_ne hlen (by unfold numIRegs; omega) (by decide)])
+      rw [hCapOuter ctx L B Mlen st hv])
+    (fun c v hlen => by rw [getIReg_set_ne hlen (by unfold numIRegs; omega) (by decide)])
 
 lemma prodDenomMem_spaceRuns :
     ∃ M : StackVM.Machine, ∃ C k : ℕ,
@@ -1477,8 +1477,8 @@ private lemma prodDenomInnerBodyFn_jet {ctx : RingCtx} {m K B Mlen code j : ℕ}
   have e1 := loadPairCtrl_jet (p := pAcc1)
     (slotFn := fun c => slotDP (getIReg c 5) (getIReg c 7) (2 * getIReg c 5 + getIReg c 8))
     (by unfold pAcc1 numSlots; omega) (by unfold pAcc1 numSlots; omega) (by decide) hv
-    (by dsimp only; rw [hm, h7, h8]; exact (Nat.mul_le_mul_right (K + 1) hbd_dp).trans hBaseM)
-    (by dsimp only; rw [hm, h7, h8]; exact (Nat.mul_le_mul_right (K + 1) hbd_dp).trans hBaseC)
+    (by rw [hm, h7, h8]; exact (Nat.mul_le_mul_right (K + 1) hbd_dp).trans hBaseM)
+    (by rw [hm, h7, h8]; exact (Nat.mul_le_mul_right (K + 1) hbd_dp).trans hBaseC)
   rw [hs1] at e1; obtain ⟨hv1, hm1, hir1, hp1, hfr1⟩ := e1
   have h5_1 := (hir1 5 (by unfold numIRegs; omega) (by decide) (by decide) (by decide) (by decide) (by decide)).trans hm
   have h7_1 := (hir1 7 (by unfold numIRegs; omega) (by decide) (by decide) (by decide) (by decide) (by decide)).trans h7
@@ -1488,15 +1488,15 @@ private lemma prodDenomInnerBodyFn_jet {ctx : RingCtx} {m K B Mlen code j : ℕ}
     unfold ctrlMemCap; rw [h5_1, h9_1, show getIReg s1.1 4 = K + 1 from hv1.1.1.2.2.2.2.2.1,
       hm, h9, show getIReg st.1 4 = K + 1 from hv.1.1.2.2.2.2.2.1]
   have hp1_eq : pairJet ctx K pAcc1 s1.2.1 = p := by
-    rw [hp1]; dsimp only; rw [hm, h7, h8]; exact hDP code hcode kIdx (by omega)
+    rw [hp1]; rw [hm, h7, h8]; exact hDP code hcode kIdx (by omega)
   have hden1 : colJet ctx K colDen s1.2.1 = colJet ctx K colDen st.2.1 :=
     hfr1 colDen (by unfold colDen numSlots; omega) (by decide) (by decide)
   obtain ⟨s2, hs2⟩ := eq_step (readNzCtrl (fun c => idxNzP (getIReg c 5) (getIReg c 4) (getIReg c 9) (getIReg c 7) (2 * getIReg c 5 + getIReg c 8))) s1
   have hP_bd := idxNzP_bounds (L := K + 1) hcode (show kIdx < 2 * m + 13 by omega)
   have e2 := readNzCtrl_spec (idxFn := fun c => idxNzP (getIReg c 5) (getIReg c 4) (getIReg c 9) (getIReg c 7) (2 * getIReg c 5 + getIReg c 8)) hv1
-    (by dsimp only; rw [h5_1, show getIReg s1.1 4 = K + 1 from hv1.1.1.2.2.2.2.2.1, h9_1, h7_1, h8_1]
+    (by rw [h5_1, show getIReg s1.1 4 = K + 1 from hv1.1.1.2.2.2.2.2.1, h9_1, h7_1, h8_1]
         exact lt_of_lt_of_le hP_bd.2 hM)
-    (by dsimp only; rw [h5_1, show getIReg s1.1 4 = K + 1 from hv1.1.1.2.2.2.2.2.1, h9_1, h7_1, h8_1, hcap1]
+    (by rw [h5_1, show getIReg s1.1 4 = K + 1 from hv1.1.1.2.2.2.2.2.1, h9_1, h7_1, h8_1, hcap1]
         exact Nat.le_of_lt (lt_of_lt_of_le hP_bd.2 hC))
   rw [hs2] at e2; obtain ⟨hv2, hrs2, hm2, hsr2, hir2⟩ := e2
   have hpBit_eq : sreg0Nz s2.1 = pBit := by

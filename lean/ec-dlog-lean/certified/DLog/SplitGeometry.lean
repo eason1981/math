@@ -29,7 +29,7 @@ theorem inv_diag {R : Mat n} (hr : Positive R) (i : Fin n) : R⁻¹ i i = (R i i
   have h := congrArg (fun A : Mat n => A i i)
     (mul_nonsing_inv R (isUnit_iff_ne_zero.mpr hr.det_pos.ne'))
   change (R * R⁻¹) i i = (1 : Mat n) i i at h
-  rw [mul_apply, one_apply_eq, Finset.sum_eq_single i] at h
+  rw [Matrix.mul_apply, Matrix.one_apply_eq, Finset.sum_eq_single i] at h
   · exact eq_inv_of_mul_eq_one_right h
   · intro j _ hji
     rcases hji.lt_or_gt with hlt | hgt

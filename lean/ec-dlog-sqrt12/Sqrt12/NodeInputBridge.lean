@@ -186,6 +186,7 @@ theorem buildNodeInput_valid (G : GroupSpec) (hg : 1 ≤ G.g)
     exact potential_posDef_of_lowerBound inp hc_pos (fun x => G.potentialR_quad_lowerBound M₀ hg x)
   · -- `bases_exp_pos`
     intro z hq b hb
+    change Fin G.dim → ℤ at z
     have hz : ∀ i : Fin G.dim, |z i| ≤ (C : ℤ) := G.inQuadRegion_boundC M₀ hg z hq
     simp only [inp, buildNodeInput, buildNodeInputRaw, buildShiftedBases,
       List.mem_cons, List.mem_flatMap] at hb
@@ -201,6 +202,7 @@ theorem buildNodeInput_valid (G : GroupSpec) (hg : 1 ≤ G.g)
         push_cast; nlinarith
   · -- `bases_exp_sum`
     intro z hq
+    change Fin G.dim → ℤ at z
     have hz : ∀ i : Fin G.dim, |z i| ≤ (C : ℤ) := G.inQuadRegion_boundC M₀ hg z hq
     change ((buildShiftedBases G.dim J₀ constPoly basePairs).map
         fun b => (b.exp.evalZ G.dim z).toNat).sum ≤ 1 + 3 * basePairs.length * J₀
@@ -359,8 +361,9 @@ theorem buildNodeInput_sum_eq_lifted (G : GroupSpec) (hg : 1 ≤ G.g)
         φ (nodeTargetPoly (buildNodeInput G p e_w m fRem constPoly basePairs τ)) := fun τ _ => by
     have hV := buildNodeInput_valid G hg hp hm hf_len hf_lt hc_len hc_lt hb_len hb_lt hb_bound τ
     have hs := nodeTargetRem_spec hV
-    simpa only [buildNodeInput, buildNodeInputRaw, Nat.add_sub_cancel, toR, φ, RingHom.comp_apply,
-      Polynomial.coe_mapRingHom, fLift] using hs
+    simp only [buildNodeInput, buildNodeInputRaw, toR, φ, RingHom.comp_apply,
+      Polynomial.coe_mapRingHom, fLift] at hs ⊢
+    exact hs
   rw [Finset.sum_congr rfl hspec]
   -- Step 2: Expand `nodeTargetPoly` and swap sums over `τ` and `z`!
   have hterm : ∀ τ (z : Fin G.dim → ℤ),
@@ -408,7 +411,9 @@ theorem buildNodeInput_sum_eq_lifted (G : GroupSpec) (hg : 1 ≤ G.g)
     unfold nodeSummandPoly
     dsimp only [buildNodeInput, buildNodeInputRaw]
     by_cases haff : ∀ iv ∈ G.affIntervals C τ, iv.holds G.dim z
-    · rw [if_pos haff, if_pos haff, map_mul, hbase]
+    · rw [ite_cond_eq_true _ _ (eq_true haff)]
+      erw [ite_cond_eq_true _ _ (eq_true haff)]
+      rw [map_mul, hbase]
       have hC : ∀ c : ℤ, φ (Polynomial.C c) = (c : LiftedRing p e_w fLift) := fun c => by
         simp [φ]
       rw [hC]
@@ -418,7 +423,9 @@ theorem buildNodeInput_sum_eq_lifted (G : GroupSpec) (hg : 1 ≤ G.g)
             LiftedRing p e_w fLift) = _
       rw [signAff_parity G τ z]
       push_cast; ring
-    · rw [if_neg haff, if_neg haff, map_zero]
+    · rw [ite_cond_eq_false _ _ (eq_false haff)]
+      erw [ite_cond_eq_false _ _ (eq_false haff)]
+      rw [map_zero]
       simp
   have hsum_expand : ∀ τ ∈ G.validTaus,
       φ (nodeTargetPoly (buildNodeInput G p e_w m fRem constPoly basePairs τ)) =
@@ -481,7 +488,7 @@ noncomputable def computedClearedShellWeights {ι : Type*} [Fintype ι] [Decidab
           ?_ ?_ ?_
         · intro d hd
           obtain ⟨h0, hw, hE⟩ := (ECIdentity.Residue.tagged_fiber (Or.inl rfl) (A ^ 2 + 1) (A : ℤ)
-            S M n w r d).mp hd
+            S M n w r d).mp (by simpa only [Finset.mem_filter] using hd)
           rw [ModularShell.mem_shellSet_iff]
           refine ⟨fun k => hw (e.symm k), ?_⟩
           rw [← hE, ECIdentity.Residue.energy]
@@ -496,9 +503,9 @@ noncomputable def computedClearedShellWeights {ι : Type*} [Fintype ι] [Decidab
           exact Equiv.sum_comp e.symm (fun i : S n => d.1 i.val ^ 2 + d.2 i.val ^ 2)
         · intro d₁ hd₁ d₂ hd₂ hEq
           obtain ⟨h0₁, _, _⟩ := (ECIdentity.Residue.tagged_fiber (Or.inl rfl) (A ^ 2 + 1) (A : ℤ)
-            S M n w r d₁).mp hd₁
+            S M n w r d₁).mp (by simpa only [Finset.mem_filter] using hd₁)
           obtain ⟨h0₂, _, _⟩ := (ECIdentity.Residue.tagged_fiber (Or.inl rfl) (A ^ 2 + 1) (A : ℤ)
-            S M n w r d₂).mp hd₂
+            S M n w r d₂).mp (by simpa only [Finset.mem_filter] using hd₂)
           have hEq1 : ∀ k : Fin h, d₁.1 (e.symm k).val = d₂.1 (e.symm k).val :=
             fun k => congrFun (congrArg Prod.fst hEq) k
           have hEq2 : ∀ k : Fin h, d₁.2 (e.symm k).val = d₂.2 (e.symm k).val :=
@@ -516,8 +523,10 @@ noncomputable def computedClearedShellWeights {ι : Type*} [Fintype ι] [Decidab
             (fun i => if hi : i ∈ S n then vw.1 (e ⟨i, hi⟩) else 0,
              fun i => if hi : i ∈ S n then vw.2 (e ⟨i, hi⟩) else 0)
           refine ⟨d, ?_, ?_⟩
-          · apply (ECIdentity.Residue.tagged_fiber (Or.inl rfl) (A ^ 2 + 1) (A : ℤ)
-              S M n w r d).mpr
+          · simp only [Finset.mem_filter]
+            have key := ECIdentity.Residue.tagged_fiber (Or.inl rfl) (A ^ 2 + 1) (A : ℤ) S M n w r d
+            simp only [Finset.mem_filter] at key
+            apply key.mpr
             refine ⟨fun i hi => by simp [d, hi], fun i => ?_, ?_⟩
             · simpa [d, i.property] using hw (e i)
             · rw [ECIdentity.Residue.energy]
@@ -579,7 +588,7 @@ theorem groupDim_le_overhead {n : ℕ} (hn : 4 ≤ n) (G : GroupSpec)
     have hlog : (1 : ℝ) ≤ (Nat.clog 2 n : ℝ) := by
       have h1 : 1 ≤ Nat.clog 2 n := by
         have := Nat.clog_mono_right 2 (by omega : 2 ≤ n)
-        simpa using this
+        simpa [Nat.clog_eq_one (le_refl 2) (le_refl 2)] using this
       exact_mod_cast h1
     have hraw : ECIdentity.Rate.raw n ≤ √(n : ℝ) := by
       unfold ECIdentity.Rate.raw
@@ -635,7 +644,7 @@ theorem freq_prod_le_overhead_Y4 {n : ℕ} (hn : 16 ≤ n) (G : GroupSpec) (M₀
   have hg_le : (g n : ℝ) ≤ 2 * √(Nat.clog 2 n : ℝ) := by
     have h1 := g_le_sqrt_log hn4
     have hcl1 : 1 ≤ Nat.clog 2 n := by
-      have := Nat.clog_mono_right 2 (by omega : 2 ≤ n); simpa using this
+      have := Nat.clog_mono_right 2 (by omega : 2 ≤ n); simpa [Nat.clog_eq_one (le_refl 2) (le_refl 2)] using this
     have hsq1 : (1 : ℝ) ≤ √(Nat.clog 2 n : ℝ) := by
       rw [Real.le_sqrt (by norm_num) (by positivity)]; exact_mod_cast hcl1
     linarith
@@ -643,7 +652,7 @@ theorem freq_prod_le_overhead_Y4 {n : ℕ} (hn : 16 ≤ n) (G : GroupSpec) (M₀
   have hd_le : (d n : ℝ) ≤ 4 * √(n : ℝ) := by
     have hlog : (1 : ℝ) ≤ (Nat.clog 2 n : ℝ) := by
       have h1 : 1 ≤ Nat.clog 2 n := by
-        have := Nat.clog_mono_right 2 (by omega : 2 ≤ n); simpa using this
+        have := Nat.clog_mono_right 2 (by omega : 2 ≤ n); simpa [Nat.clog_eq_one (le_refl 2) (le_refl 2)] using this
       exact_mod_cast h1
     have hraw : ECIdentity.Rate.raw n ≤ √(n : ℝ) := by
       unfold ECIdentity.Rate.raw; apply Real.sqrt_le_sqrt; exact div_le_self (by positivity) hlog
@@ -840,7 +849,7 @@ theorem freq_prod_le_overhead_Y4 {n : ℕ} (hn : 16 ≤ n) (G : GroupSpec) (M₀
             have hclog4 : 4 ≤ Nat.clog 2 n := by
               have h1 : 2 ^ 4 ≤ n := by omega
               have h2 : Nat.clog 2 (2 ^ 4) ≤ Nat.clog 2 n := Nat.clog_mono_right 2 h1
-              simpa using h2
+              rw [Nat.clog_pow 2 4 (by norm_num)] at h2; exact h2
             have hclog4_r : (4 : ℝ) ≤ (Nat.clog 2 n : ℝ) := by exact_mod_cast hclog4
             have h12 : (Nat.clog 2 n : ℝ) + 12 ≤ 4 * (Nat.clog 2 n : ℝ) := by linarith only [hclog4_r]
             have hmul : ((Nat.clog 2 n : ℝ) + 12) * (2 * (g n : ℝ)) ≤
@@ -893,14 +902,14 @@ theorem maxGaussDim_pow_le_overhead {n C_j : ℕ} (hn : 16 ≤ n) (hCj : 1 ≤ C
     have hcl_pos : 1 ≤ Nat.clog 2 n := by
       have h1 : 2 ≤ n := by omega
       have h2 := Nat.clog_mono_right 2 h1
-      simpa using h2
+      simpa [Nat.clog_eq_one (le_refl 2) (le_refl 2)] using h2
     have hlog_ge : (4 : ℝ) ≤ Real.logb 2 (n : ℝ) := by
       rw [Real.le_logb_iff_rpow_le (by norm_num) (by positivity)]
       norm_num; exact_mod_cast hn
     have hcl_le_log : (Nat.clog 2 n : ℝ) ≤ Real.logb 2 (n : ℝ) + 1 := by
       have hlt : (2 : ℝ) ^ ((Nat.clog 2 n - 1 : ℕ) : ℝ) < (n : ℝ) := by
         have hnat : 2 ^ (Nat.clog 2 n - 1) < n := by
-          have := Nat.pow_pred_clog_lt_self (by decide : 1 < 2) (by omega : 1 < n)
+          have := Nat.pow_pred_clog_lt_self 2 (by omega : 1 < n)
           exact this
         rw [Real.rpow_natCast]; exact_mod_cast hnat
       have hlb : ((Nat.clog 2 n - 1 : ℕ) : ℝ) < Real.logb 2 (n : ℝ) := by
@@ -953,7 +962,7 @@ theorem maxGaussDim_pow_le_overhead {n C_j : ℕ} (hn : 16 ≤ n) (hCj : 1 ≤ C
   have hd_mul_sqrt : (d n : ℝ) * √(Real.logb 2 (n : ℝ)) ≤ 6 * √(n : ℝ) := by
     have hcl_pos : (0 : ℝ) < (Nat.clog 2 n : ℝ) := by
       have : 1 ≤ Nat.clog 2 n := by
-        have := Nat.clog_mono_right 2 (by omega : 2 ≤ n); simpa using this
+        have := Nat.clog_mono_right 2 (by omega : 2 ≤ n); simpa [Nat.clog_eq_one (le_refl 2) (le_refl 2)] using this
       exact_mod_cast this
     have hlog_le_cl : Real.logb 2 (n : ℝ) ≤ (Nat.clog 2 n : ℝ) := by
       rw [Real.logb_le_iff_le_rpow (by norm_num) (by positivity), Real.rpow_natCast]
@@ -981,7 +990,7 @@ theorem maxGaussDim_pow_le_overhead {n C_j : ℕ} (hn : 16 ≤ n) (hCj : 1 ≤ C
   have hd_le4 : (d n : ℝ) ≤ 4 * √(n : ℝ) := by
     have hlog : (1 : ℝ) ≤ (Nat.clog 2 n : ℝ) := by
       have h1 : 1 ≤ Nat.clog 2 n := by
-        have := Nat.clog_mono_right 2 (by omega : 2 ≤ n); simpa using this
+        have := Nat.clog_mono_right 2 (by omega : 2 ≤ n); simpa [Nat.clog_eq_one (le_refl 2) (le_refl 2)] using this
       exact_mod_cast h1
     have hraw : ECIdentity.Rate.raw n ≤ √(n : ℝ) := by
       unfold ECIdentity.Rate.raw; apply Real.sqrt_le_sqrt; exact div_le_self (by positivity) hlog

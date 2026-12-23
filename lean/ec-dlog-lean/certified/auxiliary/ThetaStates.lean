@@ -467,7 +467,7 @@ lemma center_grid (a : ι → ℤ) (b : ι → ℕ) {Δ : ℝ} (hΔ : Grid 1 Δ)
     let U := 2^(k.val+1)
     have hw : Grid U (width (lengthReal b i) (k.val+1)) := by
       have hu : (0:ℕ) < U := by unfold U; positivity
-      simpa only [U,Int.cast_natCast,Nat.cast_pow,Nat.cast_ofNat] using
+      simpa only [U,width,lengthReal,Int.cast_natCast,Nat.cast_pow,Nat.cast_ofNat] using
         (Grid.divide (b i:ℤ) hu)
     have hv := (hs.mul hw).mul ht
     rw [one_mul,mul_one] at hv

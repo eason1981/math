@@ -138,7 +138,7 @@ theorem trans_zero {m n : ℕ} {lo hi : ℤ}
     (h₁ : OffsetRun M a b m 0 lo hi) (h₂ : OffsetRun M b c n 0 lo hi) :
     OffsetRun M a c (m + n) 0 lo hi := by
   have h := h₁.trans h₂
-  simpa only [Int.zero_add, min_self, max_self] using h
+  simpa only [Int.zero_add, min_self, max_self, show (1:ℕ)+1 = 2 from rfl, show max (0:ℤ) 1 = 1 from by norm_num] using h
 
 private def actTape (T : Tape Γ) : TM0.Stmt Γ → Tape Γ
   | .move dir => T.move dir
@@ -168,13 +168,13 @@ theorem single_right {q : Λ}
     (h : M a.q a.Tape.head = some (q, .move .right)) :
     OffsetRun M a ⟨q, a.Tape.move .right⟩ 1 1 0 1 := by
   have hs := single_stmt h
-  simpa only [actTape, LocalTape.advance] using hs
+  simpa only [actTape, LocalTape.advance, show (0:ℤ)+1 = 1 from by norm_num, show min (0:ℤ) 1 = 0 from by norm_num, show max (0:ℤ) 1 = 1 from by norm_num] using hs
 
 theorem single_left {q : Λ}
     (h : M a.q a.Tape.head = some (q, .move .left)) :
     OffsetRun M a ⟨q, a.Tape.move .left⟩ 1 (-1) (-1) 0 := by
   have hs := single_stmt h
-  simpa only [actTape, LocalTape.advance] using hs
+  simpa only [actTape, LocalTape.advance, show (0:ℤ)-1 = -1 from by norm_num, show min (0:ℤ) (-1) = -1 from by norm_num, show max (0:ℤ) (-1) = 0 from by norm_num] using hs
 
 end OffsetRun
 
@@ -561,7 +561,7 @@ private theorem write_right (m : StackVM.Machine) (p q r : Control m) (x : Sym)
       ⟨r, Tape.mk' (L.cons x) R.tail⟩ 1 1 0 1 :=
     OffsetRun.single_right (M := machine m) (a := ⟨q, (Tape.mk' L R).write x⟩) (q := r) hr
   have h := h₁.trans h₂
-  simpa only [Int.zero_add, min_self, max_self] using h
+  simpa only [Int.zero_add, min_self, max_self, show (1:ℕ)+1 = 2 from rfl, show max (0:ℤ) 1 = 1 from by norm_num] using h
 
 private def scanCfg (m : StackVM.Machine) (q : Option m.Q) (s : Store) (a : Action) (i : ℕ) :
     TM0.Cfg Sym (Control m) :=
@@ -615,7 +615,7 @@ private theorem advance_scan (m : StackVM.Machine) (q : Option m.Q) (s : Store) 
     (.sweep q a (advance (window s i) (column s (i + 2))))
     (.col (emit a (window s i) (column s (i + 2))))
     (written (columns (perform s a)) i) (unread (storeList s) (i + 2))
-    (by rw [hhead, machine]; simp only [Sym.toCol, if_neg hn]) rfl
+    (by rw [hhead, machine]; simp only [Sym.toCol, hn, if_false]) rfl
   rw [← window_succ, emit_window, unread_tail, ← getD_columns (perform s a) i,
     written_cons hw] at h
   exact h
