@@ -13,7 +13,7 @@ import tempfile
 HERE = Path(__file__).resolve().parent
 REV = "5450b53e5ddc75d46418fabb605edbf36bd0beb6"
 SPEC_SHA = "6731d0928a5ed700c5df440bfaff1f1f008a01215cc57805467d3dd3a90c0a59"
-RATE_SHA = "243b1c8a401ed1d27b0e8b26d5346dec6671377e5f0d8e4fe415efe5e58540b0"
+RATE_SHA = "a16e734378a0333daf209981f33cfc92a7cacb485d6fd390491a93970b8f051f"
 ROOTS = {
     "RateSqrtTwelve": {
         "SqrtTwelveRate." + decl

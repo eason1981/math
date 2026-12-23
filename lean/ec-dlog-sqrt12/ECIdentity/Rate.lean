@@ -535,7 +535,8 @@ theorem even_tuning (ht : 0 < t) : Tuning (fun n => 2 * ⌈t * raw n / 2⌉₊) 
     linarith [Nat.ceil_lt_add_one (by positivity : 0 ≤ t * raw n / 2)]
 
 theorem dim_tuning : Tuning dim 1 := by
-  simpa only [one_mul, dim] using (ceiling_tuning (by norm_num : (0 : ℝ) < 1))
+  show Tuning (fun n => ⌈raw n⌉₊) 1
+  simpa only [one_mul] using (ceiling_tuning (by norm_num : (0 : ℝ) < 1))
 
 theorem Tuning.dim_pos (hd : Tuning d t) (hn : 1 < n) : 0 < d n := by
   have h := (mul_pos hd.positive (zero_lt_one.trans_le (raw_ge_one hn))).trans_le (hd.lower n hn)

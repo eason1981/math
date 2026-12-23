@@ -1,10 +1,10 @@
 # Complete Unconditional Single-Tape TM0 Lean 4 Formalization of Theorem 1.2
 
-This directory (`Sqrt12/`) provides a complete, unconditional Lean 4 (`v4.30.0-rc2`) formalization of **Theorem 1.2** from the December 16, 2026 preprint directly against the unmodified archived `ECSolve.Specification` single-tape Mathlib `TM0` definitions.
+This directory (`Sqrt12/`) provides a complete, unconditional Lean 4 (`v4.36.0`) formalization of **Theorem 1.2** from the December 16, 2026 preprint directly against the unmodified archived `ECSolve.Specification` single-tape Mathlib `TM0` definitions.
 
 ## Verified Top-Level Theorems (`Sqrt12/Theorem12.lean`)
 
-All three theorems compile with `-DwarningAsError=true`, **zero `sorry`**, **zero custom axioms**, and **zero `unsafe` / `native_decide` / `implemented_by`**, and depend strictly on Lean's three standard foundational axioms (`propext`, `Classical.choice`, `Quot.sound`):
+All three theorems compile with **zero `sorry`**, **zero custom axioms**, and **zero `unsafe` / `native_decide` / `implemented_by`**, and depend strictly on Lean's three standard foundational axioms (`propext`, `Classical.choice`, `Quot.sound`). Under `v4.36.0` the build is not warning-free (deprecation warnings; see the Verification Record):
 
 ```lean
 Sqrt12.Theorem12.theorem_1_2_order_and_search :
@@ -34,22 +34,23 @@ Unlike arithmetic-cost-model approaches, these proofs construct concrete single-
 
 ## Reproduction
 
-Requires Lean `v4.30.0-rc2`, the pinned Mathlib packages (`5450b53e5ddc75d46418fabb605edbf36bd0beb6`), and the compiled v1 objects from `lean/ec-dlog-lean`.
+Requires Lean `v4.36.0`, the pinned Mathlib packages (`fc4f59e577feb1a4956671bc04ac18aaaf8cd842`), and the compiled v1 objects from `lean/ec-dlog-lean`.
 
 ```sh
 chmod +x build_sqrt12.sh
 ./build_sqrt12.sh /path/to/.lake/packages /path/to/v1-objects /path/to/sqrt12-objects 4
 ```
 
-This builds `ECIdentity.Shell`, `LocalTape`, `RateSqrtTwelve`, `AgainstV1`, and all 85 `Sqrt12.*` modules in topological order with `-DwarningAsError=true`, checks `#print axioms` via `Sqrt12/Audit.lean`, and runs `leanchecker --verbose --fresh Sqrt12.Theorem12`.
+This builds `ECIdentity.Shell`, `LocalTape`, `RateSqrtTwelve`, `AgainstV1`, and all 85 `Sqrt12.*` modules in topological order with `-DwarningAsError=true`, checks `#print axioms` via `Sqrt12/Audit.lean`, and runs `leanchecker --verbose --fresh Sqrt12.Theorem12`. Under `v4.36.0` the sources emit deprecation warnings (see below), so with `-DwarningAsError=true` the script stops at the first such module; build without that flag.
 
 ## Verification Record
 
-- **Compiler:** Lean `v4.30.0-rc2` with `-DwarningAsError=true` on all 85 `Sqrt12.*` modules (0 warnings, 0 errors).
+- **Compiler:** Lean `v4.36.0` with Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` on the 547-module import closure of `Sqrt12.Theorem12` (all 85 `Sqrt12.*` modules included): 0 errors. The build is **not** warning-free: 1,856 warnings in 209 of the 547 modules, of which 1,706 are deprecations (`if_pos` 565, `if_neg` 641, `dif_pos` 214, `dif_neg` 111, `if_true` 40, `if_false` 38), 94 "Try this" suggestions, 26 unused-tactic linter notes, and a handful of others. The port to `v4.36.0` changed proofs only where they no longer compiled and left these warnings in place. (The original `v4.30.0-rc2` build had 0 warnings under `-DwarningAsError=true`.)
 - **Hygiene audit:** 0 occurrences of `sorry`, custom `axiom`, `unsafe`, `implemented_by`, or `native_decide`.
-- **Axiom audit (`Sqrt12/Audit.lean`):**
+- **Axiom audit (`Sqrt12/Audit.lean`, rerun on `v4.36.0`):**
   - `Sqrt12.Theorem12.theorem_1_2_order_and_search`: `[propext, Classical.choice, Quot.sound]`
   - `Sqrt12.Theorem12.theorem_1_2_search`: `[propext, Classical.choice, Quot.sound]`
   - `Sqrt12.Theorem12.theorem_1_2_all_fields`: `[propext, Classical.choice, Quot.sound]`
-- **Per-module kernel replay (`leanchecker --verbose Sqrt12.<Mod>`):** 85 / 85 modules passed (exit 0).
-- **Full fresh kernel replay (`leanchecker --verbose --fresh Sqrt12.Theorem12`):** passed (`replaying Sqrt12.Theorem12 with --fresh`, exit 0, `34m53.8s`).
+  - A sweep of every declaration in the 547 modules (40,815 constants) found no axiom outside these three and no `sorryAx`.
+- **Per-module kernel replay (`leanchecker --verbose Sqrt12.<Mod>`):** 85 / 85 modules passed (exit 0) on `v4.30.0-rc2`; not rerun on `v4.36.0`.
+- **Full fresh kernel replay (`leanchecker --verbose --fresh Sqrt12.Theorem12`):** passed (`replaying Sqrt12.Theorem12 with --fresh`, exit 0, `34m53.8s`) on `v4.30.0-rc2`; not rerun on `v4.36.0`.
