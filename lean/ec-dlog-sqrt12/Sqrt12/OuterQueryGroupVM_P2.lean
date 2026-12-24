@@ -104,6 +104,11 @@ private noncomputable def p4_kMax : ℕ := p4_kPT + p4_kVM + 2
 private noncomputable def p4_Csum : ℕ := p4_C_ev + p4_C_w1 + p4_C_w2 + 500
 private noncomputable def p4_kOut : ℕ := 4 * p4_kMax + 20
 private noncomputable def p4_COut : ℕ := 1000 * p4_Csum * 4 ^ (p4_kMax + 4)
+/-- `p4_COut` with `p4_Csum` abstracted. Proofs unfold `p4_COut` only through this definition
+(`p4_COut = p4_COut_fn p4_Csum` by one unfolding on each side, then `p4_COut_fn c` with `c` a
+variable): comparing `p4_COut` with its body directly makes the kernel evaluate `1000 * p4_Csum`
+by unary recursion. -/
+private noncomputable def p4_COut_fn (c : ℕ) : ℕ := 1000 * c * 4 ^ (p4_kMax + 4)
 
 /-! ### Pure Arithmetic Helpers -/
 
@@ -137,17 +142,18 @@ private lemma p4_Csum_le_COut4 {W_base : ℕ} (hWb_ge4 : 4 ≤ W_base) :
     50 * (p4_Csum * (4 ^ (p4_kMax + 4) * (W_base + 2) ^ p4_kOut)) + 4 ≤
       p4_COut * (W_base + 2) ^ p4_kOut := by
   have hW2 := p4_W2_le_4P hWb_ge4
-  have h4_le : 4 ≤ 4 ^ (p4_kMax + 4) * (W_base + 2) ^ p4_kOut := by omega
-  have h4P_le : 4 ^ (p4_kMax + 4) * (W_base + 2) ^ p4_kOut ≤
-      p4_Csum * (4 ^ (p4_kMax + 4) * (W_base + 2) ^ p4_kOut) :=
-    Nat.le_mul_of_pos_left _ (by dsimp only [p4_Csum]; omega)
-  have h51 : 51 * (p4_Csum * (4 ^ (p4_kMax + 4) * (W_base + 2) ^ p4_kOut)) ≤
-      p4_COut * (W_base + 2) ^ p4_kOut := by
-    dsimp only [p4_COut]
-    calc 51 * (p4_Csum * (4 ^ (p4_kMax + 4) * (W_base + 2) ^ p4_kOut))
-        = (51 * p4_Csum) * 4 ^ (p4_kMax + 4) * (W_base + 2) ^ p4_kOut := by simp only [mul_assoc]
-      _ ≤ (1000 * p4_Csum) * 4 ^ (p4_kMax + 4) * (W_base + 2) ^ p4_kOut :=
-          Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (by omega))
+  have hCO : p4_COut = p4_COut_fn p4_Csum := rfl
+  have hfn : ∀ c, p4_COut_fn c = 1000 * c * 4 ^ (p4_kMax + 4) := fun _ => rfl
+  have hCs : 500 ≤ p4_Csum := by dsimp only [p4_Csum]; omega
+  rw [hCO, hfn]
+  clear hCO hfn
+  -- From here on every closed `p4_*` term is a variable, so the kernel never evaluates one.
+  generalize (W_base + 2) ^ p4_kOut = P at *
+  generalize 4 ^ (p4_kMax + 4) = Q at *
+  generalize p4_Csum = Cs at *
+  have h1 : Q * P ≤ Cs * (Q * P) := Nat.le_mul_of_pos_left _ (by omega)
+  have h2 : 1000 * Cs * Q * P = 1000 * (Cs * (Q * P)) := by ring
+  rw [h2]
   omega
 
 private lemma p4_S4_max {A K S a b c : ℕ} (hC : A + 50 * K + 4 ≤ S)
@@ -765,10 +771,8 @@ private lemma nodeBody_step2
   · have h2w : 2 * ((encode mc).width + mc.m * ((mc.p ^ (mc.e_w + 1)).size + 2) + W_node + 4) ≤ 12 * (W_base + 2) ^ 2 := by omega
     have h12 : 12 * (W_base + 2) ^ 2 ≤ p4_COut * P_big := by
       have hsq : (W_base + 2) ^ 2 ≤ P_big := Nat.pow_le_pow_right (by omega) (by dsimp only [p4_kOut]; omega)
-      have hC12 : 12 ≤ p4_COut := by
-        have h1 : 12 ≤ 1000 * p4_Csum := by dsimp only [p4_Csum]; omega
-        exact h1.trans (Nat.le_mul_of_pos_right _ h4k_pos)
-      exact Nat.mul_le_mul hC12 hsq
+      -- `p4_COut` stays folded: `hCsum_le_COut4` already bounds `p4_COut * P_big` from below.
+      omega
     dsimp only [S0_tot]; omega
   · rw [mul_assoc]; exact Nat.mul_le_mul_left _ hpow_mk
 
@@ -1331,10 +1335,19 @@ theorem grpPhase4_runs :
       have h2 : 10 * (F * (N + 1) * Sfac * Q) ≤ p4_Csum * (F * (N + 1) * Sfac * Q) :=
         Nat.mul_le_mul_right _ (by dsimp only [p4_Csum]; omega)
       omega
-    have hRhs : p4_COut * (Mlen_br + L + N + 1) * (L + 1) ^ 2 * (N + 1) * (2 ^ grc.gd.σCodes.length + 1) * P_big =
-        1000 * (p4_Csum * (F * (N + 1) * Sfac * Q)) := by
-      dsimp only [p4_COut, F, Sfac, Q]; ring
-    rw [hRhs]; omega
+    -- `p4_COut` stays folded: `p4_Csum_le_COut4` gives `50 * (p4_Csum * Q) < p4_COut * P_big`,
+    -- more than the factor 2 that `hmul` and `htail` need.
+    have hC4 : 50 * (p4_Csum * Q) + 4 ≤ p4_COut * P_big := p4_Csum_le_COut4 hWb_ge4
+    have hRhs : 50 * (p4_Csum * (F * (N + 1) * Sfac * Q)) ≤
+        p4_COut * (Mlen_br + L + N + 1) * (L + 1) ^ 2 * (N + 1) * Sfac * P_big := by
+      have h1 : 50 * (p4_Csum * (F * (N + 1) * Sfac * Q)) = (50 * (p4_Csum * Q)) * (F * (N + 1) * Sfac) := by
+        ring
+      have h2 : p4_COut * (Mlen_br + L + N + 1) * (L + 1) ^ 2 * (N + 1) * Sfac * P_big =
+          (p4_COut * P_big) * (F * (N + 1) * Sfac) := by
+        dsimp only [F]; ring
+      rw [h1, h2]
+      exact Nat.mul_le_mul_right _ (by omega)
+    omega
 
 end GroupPhase4
 

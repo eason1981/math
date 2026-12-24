@@ -1774,19 +1774,28 @@ theorem denomPowMachine_spaceRuns :
   obtain ⟨M_unmk, k_um, hM_um⟩ := P_spaceRuns_tight (X := fun p : Ctrl × (BranchScalarInput × Ctrl) => encode p)
     (f := fun p => (p.2.1, p.1)) (hpp.snd.fst.pair hpp.fst)
   -- Assemble the machine:
-  let M_discardRs : StackVM.Machine := stash.seq (discardArrayMachine.seq restore)
-  let M_allocMem : StackVM.Machine := M_prepMem.seq (unpairTag.seq (stash.seq (allocArrayMachine.seq restore)))
-  let M_allocRs : StackVM.Machine := M_prepRs.seq (unpairTag.seq (stash.seq (allocArrayMachine.seq restore)))
-  let M_enterDen : StackVM.Machine := M_mkDen.seq (unpairTag.seq stash)
-  let M_runDen : StackVM.Machine :=
-    M_fl.seq (M_fc.seq (M_fn.seq ((underSmall M_den).seq M_pw)))
-  let M_exitDen : StackVM.Machine :=
-    stash.seq (arrayRevToAux.seq (discardArrayMachine.seq (arrayRevFromAux.seq
-      (restore.seq (restore.seq (pairTag.seq M_unmk))))))
-  let M_all : StackVM.Machine :=
-    M_discardRs.seq (M_allocMem.seq (M_allocRs.seq (M_enterDen.seq (M_runDen.seq (M_exitDen.seq M_st)))))
-  let kMax := k_al + k_fl + k_fc + k_fn + k_dt + k_ds + k_pw + k_st + k_pm + k_pr + k_md + k_um + 2
-  let C_sum := C_al + C_fl + C_fc + C_fn + C_dt + C_ds + C_pw + C_st + 200
+  -- The machines, exponents and budgets are opaque variables with defining equations rather than
+  -- `let`s: a checker that substitutes a `let` value into its body copies the whole remaining
+  -- proof once per binder, and this proof is long.
+  obtain ⟨M_discardRs, hM_discardRs⟩ : ∃ M : StackVM.Machine,
+      M = stash.seq (discardArrayMachine.seq restore) := ⟨_, rfl⟩
+  obtain ⟨M_allocMem, hM_allocMem⟩ : ∃ M : StackVM.Machine,
+      M = M_prepMem.seq (unpairTag.seq (stash.seq (allocArrayMachine.seq restore))) := ⟨_, rfl⟩
+  obtain ⟨M_allocRs, hM_allocRs⟩ : ∃ M : StackVM.Machine,
+      M = M_prepRs.seq (unpairTag.seq (stash.seq (allocArrayMachine.seq restore))) := ⟨_, rfl⟩
+  obtain ⟨M_enterDen, hM_enterDen⟩ : ∃ M : StackVM.Machine,
+      M = M_mkDen.seq (unpairTag.seq stash) := ⟨_, rfl⟩
+  obtain ⟨M_runDen, hM_runDen⟩ : ∃ M : StackVM.Machine,
+      M = M_fl.seq (M_fc.seq (M_fn.seq ((underSmall M_den).seq M_pw))) := ⟨_, rfl⟩
+  obtain ⟨M_exitDen, hM_exitDen⟩ : ∃ M : StackVM.Machine,
+      M = stash.seq (arrayRevToAux.seq (discardArrayMachine.seq (arrayRevFromAux.seq
+        (restore.seq (restore.seq (pairTag.seq M_unmk)))))) := ⟨_, rfl⟩
+  obtain ⟨M_all, hM_all⟩ : ∃ M : StackVM.Machine,
+      M = M_discardRs.seq (M_allocMem.seq (M_allocRs.seq (M_enterDen.seq (M_runDen.seq (M_exitDen.seq M_st))))) :=
+    ⟨_, rfl⟩
+  obtain ⟨kMax, hkMax⟩ : ∃ k : ℕ,
+      k = k_al + k_fl + k_fc + k_fn + k_dt + k_ds + k_pw + k_st + k_pm + k_pr + k_md + k_um + 2 := ⟨_, rfl⟩
+  obtain ⟨C_sum, hCsum⟩ : ∃ c : ℕ, c = C_al + C_fl + C_fc + C_fn + C_dt + C_ds + C_pw + C_st + 200 := ⟨_, rfl⟩
   refine ⟨M_all, 100 * 4 ^ kMax * C_sum, kMax + 2,
     fun ctx K B Mlen Wx b st s u hctx hnzlen hs_pos hv hwb hbs => ?_⟩
   subst hctx
@@ -1805,21 +1814,22 @@ theorem denomPowMachine_spaceRuns :
   have hDr_le : D_ring (b.p, b.fRem) ≤ D_unit (b.p, b.fRem) B_max := by
     have : elemWidthBound (b.p, b.fRem) ≤ rowWidthBound (b.p, b.fRem) := by unfold rowWidthBound numSlots; omega
     unfold D_ring D_unit ctrlWidthBound; omega
-  set D0 := D_unit (b.p, b.fRem) B_max + Wx + 2
-  have hD0_ge2 : 2 ≤ D0 := by dsimp only [D0]; omega
+  set D0 := D_unit (b.p, b.fRem) B_max + Wx + 2 with hD0
+  clear_value D0
+  have hD0_ge2 : 2 ≤ D0 := by omega
   have hD0_pos : 1 ≤ D0 := by omega
   have hD0_le_pow : ∀ e, 1 ≤ e → D0 ≤ D0 ^ e := fun e he => Nat.le_self_pow (by omega) D0
   have hD0_pow_mono : ∀ e ≤ kMax, D0 ^ e ≤ D0 ^ kMax := fun e he => Nat.pow_le_pow_right hD0_pos he
   have hcw_w : (encode st.1).width ≤ ctrlWidthBound (b.p, b.fRem) B := width_encode_ctrl_le hv.1.1
   have hcw_le_D0 : ctrlWidthBound (b.p, b.fRem) B ≤ D0 := by
     have : ctrlWidthBound (b.p, b.fRem) B ≤ D_unit (b.p, b.fRem) B := by unfold D_unit; omega
-    dsimp only [D0]; omega
+    omega
   have hcwD_le_D0 : ctrlWidthBound (b.p, b.fRem) Mlen_den ≤ D0 := by
     have : ctrlWidthBound (b.p, b.fRem) Mlen_den ≤ D_unit (b.p, b.fRem) Mlen_den := by unfold D_unit; omega
-    dsimp only [D0]; omega
+    omega
   have hrw_le_D0 : rowWidthBound (b.p, b.fRem) ≤ D0 := by
     have : rowWidthBound (b.p, b.fRem) ≤ D_unit (b.p, b.fRem) B_max := by unfold D_unit; omega
-    dsimp only [D0]; omega
+    omega
   have hew_le_D0 : elemWidthBound (b.p, b.fRem) ≤ D0 := by
     have : elemWidthBound (b.p, b.fRem) ≤ rowWidthBound (b.p, b.fRem) := by unfold rowWidthBound numSlots; omega
     omega
@@ -1830,10 +1840,15 @@ theorem denomPowMachine_spaceRuns :
     unfold Mlen_den seriesMemLen seriesNzBase; omega
   have hm_le_Mden : m ≤ Mlen_den := by
     have h1 : 1 ≤ 3 ^ m := Nat.one_le_pow m 3 (by decide)
-    have h2 : m ≤ 2 * 3 ^ m * (2 * m + 13) := by nlinarith
+    have h2 : m ≤ 2 * 3 ^ m * (2 * m + 13) :=
+      calc m ≤ 1 * (2 * m + 13) := by omega
+        _ ≤ 2 * 3 ^ m * (2 * m + 13) := Nat.mul_le_mul_right _ (by omega)
     unfold Mlen_den seriesMemLen; omega
   have h3m_le_Mden : 3 ^ m ≤ Mlen_den := by
-    have h2 : 3 ^ m ≤ 2 * 3 ^ m * (2 * m + 13) := by nlinarith
+    have h2 : 3 ^ m ≤ 2 * 3 ^ m * (2 * m + 13) :=
+      calc 3 ^ m = 3 ^ m * 1 := (Nat.mul_one _).symm
+        _ ≤ 3 ^ m * (2 * (2 * m + 13)) := Nat.mul_le_mul_left _ (by omega)
+        _ = 2 * 3 ^ m * (2 * m + 13) := by ring
     unfold Mlen_den seriesMemLen; omega
   -- Initial `stDen0` validity and intermediate states:
   set cDen0 := mkInitCtrl (b.p, b.fRem) L m (3 ^ m)
@@ -1842,14 +1857,14 @@ theorem denomPowMachine_spaceRuns :
   set stDen0 : MemState := (cDen0, rsDen0, memDen0)
   have hvDen0 : ValidMemState (b.p, b.fRem) L Mlen_den Mlen_den stDen0 :=
     validMemState_mkInit hv.1.1.2.1 hL_le_Mden hm_le_Mden h3m_le_Mden le_rfl
-  set stDen1 := (denomFillLinesFn (b, stDen0)).2
+  set stDen1 := (denomFillLinesFn (b, stDen0)).2 with hstDen1
   have hfst1 : (denomFillLinesFn (b, stDen0)).1 = b :=
     runMemSteps_fst _ (fun f hf q => by
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
       rcases hf with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> rfl) _
   have hvDen1 : ValidMemState (b.p, b.fRem) L Mlen_den Mlen_den stDen1 :=
     (memStep_denomFillLines.vp _ L Mlen_den Mlen_den Wx b stDen0 hvDen0 hwb).1
-  set stDen2 := (denomFillColLoopFn (b, stDen1)).2
+  set stDen2 := (denomFillColLoopFn (b, stDen1)).2 with hstDen2
   have hcol_inv : ∀ j ≤ b.s,
       (denomFillColStepFn^[j] ((b, 0), stDen1)).1 = (b, j) ∧
       ValidMemState (b.p, b.fRem) L Mlen_den Mlen_den (denomFillColStepFn^[j] ((b, 0), stDen1)).2 := by
@@ -1868,7 +1883,7 @@ theorem denomPowMachine_spaceRuns :
   have hfst2 : (denomFillColLoopFn (b, stDen1)).1 = b := by
     dsimp only [denomFillColLoopFn]; rw [(hcol_inv b.s le_rfl).1]
   have hvDen2 : ValidMemState (b.p, b.fRem) L Mlen_den Mlen_den stDen2 := (hcol_inv b.s le_rfl).2
-  set stDen3 := (denomFillNzLoopFn (b, stDen2)).2
+  set stDen3 := (denomFillNzLoopFn (b, stDen2)).2 with hstDen3
   have hnz_inv : ∀ j ≤ nzGridTotal b,
       (denomFillNzStepFn^[j] ((b, 0), stDen2)).1 = (b, j) ∧
       ValidMemState (b.p, b.fRem) L Mlen_den Mlen_den (denomFillNzStepFn^[j] ((b, 0), stDen2)).2 := by
@@ -1894,10 +1909,10 @@ theorem denomPowMachine_spaceRuns :
     obtain ⟨_, h5_3, h9_3⟩ := denomFill_59_nz b stDen2 hvDen2
     exact ⟨h5_3.trans (h5_2.trans (h5_1.trans (by simp [stDen0, cDen0, mkInitCtrl, getIReg]))),
       h9_3.trans (h9_2.trans (h9_1.trans (by simp [stDen0, cDen0, mkInitCtrl, getIReg])))⟩
-  set stDen4 := denomCommonMemoSeriesFn stDen3
+  set stDen4 := denomCommonMemoSeriesFn stDen3 with hstDen4
   have hvDen4 : ValidMemState (b.p, b.fRem) L Mlen_den Mlen_den stDen4 :=
     memValidPres_denomCommonMemoSeries _ L Mlen_den Mlen_den stDen3 hvDen3
-  set stDen5 := (denomBinPowFn (b, stDen4)).2
+  set stDen5 := (denomBinPowFn (b, stDen4)).2 with hstDen5
   have hfst5 : (denomBinPowFn (b, stDen4)).1 = b :=
     runMemSteps_fst _ (fun f hf q => by
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
@@ -1908,6 +1923,7 @@ theorem denomPowMachine_spaceRuns :
     dsimp only [stDen5, stDen4, stDen3, stDen2, stDen1, stDen0, cDen0, rsDen0, memDen0, Mlen_den, m,
       denomComputeOnDenFn]
     rw [h4, hnzlen]
+  clear_value stDen5 stDen4 stDen3 stDen2 stDen1
   -- Now compose the 7 `SpaceRuns` phases cleanly!
   set memTail := arrayBits (st.2.2.map encode) ++ s
   set uCW := (encode st.1).bits ++ u
@@ -1928,9 +1944,9 @@ theorem denomPowMachine_spaceRuns :
   have hD0_k : D0 ^ kMax ≤ D0 ^ (kMax + 2) := Nat.pow_le_pow_right hD0_pos (by omega)
   have hD0_1 : D0 ≤ D0 ^ (kMax + 2) := Nat.le_self_pow (by omega) D0
   have hDr_k : D_ring (b.p, b.fRem) ^ k_ds ≤ D_ring (b.p, b.fRem) ^ (kMax + 2) :=
-    Nat.pow_le_pow_right (by have := D_ring_ge_three (b.p, b.fRem); omega) (by dsimp only [kMax]; omega)
+    Nat.pow_le_pow_right (by have := D_ring_ge_three (b.p, b.fRem); omega) (by omega)
   have h4k_pos : 1 ≤ 4 ^ kMax := Nat.one_le_pow _ _ (by decide)
-  have hcsum_pos : 1 ≤ C_sum := by dsimp only [C_sum]; omega
+  have hcsum_pos : 1 ≤ C_sum := by omega
   have h4kD_le : 4 ^ kMax * D0 ^ kMax ≤ 4 ^ kMax * C_sum * D0 ^ (kMax + 2) :=
     Nat.mul_le_mul (Nat.le_mul_of_pos_right _ hcsum_pos) hD0_k
   have hCsumD_le : C_sum * D0 ^ (kMax + 2) ≤ 4 ^ kMax * C_sum * D0 ^ (kMax + 2) :=
@@ -1938,28 +1954,28 @@ theorem denomPowMachine_spaceRuns :
   have hD0_big : D0 ≤ 4 ^ kMax * C_sum * D0 ^ (kMax + 2) :=
     hD0_1.trans (Nat.le_mul_of_pos_left _ (Nat.mul_pos h4k_pos hcsum_pos))
   have hZ_nn : 0 ≤ 4 ^ kMax * C_sum * (N_den * L * D_ring (b.p, b.fRem) ^ (kMax + 2)) := Nat.zero_le _
-  let A_base := arrayWidthBound (b.p, b.fRem) L + memWidthBound (b.p, b.fRem) Mlen_den +
-    memWidthBound (b.p, b.fRem) Mlen + s.length + u.length
-  let B_big := 4 ^ kMax * C_sum * D0 ^ (kMax + 2)
+  obtain ⟨A_base, hA_base⟩ : ∃ a : ℕ, a = arrayWidthBound (b.p, b.fRem) L + memWidthBound (b.p, b.fRem) Mlen_den +
+    memWidthBound (b.p, b.fRem) Mlen + s.length + u.length := ⟨_, rfl⟩
+  obtain ⟨B_big, hB_big⟩ : ∃ x : ℕ, x = 4 ^ kMax * C_sum * D0 ^ (kMax + 2) := ⟨_, rfl⟩
   have hW_max : ∀ {a b' c : ℕ}, a ≤ A_base + 50 * B_big → b' ≤ A_base + 50 * B_big → c ≤ 50 * B_big →
       max a b' + c ≤ W_tot := by
-    intro a b' c ha hb hc; rw [hW_tot_eq]; dsimp only [A_base, B_big] at ha hb hc; omega
+    intro a b' c ha hb hc; rw [hW_tot_eq]; omega
   have hW_max2 : ∀ {a b' c d : ℕ}, a ≤ A_base + 50 * B_big → b' ≤ A_base + 50 * B_big → c + d ≤ 50 * B_big →
       max a b' + c + d ≤ W_tot := by
-    intro a b' c d ha hb hc; rw [hW_tot_eq]; dsimp only [A_base, B_big] at ha hb hc; omega
+    intro a b' c d ha hb hc; rw [hW_tot_eq]; omega
   have hW_max0 : ∀ {a b' : ℕ}, a ≤ A_base + 50 * B_big → b' ≤ A_base + 50 * B_big →
       max a b' ≤ W_tot := by
-    intro a b' ha hb; rw [hW_tot_eq]; dsimp only [A_base, B_big] at ha hb; omega
+    intro a b' ha hb; rw [hW_tot_eq]; omega
   have hW_addmax : ∀ {a b' c d : ℕ}, a + b' + d ≤ A_base + 100 * B_big → a + c + d ≤ A_base + 100 * B_big →
       a + max b' c + d ≤ W_tot := by
-    intro a b' c d h1 h2; rw [hW_tot_eq]; dsimp only [A_base, B_big] at h1 h2; omega
+    intro a b' c d h1 h2; rw [hW_tot_eq]; omega
   have hpair_w : (encode (b, st.1)).width + 2 ≤ 2 * D0 := by
     have : ctrlWidthBound (b.p, b.fRem) B ≤ D_unit (b.p, b.fRem) B := by unfold D_unit; omega
-    change (encode b).width + (encode st.1).width + 1 + 2 ≤ _; dsimp only [D0]; omega
-  have hwb_le_D0 : (encode b).width ≤ D0 := by dsimp only [D0]; omega
+    change (encode b).width + (encode st.1).width + 1 + 2 ≤ _; omega
+  have hwb_le_D0 : (encode b).width ≤ D0 := by omega
   have hrw_le_D0 : rowWidthBound (b.p, b.fRem) ≤ D0 := by
     have : rowWidthBound (b.p, b.fRem) ≤ D_unit (b.p, b.fRem) B_max := by unfold D_unit; omega
-    dsimp only [D0]; omega
+    omega
   have hew_le_D0 : elemWidthBound (b.p, b.fRem) ≤ D0 := by
     have : elemWidthBound (b.p, b.fRem) ≤ rowWidthBound (b.p, b.fRem) := by unfold rowWidthBound numSlots; omega
     omega
@@ -1974,6 +1990,7 @@ theorem denomPowMachine_spaceRuns :
       (smallMemStore b st s u)
       (io ((encode (b, st.1)).bits ++ memTail) u)
       (L * (6 * rowWidthBound (b.p, b.fRem) + 5) + 12 * (encode (b, st.1)).width + 8) W_tot := by
+    rw [hM_discardRs]
     have ha := stash_space (encode (b, st.1)) (arrayBits (st.2.1.map encode) ++ memTail) u
     have hb := discardArray_space (st.2.1.map encode) memTail ((encode (b, st.1)).bits ++ u) (rowWidthBound (b.p, b.fRem))
       (fun t ht => by rw [List.mem_map] at ht; obtain ⟨r, hr, rfl⟩ := ht; exact width_encode_row_le (hv.1.2.2 r hr))
@@ -1982,12 +1999,12 @@ theorem denomPowMachine_spaceRuns :
     have h2 : L * (2 * rowWidthBound (b.p, b.fRem) + 1) + 1 = arrayWidthBound (b.p, b.fRem) L := rfl
     have ha' := ha.mono le_rfl (by
       simp only [List.length_append]
-      refine hW_max2 ?_ ?_ ?_ <;> dsimp only [A_base, B_big] <;> linarith only [hw_rs_w, hmemTail_len, hpair_w, hD0_big, hD0_pos])
+      refine hW_max2 ?_ ?_ ?_ <;> first | omega | linarith only [hA_base, hB_big, hw_rs_w, hmemTail_len, hpair_w, hD0_big, hD0_pos])
     have hb' := to_S W_tot hb (by
       simp only [List.length_append, Tree.bits_length]; rw [h2]
-      refine hW_max2 ?_ ?_ ?_ <;> dsimp only [A_base, B_big] <;> linarith only [hmemTail_len, hpair_w, hrw_le_D0, hD0_big, hD0_pos])
+      refine hW_max2 ?_ ?_ ?_ <;> first | omega | linarith only [hA_base, hB_big, hmemTail_len, hpair_w, hrw_le_D0, hD0_big, hD0_pos])
     have hc'' := hc'.mono le_rfl (by
-      refine hW_max2 ?_ ?_ ?_ <;> dsimp only [A_base, B_big] <;> linarith only [hmemTail_len, hpair_w, hD0_big, hD0_pos])
+      refine hW_max2 ?_ ?_ ?_ <;> first | omega | linarith only [hA_base, hB_big, hmemTail_len, hpair_w, hD0_big, hD0_pos])
     exact (seq_S ha' (seq_S hb' hc'')).mono (by omega) le_rfl
   -- Phase 2: `M_allocMem`
   have hP2 : SpaceRuns M_allocMem
@@ -1995,6 +2012,7 @@ theorem denomPowMachine_spaceRuns :
       (io ((encode (b, st.1)).bits ++ (arrayBits (memDen0.map encode) ++ memTail)) u)
       (C_al * (Mlen_den + 1) * (Mlen_den.size + elemWidthBound (b.p, b.fRem) + 2) ^ k_al +
         4 ^ kMax * D0 ^ kMax + 12 * (encode (b, st.1)).width + 7) W_tot := by
+    rw [hM_allocMem]
     have h1 := hM_pm (b, st.1) memTail u
     rw [h4, hnzlen] at h1
     have h2 := unpairTag_space (encode (b, st.1)) (encode (Mlen_den, encode (rZero b.fRem.length))) memTail u
@@ -2011,13 +2029,13 @@ theorem denomPowMachine_spaceRuns :
       have : B_max.size + elemWidthBound (b.p, b.fRem) + 2 ≤ D_unit (b.p, b.fRem) B_max := by
         have h1' : elemWidthBound (b.p, b.fRem) ≤ rowWidthBound (b.p, b.fRem) := by unfold rowWidthBound numSlots; omega
         unfold D_unit ctrlWidthBound numIRegs; omega
-      dsimp only [D0]; omega
-    have hpow_pm := hpow_2 k_pm (by dsimp only [kMax]; omega)
+      omega
+    have hpow_pm := hpow_2 k_pm (by omega)
     have hpow_al : (Mlen_den.size + (encode (rZero b.fRem.length)).width + 2) ^ k_al ≤
         (Mlen_den.size + elemWidthBound (b.p, b.fRem) + 2) ^ k_al :=
       Nat.pow_le_pow_left (by omega) k_al
     have hpow_alD : (Mlen_den.size + (encode (rZero b.fRem.length)).width + 2) ^ k_al ≤ D0 ^ (kMax + 2) :=
-      (Nat.pow_le_pow_left hMd_sz k_al).trans (Nat.pow_le_pow_right hD0_pos (by dsimp only [kMax]; omega))
+      (Nat.pow_le_pow_left hMd_sz k_al).trans (Nat.pow_le_pow_right hD0_pos (by omega))
     have hw_p2 : (encode (Mlen_den, encode (rZero b.fRem.length))).width ≤ D0 := by
       change (encode Mlen_den).width + (encode (rZero b.fRem.length)).width + 1 ≤ D0
       rw [width_encode_nat]; omega
@@ -2025,20 +2043,20 @@ theorem denomPowMachine_spaceRuns :
         memWidthBound (b.p, b.fRem) Mlen_den := by
       unfold memWidthBound; exact Nat.succ_le_succ (Nat.mul_le_mul_left _ (by omega))
     have hcal : C_al * (Mlen_den.size + (encode (rZero b.fRem.length)).width + 2) ^ k_al ≤
-        C_sum * D0 ^ (kMax + 2) := Nat.mul_le_mul (by dsimp only [C_sum]; omega) hpow_alD
+        C_sum * D0 ^ (kMax + 2) := Nat.mul_le_mul (by omega) hpow_alD
     have h1' := h1.mono le_rfl (by
-      refine hW_max ?_ ?_ ?_ <;> dsimp only [A_base, B_big] <;> linarith only [hmemTail_len, hpair_w, hpow_pm, h4kD_le, hD0_big, hD0_pos])
+      refine hW_max ?_ ?_ ?_ <;> first | omega | linarith only [hA_base, hB_big, hmemTail_len, hpair_w, hpow_pm, h4kD_le, hD0_big, hD0_pos])
     have h2' := h2.mono le_rfl (by
-      refine hW_max0 ?_ ?_ <;> dsimp only [A_base, B_big] <;> linarith only [hmemTail_len, hpair_w, hw_p2, hD0_big, hD0_pos])
+      refine hW_max0 ?_ ?_ <;> first | omega | linarith only [hA_base, hB_big, hmemTail_len, hpair_w, hw_p2, hD0_big, hD0_pos])
     have h3' := h3.mono le_rfl (by
       simp only [List.length_append, Tree.bits_length]
-      refine hW_max2 ?_ ?_ ?_ <;> dsimp only [A_base, B_big] <;> linarith only [hmemTail_len, hpair_w, hw_p2, hD0_big, hD0_pos])
+      refine hW_max2 ?_ ?_ ?_ <;> first | omega | linarith only [hA_base, hB_big, hmemTail_len, hpair_w, hw_p2, hD0_big, hD0_pos])
     have h4a' := h4a.mono le_rfl (by
       simp only [List.length_append, Tree.bits_length]
-      refine hW_addmax ?_ ?_ <;> dsimp only [A_base, B_big] <;> linarith only [hmemTail_len, hpair_w, hmul_den, hcal, hCsumD_le, hD0_big, hD0_pos])
+      refine hW_addmax ?_ ?_ <;> first | omega | linarith only [hA_base, hB_big, hmemTail_len, hpair_w, hmul_den, hcal, hCsumD_le, hD0_big, hD0_pos])
     have h5' := h5.mono le_rfl (by
       simp only [List.length_append]
-      refine hW_max2 ?_ ?_ ?_ <;> dsimp only [A_base, B_big] <;> linarith only [hmemTail_len, hw_mem_d0, hpair_w, hD0_big, hD0_pos])
+      refine hW_max2 ?_ ?_ ?_ <;> first | omega | linarith only [hA_base, hB_big, hmemTail_len, hw_mem_d0, hpair_w, hD0_big, hD0_pos])
     refine (seq_S h1' (seq_S h2' (seq_S h3' (seq_S h4a' h5')))).mono ?_ le_rfl
     have := Nat.mul_le_mul_left (C_al * (Mlen_den + 1)) hpow_al; omega
   -- Phase 3: `M_allocRs`
@@ -2047,6 +2065,7 @@ theorem denomPowMachine_spaceRuns :
       (io ((encode (b, st.1)).bits ++ (arrayBits (rsDen0.map encode) ++ (arrayBits (memDen0.map encode) ++ memTail))) u)
       (C_al * (L + 1) * (L.size + rowWidthBound (b.p, b.fRem) + 2) ^ k_al +
         4 ^ kMax * D0 ^ kMax + 12 * (encode (b, st.1)).width + 7) W_tot := by
+    rw [hM_allocRs]
     set memDenTail := arrayBits (memDen0.map encode) ++ memTail
     have h1 := hM_pr (b, st.1) memDenTail u
     rw [h4] at h1
@@ -2062,12 +2081,12 @@ theorem denomPowMachine_spaceRuns :
       have hsz : L.size ≤ B_max.size := Nat.size_le_size (hL_le_Mden.trans (le_max_right B Mlen_den))
       have : B_max.size + rowWidthBound (b.p, b.fRem) + 2 ≤ D_unit (b.p, b.fRem) B_max := by
         unfold D_unit ctrlWidthBound numIRegs; omega
-      dsimp only [D0]; omega
-    have hpow_pr := hpow_2 k_pr (by dsimp only [kMax]; omega)
+      omega
+    have hpow_pr := hpow_2 k_pr (by omega)
     have hpow_al : (L.size + (encode (mkZeroRow (b.p, b.fRem))).width + 2) ^ k_al ≤
         (L.size + rowWidthBound (b.p, b.fRem) + 2) ^ k_al := Nat.pow_le_pow_left (by omega) k_al
     have hpow_alD : (L.size + (encode (mkZeroRow (b.p, b.fRem))).width + 2) ^ k_al ≤ D0 ^ (kMax + 2) :=
-      (Nat.pow_le_pow_left hL_sz k_al).trans (Nat.pow_le_pow_right hD0_pos (by dsimp only [kMax]; omega))
+      (Nat.pow_le_pow_left hL_sz k_al).trans (Nat.pow_le_pow_right hD0_pos (by omega))
     have hw_rs0 := arrayBits_rows_le hvDen0.1.2.1 hvDen0.1.2.2
     have hw_p2 : (encode (L, encode (mkZeroRow (b.p, b.fRem)))).width ≤ D0 := by
       change (encode L).width + (encode (mkZeroRow (b.p, b.fRem))).width + 1 ≤ D0
@@ -2076,22 +2095,22 @@ theorem denomPowMachine_spaceRuns :
         arrayWidthBound (b.p, b.fRem) L := by
       unfold arrayWidthBound; exact Nat.succ_le_succ (Nat.mul_le_mul_left _ (by omega))
     have hcal : C_al * (L.size + (encode (mkZeroRow (b.p, b.fRem))).width + 2) ^ k_al ≤
-        C_sum * D0 ^ (kMax + 2) := Nat.mul_le_mul (by dsimp only [C_sum]; omega) hpow_alD
+        C_sum * D0 ^ (kMax + 2) := Nat.mul_le_mul (by omega) hpow_alD
     have h1' := h1.mono le_rfl (by
       simp only [memDenTail, List.length_append]
-      refine hW_max ?_ ?_ ?_ <;> dsimp only [A_base, B_big] <;> linarith only [hmemTail_len, hw_mem_d0, hpair_w, hpow_pr, h4kD_le, hD0_big, hD0_pos])
+      refine hW_max ?_ ?_ ?_ <;> first | omega | linarith only [hA_base, hB_big, hmemTail_len, hw_mem_d0, hpair_w, hpow_pr, h4kD_le, hD0_big, hD0_pos])
     have h2' := h2.mono le_rfl (by
       simp only [memDenTail, List.length_append]
-      refine hW_max0 ?_ ?_ <;> dsimp only [A_base, B_big] <;> linarith only [hmemTail_len, hw_mem_d0, hpair_w, hw_p2, hD0_big, hD0_pos])
+      refine hW_max0 ?_ ?_ <;> first | omega | linarith only [hA_base, hB_big, hmemTail_len, hw_mem_d0, hpair_w, hw_p2, hD0_big, hD0_pos])
     have h3' := h3.mono le_rfl (by
       simp only [memDenTail, List.length_append, Tree.bits_length]
-      refine hW_max2 ?_ ?_ ?_ <;> dsimp only [A_base, B_big] <;> linarith only [hmemTail_len, hw_mem_d0, hpair_w, hw_p2, hD0_big, hD0_pos])
+      refine hW_max2 ?_ ?_ ?_ <;> first | omega | linarith only [hA_base, hB_big, hmemTail_len, hw_mem_d0, hpair_w, hw_p2, hD0_big, hD0_pos])
     have h4a' := h4a.mono le_rfl (by
       simp only [memDenTail, List.length_append, Tree.bits_length]
-      refine hW_addmax ?_ ?_ <;> dsimp only [A_base, B_big] <;> linarith only [hmemTail_len, hw_mem_d0, hpair_w, hmul_rs, hcal, hCsumD_le, hD0_big, hD0_pos])
+      refine hW_addmax ?_ ?_ <;> first | omega | linarith only [hA_base, hB_big, hmemTail_len, hw_mem_d0, hpair_w, hmul_rs, hcal, hCsumD_le, hD0_big, hD0_pos])
     have h5' := h5.mono le_rfl (by
       simp only [memDenTail, List.length_append]
-      refine hW_max2 ?_ ?_ ?_ <;> dsimp only [A_base, B_big] <;> linarith only [hmemTail_len, hw_mem_d0, hw_rs0, hpair_w, hD0_big, hD0_pos])
+      refine hW_max2 ?_ ?_ ?_ <;> first | omega | linarith only [hA_base, hB_big, hmemTail_len, hw_mem_d0, hw_rs0, hpair_w, hD0_big, hD0_pos])
     refine (seq_S h1' (seq_S h2' (seq_S h3' (seq_S h4a' h5')))).mono ?_ le_rfl
     have := Nat.mul_le_mul_left (C_al * (L + 1)) hpow_al; omega
   -- Phase 4: `M_enterDen`
@@ -2099,26 +2118,27 @@ theorem denomPowMachine_spaceRuns :
       (io ((encode (b, st.1)).bits ++ (arrayBits (rsDen0.map encode) ++ (arrayBits (memDen0.map encode) ++ memTail))) u)
       (smallMemStore b stDen0 memTail uCW)
       (4 ^ kMax * D0 ^ kMax + 6 * (encode st.1).width + 4) W_tot := by
+    rw [hM_enterDen]
     set denArrays := arrayBits (rsDen0.map encode) ++ (arrayBits (memDen0.map encode) ++ memTail)
     have h1 := hM_md (b, st.1) denArrays u
     rw [h4, hnzlen] at h1
     have h2 := unpairTag_space (encode st.1) (encode (b, cDen0)) denArrays u
     have h3 := stash_space (encode st.1) ((encode (b, cDen0)).bits ++ denArrays) u
-    have hpow_md := hpow_2 k_md (by dsimp only [kMax]; omega)
+    have hpow_md := hpow_2 k_md (by omega)
     have hw_rs0 := arrayBits_rows_le hvDen0.1.2.1 hvDen0.1.2.2
     have hw_cd0 : (encode cDen0).width ≤ ctrlWidthBound (b.p, b.fRem) Mlen_den := width_encode_ctrl_le hvDen0.1.1
     have hw_bc0 : (encode (b, cDen0)).width ≤ D0 := by
       have : ctrlWidthBound (b.p, b.fRem) Mlen_den ≤ D_unit (b.p, b.fRem) Mlen_den := by unfold D_unit; omega
-      change (encode b).width + (encode cDen0).width + 1 ≤ D0; dsimp only [D0]; omega
+      change (encode b).width + (encode cDen0).width + 1 ≤ D0; omega
     have h1' := h1.mono le_rfl (by
       simp only [denArrays, List.length_append]
-      refine hW_max ?_ ?_ ?_ <;> dsimp only [A_base, B_big] <;> linarith only [hmemTail_len, hw_mem_d0, hw_rs0, hpair_w, hpow_md, h4kD_le, hD0_big, hD0_pos])
+      refine hW_max ?_ ?_ ?_ <;> first | omega | linarith only [hA_base, hB_big, hmemTail_len, hw_mem_d0, hw_rs0, hpair_w, hpow_md, h4kD_le, hD0_big, hD0_pos])
     have h2' := h2.mono le_rfl (by
       simp only [denArrays, List.length_append]
-      refine hW_max0 ?_ ?_ <;> dsimp only [A_base, B_big] <;> linarith only [hmemTail_len, hw_mem_d0, hw_rs0, hcw_w, hcw_le_D0, hw_bc0, hD0_big, hD0_pos])
+      refine hW_max0 ?_ ?_ <;> first | omega | linarith only [hA_base, hB_big, hmemTail_len, hw_mem_d0, hw_rs0, hcw_w, hcw_le_D0, hw_bc0, hD0_big, hD0_pos])
     have h3' := h3.mono le_rfl (by
       simp only [denArrays, List.length_append, Tree.bits_length]
-      refine hW_max2 ?_ ?_ ?_ <;> dsimp only [A_base, B_big] <;> linarith only [hmemTail_len, hw_mem_d0, hw_rs0, hcw_w, hcw_le_D0, hw_bc0, hD0_big, hD0_pos])
+      refine hW_max2 ?_ ?_ ?_ <;> first | omega | linarith only [hA_base, hB_big, hmemTail_len, hw_mem_d0, hw_rs0, hcw_w, hcw_le_D0, hw_bc0, hD0_big, hD0_pos])
     exact (seq_S h1' (seq_S h2' h3')).mono (by omega) le_rfl
   -- Phase 5: `M_runDen` (`M_fl; M_fc; M_fn; underSmall M_den; M_pw`)
   have hP5 : SpaceRuns M_runDen
@@ -2126,70 +2146,72 @@ theorem denomPowMachine_spaceRuns :
       (smallMemStore b stDen5 memTail uCW)
       ((C_fl + C_fc + C_fn + C_pw) * ((Mlen_den + L + 1) * (L + 1) ^ 2 + (L + 1) ^ 4) * D0 ^ kMax +
         C_dt * N_den ^ 3 * L ^ 4 * D_ring (b.p, b.fRem) ^ k_dt + 12 * (encode b).width + 8) W_tot := by
+    rw [hM_runDen]
     have h1 := hM_fl (b.p, b.fRem) L Mlen_den Mlen_den Wx b stDen0 memTail uCW hvDen0 hwb
-    rw [show denomFillLinesFn (b, stDen0) = (b, stDen1) from Prod.ext hfst1 rfl] at h1
+    rw [show denomFillLinesFn (b, stDen0) = (b, stDen1) from Prod.ext hfst1 hstDen1.symm] at h1
     have h2 := hM_fc (b.p, b.fRem) L Mlen_den Mlen_den Wx b stDen1 memTail uCW hvDen1 hwb hbs
-    rw [show denomFillColLoopFn (b, stDen1) = (b, stDen2) from Prod.ext hfst2 rfl] at h2
+    rw [show denomFillColLoopFn (b, stDen1) = (b, stDen2) from Prod.ext hfst2 hstDen2.symm] at h2
     have h3 := hM_fn (b.p, b.fRem) L Mlen_den Mlen_den Wx b stDen2 memTail uCW hvDen2 hwb hbs
-    rw [show denomFillNzLoopFn (b, stDen2) = (b, stDen3) from Prod.ext hfst3 rfl] at h3
+    rw [show denomFillNzLoopFn (b, stDen2) = (b, stDen3) from Prod.ext hfst3 hstDen3.symm] at h3
     have h4_raw := hM_den (b.p, b.fRem) m K stDen3 memTail ((encode b).bits ++ uCW) hvDen3 h59_den3.1 h59_den3.2
+    rw [← hstDen4] at h4_raw
     have h4u := underSmall_space (x := b) (st := stDen3) (st' := stDen4) h4_raw
     have h5 := hM_pw (b.p, b.fRem) L Mlen_den Mlen_den Wx b stDen4 memTail uCW hvDen4 hwb
-    rw [show denomBinPowFn (b, stDen4) = (b, stDen5) from Prod.ext hfst5 rfl] at h5
-    have hDden_le : D_unit (b.p, b.fRem) Mlen_den + Wx + 2 ≤ D0 := by dsimp only [D0]; omega
+    rw [show denomBinPowFn (b, stDen4) = (b, stDen5) from Prod.ext hfst5 hstDen5.symm] at h5
+    have hDden_le : D_unit (b.p, b.fRem) Mlen_den + Wx + 2 ≤ D0 := by omega
     have hpowD : ∀ e ≤ kMax, (D_unit (b.p, b.fRem) Mlen_den + Wx + 2) ^ e ≤ D0 ^ kMax := fun e he =>
       (Nat.pow_le_pow_left hDden_le e).trans (hD0_pow_mono e he)
-    have h1' := h1.mono (Nat.mul_le_mul_left _ (hpowD k_fl (by dsimp only [kMax]; omega))) le_rfl
-    have h2' := h2.mono (Nat.mul_le_mul_left _ (hpowD k_fc (by dsimp only [kMax]; omega))) le_rfl
-    have h3' := h3.mono (Nat.mul_le_mul_left _ (hpowD k_fn (by dsimp only [kMax]; omega))) le_rfl
-    have h5' := h5.mono (Nat.mul_le_mul_left _ (hpowD k_pw (by dsimp only [kMax]; omega))) le_rfl
+    have h1' := h1.mono (Nat.mul_le_mul_left _ (hpowD k_fl (by omega))) le_rfl
+    have h2' := h2.mono (Nat.mul_le_mul_left _ (hpowD k_fc (by omega))) le_rfl
+    have h3' := h3.mono (Nat.mul_le_mul_left _ (hpowD k_fn (by omega))) le_rfl
+    have h5' := h5.mono (Nat.mul_le_mul_left _ (hpowD k_pw (by omega))) le_rfl
     have hw_rs3 := arrayBits_rows_le hvDen3.1.2.1 hvDen3.1.2.2
     have hw_mem3 := arrayBits_mem_length_le hvDen3.2.1 hvDen3.2.2.1
     have hw_rs4 := arrayBits_rows_le hvDen4.1.2.1 hvDen4.1.2.2
     have hw_mem4 := arrayBits_mem_length_le hvDen4.2.1 hvDen4.2.2.1
     have hw_c3 := width_encode_ctrl_le hvDen3.1.1
     have hw_c4 := width_encode_ctrl_le hvDen4.1.1
-    have hCfl := Nat.mul_le_mul (show C_fl ≤ C_sum by dsimp only [C_sum]; omega)
-      ((hpowD k_fl (by dsimp only [kMax]; omega)).trans hD0_k)
-    have hCfc := Nat.mul_le_mul (show C_fc ≤ C_sum by dsimp only [C_sum]; omega)
-      ((hpowD k_fc (by dsimp only [kMax]; omega)).trans hD0_k)
-    have hCfn := Nat.mul_le_mul (show C_fn ≤ C_sum by dsimp only [C_sum]; omega)
-      ((hpowD k_fn (by dsimp only [kMax]; omega)).trans hD0_k)
-    have hCpw := Nat.mul_le_mul (show C_pw ≤ C_sum by dsimp only [C_sum]; omega)
-      ((hpowD k_pw (by dsimp only [kMax]; omega)).trans hD0_k)
+    have hCfl := Nat.mul_le_mul (show C_fl ≤ C_sum by omega)
+      ((hpowD k_fl (by omega)).trans hD0_k)
+    have hCfc := Nat.mul_le_mul (show C_fc ≤ C_sum by omega)
+      ((hpowD k_fc (by omega)).trans hD0_k)
+    have hCfn := Nat.mul_le_mul (show C_fn ≤ C_sum by omega)
+      ((hpowD k_fn (by omega)).trans hD0_k)
+    have hCpw := Nat.mul_le_mul (show C_pw ≤ C_sum by omega)
+      ((hpowD k_pw (by omega)).trans hD0_k)
     have hCds : C_ds * N_den * L * D_ring (b.p, b.fRem) ^ k_ds ≤
         C_sum * (N_den * L * D_ring (b.p, b.fRem) ^ (kMax + 2)) := by
       have h1a : C_ds * (N_den * L * D_ring (b.p, b.fRem) ^ k_ds) ≤
           C_sum * (N_den * L * D_ring (b.p, b.fRem) ^ (kMax + 2)) :=
-        Nat.mul_le_mul (by dsimp only [C_sum]; omega) (Nat.mul_le_mul_left _ hDr_k)
-      linarith only [h1a]
+        Nat.mul_le_mul (by omega) (Nat.mul_le_mul_left _ hDr_k)
+      first | omega | linarith only [h1a]
     have h2'' : C_sum * (N_den * L * D_ring (b.p, b.fRem) ^ (kMax + 2)) ≤
         4 ^ kMax * C_sum * (N_den * L * D_ring (b.p, b.fRem) ^ (kMax + 2)) :=
       Nat.mul_le_mul_right _ (Nat.le_mul_of_pos_left _ h4k_pos)
     have hcw3_le_D0 : (encode stDen3.1).width ≤ D0 := by
       have : ctrlWidthBound (b.p, b.fRem) Mlen_den ≤ D_unit (b.p, b.fRem) Mlen_den := by unfold D_unit; omega
-      dsimp only [D0]; omega
+      omega
     have hcw4_le_D0 : (encode stDen4.1).width ≤ D0 := by
       have : ctrlWidthBound (b.p, b.fRem) Mlen_den ≤ D_unit (b.p, b.fRem) Mlen_den := by unfold D_unit; omega
-      dsimp only [D0]; omega
+      omega
     have h1'' := to_S W_tot h1' (by
       simp only [uCW, List.length_append, Tree.bits_length]; rw [hW_tot_eq]
-      linarith only [hZ_nn, hmemTail_len, hcw_w, hcw_le_D0, hCfl, hCsumD_le, hD0_big])
+      first | omega | linarith only [hZ_nn, hmemTail_len, hcw_w, hcw_le_D0, hCfl, hCsumD_le, hD0_big])
     have h2_'' := to_S W_tot h2' (by
       simp only [uCW, List.length_append, Tree.bits_length]; rw [hW_tot_eq]
-      linarith only [hZ_nn, hmemTail_len, hcw_w, hcw_le_D0, hCfc, hCsumD_le, hD0_big])
+      first | omega | linarith only [hZ_nn, hmemTail_len, hcw_w, hcw_le_D0, hCfc, hCsumD_le, hD0_big])
     have h3'' := to_S W_tot h3' (by
       simp only [uCW, List.length_append, Tree.bits_length]; rw [hW_tot_eq]
-      linarith only [hZ_nn, hmemTail_len, hcw_w, hcw_le_D0, hCfn, hCsumD_le, hD0_big])
+      first | omega | linarith only [hZ_nn, hmemTail_len, hcw_w, hcw_le_D0, hCfn, hCsumD_le, hD0_big])
     have h4u'' := to_S W_tot h4u (by
       simp only [uCW, List.length_append, Tree.bits_length]; rw [hW_tot_eq]
       dsimp only [N_den, L] at hCds h2'' hZ_nn ⊢
       simp only [max_add_eq, add_max_eq]; repeat any_goals apply max_le
-      all_goals linarith only [hZ_nn, hmemTail_len, hw_rs3, hw_mem3, hw_rs4, hw_mem4,
+      all_goals first | omega | linarith only [hZ_nn, hmemTail_len, hw_rs3, hw_mem3, hw_rs4, hw_mem4,
         hcw_w, hcw_le_D0, hwb_le_D0, hcw3_le_D0, hcw4_le_D0, hCds, h2'', hD0_big, hD0_pos])
     have h5'' := to_S W_tot h5' (by
       simp only [uCW, List.length_append, Tree.bits_length]; rw [hW_tot_eq]
-      linarith only [hZ_nn, hmemTail_len, hcw_w, hcw_le_D0, hCpw, hCsumD_le, hD0_big])
+      first | omega | linarith only [hZ_nn, hmemTail_len, hcw_w, hcw_le_D0, hCpw, hCsumD_le, hD0_big])
     refine (seq_S h1'' (seq_S h2_'' (seq_S h3'' (seq_S h4u'' h5'')))).mono ?_ le_rfl
     exact le_of_eq (by ring)
   -- Phase 6: `M_exitDen` (stash `(b, cDen5)`, `arrayRevToAux` `rsDen5`, `discardArrayMachine` `memDen5`,
@@ -2200,13 +2222,14 @@ theorem denomPowMachine_spaceRuns :
       (2 * (L * (6 * rowWidthBound (b.p, b.fRem) + 6) + 3) +
         Mlen_den * (6 * elemWidthBound (b.p, b.fRem) + 5) + 2 +
         4 ^ kMax * D0 ^ kMax + 24 * D0 + 30) W_tot := by
+    rw [hM_exitDen]
     set rs5T := stDen5.2.1.map encode
     set mem5T := stDen5.2.2.map encode
     set u1 := (encode (b, stDen5.1)).bits ++ uCW
     have hw_c5 : (encode stDen5.1).width ≤ ctrlWidthBound (b.p, b.fRem) Mlen_den := width_encode_ctrl_le hvDen5.1.1
     have hcw5_le_Du : ctrlWidthBound (b.p, b.fRem) Mlen_den ≤ D_unit (b.p, b.fRem) Mlen_den := by unfold D_unit; omega
     have hw_bc5 : (encode (b, stDen5.1)).width ≤ D0 := by
-      change (encode b).width + (encode stDen5.1).width + 1 ≤ D0; dsimp only [D0]; omega
+      change (encode b).width + (encode stDen5.1).width + 1 ≤ D0; omega
     have hs1 := stash_space (encode (b, stDen5.1)) (arrayBits rs5T ++ (arrayBits mem5T ++ memTail)) uCW
     have hs2 := arrayRevToAux_space rs5T (arrayBits mem5T ++ memTail) u1 (rowWidthBound (b.p, b.fRem))
       (fun t ht => by rw [List.mem_map] at ht; obtain ⟨r, hr, rfl⟩ := ht; exact width_encode_row_le (hvDen5.1.2.2 r hr))
@@ -2224,38 +2247,38 @@ theorem denomPowMachine_spaceRuns :
     have hw_um : (encode (st.1, (b, stDen5.1))).width + 2 ≤ 2 * D0 := by
       have hcw_le_Du : ctrlWidthBound (b.p, b.fRem) B ≤ D_unit (b.p, b.fRem) B := by unfold D_unit; omega
       change (encode st.1).width + ((encode b).width + (encode stDen5.1).width + 1) + 1 + 2 ≤ 2 * D0
-      dsimp only [D0]; omega
+      omega
     have hpow_um : ((encode (st.1, (b, stDen5.1))).width + 2) ^ k_um ≤ 4 ^ kMax * D0 ^ kMax := by
       calc ((encode (st.1, (b, stDen5.1))).width + 2) ^ k_um ≤ (2 * D0) ^ k_um := Nat.pow_le_pow_left hw_um k_um
         _ = 2 ^ k_um * D0 ^ k_um := mul_pow 2 D0 k_um
         _ ≤ 4 ^ kMax * D0 ^ kMax :=
-            Nat.mul_le_mul ((Nat.pow_le_pow_left (by decide) k_um).trans (Nat.pow_le_pow_right (by decide) (by dsimp only [kMax]; omega)))
-              (hD0_pow_mono k_um (by dsimp only [kMax]; omega))
+            Nat.mul_le_mul ((Nat.pow_le_pow_left (by decide) k_um).trans (Nat.pow_le_pow_right (by decide) (by omega)))
+              (hD0_pow_mono k_um (by omega))
     have hmul_md : Mlen_den * (2 * elemWidthBound (b.p, b.fRem) + 1) + 1 = memWidthBound (b.p, b.fRem) Mlen_den := rfl
     have hs1' := hs1.mono le_rfl (by
       simp only [uCW, List.length_append, Tree.bits_length]
-      refine hW_max2 ?_ ?_ ?_ <;> dsimp only [A_base, B_big] <;> linarith only [hw_rs_d5, hw_mem_d5, hmemTail_len, hw_bc5, hcw_w, hcw_le_D0, hD0_big, hD0_pos])
+      refine hW_max2 ?_ ?_ ?_ <;> first | omega | linarith only [hA_base, hB_big, hw_rs_d5, hw_mem_d5, hmemTail_len, hw_bc5, hcw_w, hcw_le_D0, hD0_big, hD0_pos])
     have hs2' := hs2.mono le_rfl (by
       simp only [u1, uCW, List.length_append, Tree.bits_length]
-      refine hW_max2 ?_ ?_ ?_ <;> dsimp only [A_base, B_big] <;> linarith only [hw_rs_d5, hw_mem_d5, hmemTail_len, hw_bc5, hcw_w, hcw_le_D0, hrw_le_D0, hD0_big, hD0_pos])
+      refine hW_max2 ?_ ?_ ?_ <;> first | omega | linarith only [hA_base, hB_big, hw_rs_d5, hw_mem_d5, hmemTail_len, hw_bc5, hcw_w, hcw_le_D0, hrw_le_D0, hD0_big, hD0_pos])
     have hs3' := to_S W_tot hs3 (by
       simp only [u1, uCW, arrayBits_reverse_length, List.length_append, Tree.bits_length]; rw [hmul_md]
-      refine hW_max2 ?_ ?_ ?_ <;> dsimp only [A_base, B_big] <;> linarith only [hw_rs_d5, hmemTail_len, hw_bc5, hcw_w, hcw_le_D0, hew_le_D0, hD0_big, hD0_pos])
+      refine hW_max2 ?_ ?_ ?_ <;> first | omega | linarith only [hA_base, hB_big, hw_rs_d5, hmemTail_len, hw_bc5, hcw_w, hcw_le_D0, hew_le_D0, hD0_big, hD0_pos])
     have hs4' := hs4.mono le_rfl (by
       simp only [u1, uCW, arrayBits_reverse_length, List.length_append, Tree.bits_length]
-      refine hW_max2 ?_ ?_ ?_ <;> dsimp only [A_base, B_big] <;> linarith only [hw_rs_d5, hmemTail_len, hw_bc5, hcw_w, hcw_le_D0, hrw_le_D0, hD0_big, hD0_pos])
+      refine hW_max2 ?_ ?_ ?_ <;> first | omega | linarith only [hA_base, hB_big, hw_rs_d5, hmemTail_len, hw_bc5, hcw_w, hcw_le_D0, hrw_le_D0, hD0_big, hD0_pos])
     have hs5' := hs5.mono le_rfl (by
       simp only [uCW, List.length_append, Tree.bits_length]
-      refine hW_max2 ?_ ?_ ?_ <;> dsimp only [A_base, B_big] <;> linarith only [hw_rs_d5, hmemTail_len, hw_bc5, hcw_w, hcw_le_D0, hD0_big, hD0_pos])
+      refine hW_max2 ?_ ?_ ?_ <;> first | omega | linarith only [hA_base, hB_big, hw_rs_d5, hmemTail_len, hw_bc5, hcw_w, hcw_le_D0, hD0_big, hD0_pos])
     have hs6' := hs6.mono le_rfl (by
       simp only [List.length_append, Tree.bits_length]
-      refine hW_max2 ?_ ?_ ?_ <;> dsimp only [A_base, B_big] <;> linarith only [hw_rs_d5, hmemTail_len, hw_bc5, hcw_w, hcw_le_D0, hD0_big, hD0_pos])
+      refine hW_max2 ?_ ?_ ?_ <;> first | omega | linarith only [hA_base, hB_big, hw_rs_d5, hmemTail_len, hw_bc5, hcw_w, hcw_le_D0, hD0_big, hD0_pos])
     have hs7' := hs7.mono le_rfl (by
       simp only [List.length_append]
-      refine hW_max0 ?_ ?_ <;> dsimp only [A_base, B_big] <;> linarith only [hw_rs_d5, hmemTail_len, hw_bc5, hcw_w, hcw_le_D0, hD0_big, hD0_pos])
+      refine hW_max0 ?_ ?_ <;> first | omega | linarith only [hA_base, hB_big, hw_rs_d5, hmemTail_len, hw_bc5, hcw_w, hcw_le_D0, hD0_big, hD0_pos])
     have hs8' := hs8.mono le_rfl (by
       simp only [List.length_append]
-      refine hW_max ?_ ?_ ?_ <;> dsimp only [A_base, B_big] <;> linarith only [hw_rs_d5, hmemTail_len, hw_um, hpow_um, h4kD_le, hD0_big, hD0_pos])
+      refine hW_max ?_ ?_ ?_ <;> first | omega | linarith only [hA_base, hB_big, hw_rs_d5, hmemTail_len, hw_um, hpow_um, h4kD_le, hD0_big, hD0_pos])
     exact (seq_S hs1' (seq_S hs2' (seq_S hs3' (seq_S hs4'
       (seq_S hs5' (seq_S hs6' (seq_S hs7' hs8'))))))).mono (by omega) le_rfl
   -- Phase 7: `M_st` (`storeColToMemFn 3 bwD0Pow`)
@@ -2267,34 +2290,35 @@ theorem denomPowMachine_spaceRuns :
       (smallMemStore (denomPowMemFn (b, st)).1 (denomPowMemFn (b, st)).2 s u)
       (C_st * ((Mlen + L + 1) * (L + 1) ^ 2 + (L + 1) ^ 4) * D0 ^ kMax) W_tot := by
     have hpow_st : (D_unit (b.p, b.fRem) B + Wx + 2) ^ k_st ≤ D0 ^ kMax :=
-      (Nat.pow_le_pow_left (by dsimp only [D0]; omega) k_st).trans (hD0_pow_mono k_st (by dsimp only [kMax]; omega))
+      (Nat.pow_le_pow_left (by omega) k_st).trans (hD0_pow_mono k_st (by omega))
     have hres_eq : denomPowMemFn (b, st) = storeColToMemFn 3 (fun _ => bwD0Pow) (b, (st.1, stDen5.2.1, st.2.2)) := by
       unfold denomPowMemFn; rw [← hstDen5_eq]
     rw [hres_eq]
     refine hP7_raw.mono (Nat.mul_le_mul_left _ hpow_st) ?_
     have h1 : C_st * (D_unit (b.p, b.fRem) B + Wx + 2) ^ k_st ≤ 4 ^ kMax * C_sum * D0 ^ (kMax + 2) :=
-      Nat.mul_le_mul (le_trans (show C_st ≤ C_sum by dsimp only [C_sum]; omega)
+      Nat.mul_le_mul (le_trans (show C_st ≤ C_sum by omega)
         (Nat.le_mul_of_pos_left _ h4k_pos)) (hpow_st.trans hD0_k)
-    rw [hW_tot_eq]; linarith only [hZ_nn, h1, hD0_big, hD0_pos]
+    rw [hW_tot_eq]; first | omega | linarith only [hZ_nn, h1, hD0_big, hD0_pos]
   -- Combine all 7 phases:
   have hAll := seq_space hP1 (seq_space hP2 (seq_space hP3 (seq_space hP4 (seq_space hP5 (seq_space hP6 hP7)))))
-  refine hAll.mono ?_ (by simp only [max_self]; exact le_rfl)
+  rw [hM_all]
+  refine hAll.mono ?_ (by simp only [max_self]; rw [← hD0])
   -- Final arithmetic time bound:
   have hfac_pos : 1 ≤ N_den ^ 3 * (L + 1) ^ 4 + (Mlen_den + Mlen + L + 1) * (L + 1) ^ 2 + (L + 1) ^ 4 := by
     have := Nat.one_le_pow 4 (L + 1) (Nat.succ_pos L); omega
   have hDr_dt : D_ring (b.p, b.fRem) ^ k_dt ≤ D0 ^ (kMax + 2) :=
-    (Nat.pow_le_pow_left (by dsimp only [D0]; omega) k_dt).trans (Nat.pow_le_pow_right hD0_pos (by dsimp only [kMax]; omega))
+    (Nat.pow_le_pow_left (by omega) k_dt).trans (Nat.pow_le_pow_right hD0_pos (by omega))
   have hMd_sz_le : Mlen_den.size + elemWidthBound (b.p, b.fRem) + 2 ≤ D0 := by
     have hsz : Mlen_den.size ≤ B_max.size := Nat.size_le_size (le_max_right B Mlen_den)
     have : B_max.size + elemWidthBound (b.p, b.fRem) + 2 ≤ D_unit (b.p, b.fRem) B_max := by
       have h1' : elemWidthBound (b.p, b.fRem) ≤ rowWidthBound (b.p, b.fRem) := by unfold rowWidthBound numSlots; omega
       unfold D_unit ctrlWidthBound numIRegs; omega
-    dsimp only [D0]; omega
+    omega
   have hL_sz_le : L.size + rowWidthBound (b.p, b.fRem) + 2 ≤ D0 := by
     have hsz : L.size ≤ B_max.size := Nat.size_le_size (hL_le_Mden.trans (le_max_right B Mlen_den))
     have : B_max.size + rowWidthBound (b.p, b.fRem) + 2 ≤ D_unit (b.p, b.fRem) B_max := by
       unfold D_unit ctrlWidthBound numIRegs; omega
-    dsimp only [D0]; omega
+    omega
   set U := (N_den ^ 3 * (L + 1) ^ 4 + (Mlen_den + Mlen + L + 1) * (L + 1) ^ 2 + (L + 1) ^ 4) * D0 ^ (kMax + 2)
   have hU_ge_D : D0 ^ (kMax + 2) ≤ U := by
     dsimp only [U]; exact Nat.le_mul_of_pos_left _ hfac_pos
@@ -2325,13 +2349,13 @@ theorem denomPowMachine_spaceRuns :
   have hAl1 : C_al * (Mlen_den + 1) * (Mlen_den.size + elemWidthBound (b.p, b.fRem) + 2) ^ k_al ≤ C_al * U := by
     have h1 : (Mlen_den + 1) * (Mlen_den.size + elemWidthBound (b.p, b.fRem) + 2) ^ k_al ≤ U :=
       (Nat.mul_le_mul (by omega) ((Nat.pow_le_pow_left hMd_sz_le k_al).trans
-        (Nat.pow_le_pow_right hD0_pos (by dsimp only [kMax]; omega)))).trans hU_ge_MD
+        (Nat.pow_le_pow_right hD0_pos (by omega)))).trans hU_ge_MD
     calc _ = C_al * ((Mlen_den + 1) * (Mlen_den.size + elemWidthBound (b.p, b.fRem) + 2) ^ k_al) := by ring
       _ ≤ C_al * U := Nat.mul_le_mul_left C_al h1
   have hAl2 : C_al * (L + 1) * (L.size + rowWidthBound (b.p, b.fRem) + 2) ^ k_al ≤ C_al * U := by
     have h1 : (L + 1) * (L.size + rowWidthBound (b.p, b.fRem) + 2) ^ k_al ≤ U :=
       (Nat.mul_le_mul (by omega) ((Nat.pow_le_pow_left hL_sz_le k_al).trans
-        (Nat.pow_le_pow_right hD0_pos (by dsimp only [kMax]; omega)))).trans hU_ge_MD
+        (Nat.pow_le_pow_right hD0_pos (by omega)))).trans hU_ge_MD
     calc _ = C_al * ((L + 1) * (L.size + rowWidthBound (b.p, b.fRem) + 2) ^ k_al) := by ring
       _ ≤ C_al * U := Nat.mul_le_mul_left C_al h1
   have hLin1 : L * (6 * rowWidthBound (b.p, b.fRem) + 5) ≤ 12 * U := by
@@ -2358,35 +2382,35 @@ theorem denomPowMachine_spaceRuns :
   have hRhs : 100 * 4 ^ kMax * C_sum *
       (N_den ^ 3 * (L + 1) ^ 4 + (Mlen_den + Mlen + L + 1) * (L + 1) ^ 2 + (L + 1) ^ 4) * D0 ^ (kMax + 2) =
       100 * (4 ^ kMax * C_sum * U) := by dsimp only [U]; ring
-  rw [hRhs]
+  rw [← hD0, hRhs]
   have hsm_le : (C_fl + C_fc + C_fn + C_pw) * ((Mlen_den + L + 1) * (L + 1) ^ 2 + (L + 1) ^ 4) * D0 ^ kMax ≤
       C_sum * U := by
     calc _ = (C_fl + C_fc + C_fn + C_pw) * (((Mlen_den + L + 1) * (L + 1) ^ 2 + (L + 1) ^ 4) * D0 ^ kMax) := by ring
-      _ ≤ C_sum * U := Nat.mul_le_mul (by dsimp only [C_sum]; omega) hU_ge_sm
+      _ ≤ C_sum * U := Nat.mul_le_mul (by omega) hU_ge_sm
   have hdt_le : C_dt * N_den ^ 3 * L ^ 4 * D_ring (b.p, b.fRem) ^ k_dt ≤ C_sum * U := by
     calc _ = C_dt * (N_den ^ 3 * L ^ 4 * D_ring (b.p, b.fRem) ^ k_dt) := by simp only [mul_assoc]
-      _ ≤ C_sum * U := Nat.mul_le_mul (by dsimp only [C_sum]; omega) hU_ge_dt
+      _ ≤ C_sum * U := Nat.mul_le_mul (by omega) hU_ge_dt
   have hst_le : C_st * ((Mlen + L + 1) * (L + 1) ^ 2 + (L + 1) ^ 4) * D0 ^ kMax ≤ C_sum * U := by
     calc _ = C_st * (((Mlen + L + 1) * (L + 1) ^ 2 + (L + 1) ^ 4) * D0 ^ kMax) := by simp only [mul_assoc]
-      _ ≤ C_sum * U := Nat.mul_le_mul (by dsimp only [C_sum]; omega) hU_ge_st
+      _ ≤ C_sum * U := Nat.mul_le_mul (by omega) hU_ge_st
   have hsmall_le : 12 * (encode (b, st.1)).width + 8 +
       (12 * (encode (b, st.1)).width + 7) + (12 * (encode (b, st.1)).width + 7) +
       (6 * (encode st.1).width + 4) + (12 * (encode b).width + 8) + (24 * D0 + 38) ≤ 200 * U := by
     have hD0_U : D0 ≤ U := hD0_1.trans hU_ge_D
     have h1_U : 1 ≤ U := hD0_pos.trans hD0_U
-    linarith only [hpair_w, hcw_w, hcw_le_D0, hwb_le_D0, hD0_U, h1_U]
+    first | omega | linarith only [hpair_w, hcw_w, hcw_le_D0, hwb_le_D0, hD0_U, h1_U]
   have hCsumU : C_sum * U ≤ 4 ^ kMax * C_sum * U := Nat.mul_le_mul_right U (Nat.le_mul_of_pos_left _ h4k_pos)
   have h4kU : 4 ^ kMax * U ≤ 4 ^ kMax * C_sum * U :=
     Nat.mul_le_mul_right U (Nat.le_mul_of_pos_right _ hcsum_pos)
   have h200U : 200 * U ≤ 4 ^ kMax * C_sum * U :=
-    Nat.mul_le_mul_right U (le_trans (show 200 ≤ C_sum by dsimp only [C_sum]; omega)
+    Nat.mul_le_mul_right U (le_trans (show 200 ≤ C_sum by omega)
       (Nat.le_mul_of_pos_left _ h4k_pos))
   have hCalU : C_al * U ≤ 4 ^ kMax * C_sum * U :=
-    Nat.mul_le_mul_right U (le_trans (show C_al ≤ C_sum by dsimp only [C_sum]; omega)
+    Nat.mul_le_mul_right U (le_trans (show C_al ≤ C_sum by omega)
       (Nat.le_mul_of_pos_left _ h4k_pos))
   have hU_nn : 0 ≤ U := Nat.zero_le _
   have hX_nn : 0 ≤ 4 ^ kMax * C_sum * U := Nat.zero_le _
-  linarith only [hAl1, hAl2, hLin1, hLin2, hLin3, hU_ge_4kD, hsm_le, hdt_le, hst_le, hsmall_le,
+  first | omega | linarith only [hAl1, hAl2, hLin1, hLin2, hLin3, hU_ge_4kD, hsm_le, hdt_le, hst_le, hsmall_le,
     hCsumU, h4kU, h200U, hCalU, hU_nn, hX_nn]
 
 

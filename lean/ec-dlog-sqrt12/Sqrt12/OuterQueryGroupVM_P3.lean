@@ -156,6 +156,11 @@ private noncomputable def kMax58 : ℕ := kPT58 + kVM58 + 2
 private noncomputable def Csum58 : ℕ := C_lg + C_ld + C_rd + C_ad + 500
 private noncomputable def kOut58 : ℕ := 4 * kMax58 + 20
 private noncomputable def COut58 : ℕ := 1000 * Csum58 * 4 ^ (kMax58 + 4)
+/-- `COut58` with `Csum58` abstracted. Proofs unfold `COut58` only through this definition
+(`COut58 = COut58_fn Csum58` by one unfolding on each side, then `COut58_fn c` with `c` a
+variable): comparing `COut58` with its body directly makes the kernel evaluate `1000 * Csum58`
+by unary recursion. -/
+private noncomputable def COut58_fn (c : ℕ) : ℕ := 1000 * c * 4 ^ (kMax58 + 4)
 
 /-! ### Small Arithmetic & Space-Bound Helpers -/
 
@@ -241,27 +246,26 @@ private lemma budget_consts58 (W_base P_big Q_big K_big : ℕ)
     200 * W_base + 200 ≤ Q_big ∧ Q_big ≤ K_big ∧ 100 * Q_big ≤ K_big ∧
     50 * K_big ≤ COut58 * P_big ∧ 50 * K_big + 4 ≤ COut58 * P_big := by
   rw [hK, hQ, hP]
+  have hCO : COut58 = COut58_fn Csum58 := rfl
+  have hfn : ∀ c, COut58_fn c = 1000 * c * 4 ^ (kMax58 + 4) := fun _ => rfl
+  have hCs : 500 ≤ Csum58 := by unfold Csum58; omega
   have hP_pos : 1 ≤ (W_base + 2) ^ kOut58 := Nat.one_le_pow _ _ (by omega)
   have hW_le_P : W_base ≤ (W_base + 2) ^ kOut58 :=
     (Nat.le_add_right W_base 2).trans (Nat.le_self_pow (by unfold kOut58; omega) _)
-  have hW2_le_Q : 200 * W_base + 200 ≤ 4 ^ (kMax58 + 4) * (W_base + 2) ^ kOut58 := by
-    have h4 : 256 ≤ 4 ^ (kMax58 + 4) :=
-      (by decide : 256 ≤ 4 ^ 4).trans (Nat.pow_le_pow_right (by decide) (by omega))
-    have hmul : 256 * (W_base + 2) ^ kOut58 ≤ 4 ^ (kMax58 + 4) * (W_base + 2) ^ kOut58 :=
-      Nat.mul_le_mul_right _ h4
-    omega
-  have hQ_le_K : 4 ^ (kMax58 + 4) * (W_base + 2) ^ kOut58 ≤ Csum58 * (4 ^ (kMax58 + 4) * (W_base + 2) ^ kOut58) :=
-    Nat.le_mul_of_pos_left _ (by unfold Csum58; omega)
-  have h100_le_K : 100 * (4 ^ (kMax58 + 4) * (W_base + 2) ^ kOut58) ≤ Csum58 * (4 ^ (kMax58 + 4) * (W_base + 2) ^ kOut58) :=
-    Nat.mul_le_mul_right _ (by unfold Csum58; omega)
-  have h51 : 51 * (Csum58 * (4 ^ (kMax58 + 4) * (W_base + 2) ^ kOut58)) ≤ COut58 * (W_base + 2) ^ kOut58 := by
-    unfold COut58
-    calc 51 * (Csum58 * (4 ^ (kMax58 + 4) * (W_base + 2) ^ kOut58))
-        = (51 * Csum58) * 4 ^ (kMax58 + 4) * (W_base + 2) ^ kOut58 := by
-            rw [← mul_assoc 51, ← mul_assoc (51 * Csum58)]
-      _ ≤ (1000 * Csum58) * 4 ^ (kMax58 + 4) * (W_base + 2) ^ kOut58 :=
-          Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (by omega))
-  exact ⟨hW2_le_Q, hQ_le_K, h100_le_K, by omega, by omega⟩
+  have h4 : 256 ≤ 4 ^ (kMax58 + 4) :=
+    (by decide : 256 ≤ 4 ^ 4).trans (Nat.pow_le_pow_right (by decide) (by omega))
+  rw [hCO, hfn]
+  clear hCO hfn
+  -- From here on every closed `*58` term is a variable, so the kernel never evaluates one.
+  generalize (W_base + 2) ^ kOut58 = P at *
+  generalize 4 ^ (kMax58 + 4) = Q at *
+  generalize Csum58 = Cs at *
+  have hmul : 256 * P ≤ Q * P := Nat.mul_le_mul_right _ h4
+  have hQ_le_K : Q * P ≤ Cs * (Q * P) := Nat.le_mul_of_pos_left _ (by omega)
+  have h100_le_K : 100 * (Q * P) ≤ Cs * (Q * P) := Nat.mul_le_mul_right _ (by omega)
+  have h1000 : 1000 * Cs * Q * P = 1000 * (Cs * (Q * P)) := by ring
+  rw [h1000]
+  exact ⟨by omega, hQ_le_K, h100_le_K, by omega, by omega⟩
 
 private lemma grc_width_fields (grc : GroupRunCtx) :
     (encode grc.gui).width ≤ (encode grc).width ∧ (encode grc.p).width ≤ (encode grc).width := by
@@ -1294,12 +1298,15 @@ private lemma postNodeLoop_spaceRuns
       (C_lg + C_ld + C_rd + C_ad + 220) * (F5 * Q_big) := by
     rw [h220]
     simp only [add_mul, mul_assoc]
-  have hle1 : (C_lg + C_ld + C_rd + C_ad + 220) * (F5 * Q_big) ≤ (1000 * Csum58) * (F5 * Q_big) :=
-    Nat.mul_le_mul_right _ (by unfold Csum58; omega)
-  have hle2 : (1000 * Csum58) * (F5 * Q_big) = COut58 * F5 * P_big := by
-    dsimp only [Q_big]; unfold COut58
-    rw [mul_left_comm F5 (4 ^ (kMax58 + 4)), ← mul_assoc (1000 * Csum58),
-      ← mul_assoc (1000 * Csum58 * 4 ^ (kMax58 + 4))]
+  have hle1 : (C_lg + C_ld + C_rd + C_ad + 220) * (F5 * Q_big) ≤ (50 * Csum58) * (F5 * Q_big) :=
+    Nat.mul_le_mul_right _ (by have hcs : C_lg + C_ld + C_rd + C_ad + 500 = Csum58 := rfl; omega)
+  -- `COut58` stays folded: `budget_consts58` already bounds `COut58 * P_big` from below.
+  have hle2 : (50 * Csum58) * (F5 * Q_big) ≤ COut58 * F5 * P_big := by
+    have hWb4 : 4 ≤ W_base := by dsimp only [W_base]; omega
+    obtain ⟨_, _, _, h50, _⟩ := budget_consts58 W_base P_big Q_big (Csum58 * Q_big) rfl rfl rfl hWb4
+    calc (50 * Csum58) * (F5 * Q_big) = (50 * (Csum58 * Q_big)) * F5 := by ring
+      _ ≤ (COut58 * P_big) * F5 := Nat.mul_le_mul_right _ h50
+      _ = COut58 * F5 * P_big := by ring
   omega
 
 /-- Standalone `TwoZoneProg.Runs` theorem for Phases 5–8 (`postNodeLoopM`) of `runGroupProg`. -/

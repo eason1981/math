@@ -2540,18 +2540,24 @@ theorem P.approxDoubleExt {I : Type} {X : I → Tree}
         unfold NodeInput.maxGaussDim
         rw [if_neg (by have := haff i; omega)]
         dsimp only
-        have : 2 * (inp i).affIntervals.length ≤
-            2 * (inp i).affIntervals.length * (2 * (shortBoxSchedule (2 * (inp i).jwBoxBound)).length + 1) :=
+        generalize (shortBoxSchedule (2 * (inp i).jwBoxBound)).length = ℓ
+        have : 2 * (inp i).affIntervals.length ≤ 2 * (inp i).affIntervals.length * (2 * ℓ + 1) :=
           Nat.le_mul_of_pos_right _ (by omega)
         omega
       exact (Nat.pow_le_pow_right (by decide) hle).trans (hvalid i).pad_dom_gauss
+  -- Each local lemma is pinned to its folded statement with `id (α := _)`: a checker that
+  -- substitutes `have`s by value would otherwise see the unfolded `(c * z.1, c * z.2)` form at
+  -- every use and evaluate the big sums to compare their projections.
   have hfactP : ∀ {J : Type} {Y : J → Tree} {n : J → ℕ}, P Y n → Small Y n → P Y (fun t => factQ (n t)) :=
-    fun hn hsn => hn.qprodRange hsn fun {_ _ _} _ _ _ hk => (hk.nadd (P.const _ 1)).qnat
+    fun {_J Y n} hn hsn => id (α := P Y (fun t => factQ (n t)))
+      (hn.qprodRange hsn fun {_ _ _} _ _ _ hk => (hk.nadd (P.const _ 1)).qnat)
   have hsignP : ∀ {J : Type} {Y : J → Tree} {k : J → ℕ}, P Y k → P Y (fun t => signPowQ (k t)) :=
-    fun hk => ((hk.nmod (P.const _ 2)).eq (P.const _ 0)).ite (P.const _ (1 : ℚ)) (P.const _ (-1 : ℚ))
+    fun {_J Y k} hk => id (α := P Y (fun t => signPowQ (k t)))
+      (((hk.nmod (P.const _ 2)).eq (P.const _ 0)).ite (P.const _ (1 : ℚ)) (P.const _ (-1 : ℚ)))
   have hscalePair : ∀ {J : Type} {Y : J → Tree} {c : J → ℚ} {z : J → ℚ × ℚ},
       P Y c → P Y z → P Y (fun t => scalePairQ (c t) (z t)) :=
-    fun hc hz => (hc.qmul hz.fst).pair (hc.qmul hz.snd)
+    fun {_J Y c z} hc hz => id (α := P Y (fun t => scalePairQ (c t) (z t)))
+      ((hc.qmul hz.fst).pair (hc.qmul hz.snd))
   have hcsP : P X (fun i => choiceSignProdQ (mDigits i)) := by
     unfold choiceSignProdQ
     refine (hmD_P.map fun {_ _ _} _ _ _ hu => ?_).qprod
@@ -2631,11 +2637,12 @@ theorem P.approxDoubleExt {I : Type} {X : I → Tree}
     obtain ⟨hT_P, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _⟩ := P.jwParams hinp hvalid
     exact ((hT_P.nsub (P.const X 32)).nsub (P.ni_affIntervals hinp).length).nsub
       (P.ni_massBoundB hinp).size |>.congr fun i => by unfold jwT NodeInput.massBits; omega
-  have hrp_P : P X (fun i => jwRoundPrec (inp i)) := (hwinM_P.nadd hjwLogNG).nadd (P.const X 4)
+  have hrp_P : P X (fun i => jwRoundPrec (inp i)) :=
+    id (α := P X (fun i => jwRoundPrec (inp i))) ((hwinM_P.nadd hjwLogNG).nadd (P.const X 4))
   have hsrp : Small X (fun i => jwRoundPrec (inp i)) := by
     have hsM : Small X (fun i => (inp i).windowPrecM) :=
       hsL0.mono fun i => by unfold jwL0 jwLambda; omega
-    exact (hsM.add hsLogNG).add (Small.const X 4)
+    exact id (α := Small X (fun i => jwRoundPrec (inp i))) ((hsM.add hsLogNG).add (Small.const X 4))
   exact P_dyadicRoundPair (hscalePair hcsP houter) hrp_P hsrp
 
 end DoubleExtrapolatePT
